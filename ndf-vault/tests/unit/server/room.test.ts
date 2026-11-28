@@ -74,7 +74,11 @@ describe("publishing", () => {
     await w.call("PUT", "/api/admin/documents/f-1", { folderId: "start", name: "Pending", ext: "txt", kind: "txt", mime: "text/plain", size: data.byteLength, sha256: await sha256Bytes(data), pages: 1, level: 1, protection: "standard" }, { token: owner });
     expect((await roomOf(w, token)).documents).toEqual([]);
     expect((await open(w, token, "f-1")).status).toBe(404);
+    // The owner is told that it is announced and not yet there, rather than shown it as published.
+    const listed = async () => (await w.call<{ documents: AdminDocument[] }>("GET", "/api/admin/documents", undefined, { token: owner })).body.documents.map((d) => [d.name, d.stored]);
+    expect(await listed()).toEqual([["Pending", false]]);
     await w.call("PUT", "/api/admin/documents/f-1/content", undefined, { token: owner, raw: data });
+    expect(await listed()).toEqual([["Pending", true]]);
     expect((await roomOf(w, token)).documents.map((d) => d.name)).toEqual(["Pending"]);
     expect((await w.call("DELETE", "/api/admin/documents/f-1", undefined, { token: owner })).status).toBe(200);
     expect((await roomOf(w, token)).documents).toEqual([]);

@@ -302,7 +302,7 @@ export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocumen
     readers.get(e.target_id)!.add(e.actor_id);
   }
   return {
-    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id)?.size ?? 0 })),
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id)?.size ?? 0, stored: r.stored === 1 })),
     folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
   };
 }

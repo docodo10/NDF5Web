@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { totpAt, totpCounter } from "../../src/server/crypto";
-import { mailedCode, openServer, OWNER, reset, SERVER } from "./remote-helpers";
+import { pdfFile, row, textFile, toast } from "./helpers";
+import { advance, mailedCode, mailTo, openServer, OWNER, reset, SERVER, sweep } from "./remote-helpers";
 
 /**
  * The connected mode: the page as a real server hosts it, with the access
@@ -167,5 +168,184 @@ test.describe("a session", () => {
     await openServer(page);
     const bare = await page.evaluate(async () => (await fetch("/api/auth/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "a@x.test" }) })).status);
     expect(bare).toBe(403);
+  });
+});
+
+/** Signs the owner in from nothing: the code by email, then the authenticator app, set up on the spot. */
+async function signInOwner(page: import("@playwright/test").Page, request: import("@playwright/test").APIRequestContext): Promise<{ secret: string; recoveryCodes: string[] }> {
+  await openServer(page, "", { lang: "en" });
+  const start = await api(page, "POST", "/api/auth/start", { email: OWNER });
+  await api(page, "POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await mailedCode(request, OWNER) });
+  const setup = await api(page, "POST", "/api/auth/totp/setup");
+  const enabled = await api(page, "POST", "/api/auth/totp/enable", { code: await totpAt(setup.body.secret, totpCounter(Date.now())) });
+  expect(enabled.status).toBe(200);
+  await page.reload();
+  await expect(page.locator("#vault-main")).toBeVisible();
+  return { secret: setup.body.secret, recoveryCodes: enabled.body.recoveryCodes };
+}
+
+/** Signs in again an owner whose authenticator app is already set up, at whatever time the server's clock says. */
+async function signInOwnerAgain(page: import("@playwright/test").Page, request: import("@playwright/test").APIRequestContext, secret: string, serverNow: string): Promise<void> {
+  const start = await api(page, "POST", "/api/auth/start", { email: OWNER });
+  const verified = await api(page, "POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await mailedCode(request, OWNER) });
+  // The mailbox alone is not enough any more.
+  expect(verified.body.me).toMatchObject({ role: "owner", stage: "totp" });
+  expect((await api(page, "GET", "/api/admin/overview")).status).toBe(403);
+  const passed = await api(page, "POST", "/api/auth/totp", { code: await totpAt(secret, totpCounter(Date.parse(serverNow))) });
+  expect(passed.body.me).toMatchObject({ role: "owner", stage: "ready" });
+}
+
+const GUEST = { email: "avery.chen@northlight.test", name: "Avery Chen", company: "Northlight Pictures", title: "SVP, Acquisitions", category: "studio", message: "We are assessing the saga for our slate and would like to review the overview and the production plan.", referral: "", invitationCode: "", answers: {}, lang: "en", website: "", elapsedMs: 9000 };
+
+/** Reads a document's bytes from inside the page, as the reader does, and says what came back. */
+const fetchDocument = (page: import("@playwright/test").Page, id: string, options: { header?: boolean; download?: boolean } = {}) =>
+  page.evaluate(
+    async ([documentId, header, download]) => {
+      const response = await fetch(`/api/portal/documents/${documentId}/content${download ? "?download=1" : ""}`, { credentials: "same-origin", headers: header ? { "x-ndf-vault": "1" } : {} });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const digest = response.ok ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("") : "";
+      return { status: response.status, size: bytes.length, sha256: digest, type: response.headers.get("content-type"), cache: response.headers.get("cache-control"), disposition: response.headers.get("content-disposition"), policy: response.headers.get("content-security-policy"), sniff: response.headers.get("x-content-type-options"), opening: response.headers.get("x-opening-code") };
+    },
+    [id, options.header !== false, options.download === true] as const,
+  );
+
+test.describe("from a request to an open document", () => {
+  test("a stranger asks, the owner is told and decides, the guest reads what the license covers, and loses it the moment it is withdrawn", async ({ page, request, browser }) => {
+    test.setTimeout(90_000);
+    await signInOwner(page, request);
+
+    // The owner puts two documents in the vault and publishes them: one for every guest, one for partners only.
+    await page.evaluate(() => void (window.location.hash = "#folder-legal"));
+    await page.locator("#vault-main").getByRole("button", { name: "Upload" }).first().click();
+    const upload = page.getByRole("dialog");
+    await upload.locator("#upload-input").setInputFiles([await pdfFile("Project overview.pdf", 2), textFile("Term sheet.txt", "Draft terms, for partners only.")]);
+    await upload.locator("#upload-folder").selectOption("legal");
+    await upload.locator("button[type=submit]").click();
+    await expect(row(page, "Project overview")).toBeVisible();
+    for (const [name, level] of [["Project overview.pdf", "1"], ["Term sheet.txt", "3"]] as const) {
+      await page.getByRole("button", { name: `Actions for ${name}` }).click();
+      await page.getByRole("menuitem", { name: "Publish to the room" }).click();
+      const publish = page.getByRole("dialog", { name: "Publish to the room" });
+      // Connected, the dialog does not say it is a demonstration.
+      await expect(publish).not.toContainText("Demonstration");
+      await publish.locator("#publish-level").selectOption(level);
+      await publish.locator("#publish-protection").selectOption("view");
+      await publish.locator("button[type=submit]").click();
+      await expect(toast(page).last()).toContainText("1 document published to the room");
+      await expect(publish).toBeHidden();
+    }
+    const listed = (await api(page, "GET", "/api/admin/documents")).body.documents as { id: string; name: string; level: number; stored: boolean; sha256: string; size: number }[];
+    expect(listed.map((d) => [d.name, d.level, d.stored]).sort()).toEqual([["Project overview", 1, true], ["Term sheet", 3, true]]);
+    const overviewDoc = listed.find((d) => d.name === "Project overview")!;
+    const termSheet = listed.find((d) => d.name === "Term sheet")!;
+
+    // A stranger, in a browser of their own.
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await openServer(guest, "", { lang: "en" });
+    const applied = await api(guest, "POST", "/api/apply", GUEST);
+    expect(applied.status).toBe(200);
+    const confirmed = await api(guest, "POST", "/api/auth/verify", { challengeId: applied.body.challengeId, code: await mailedCode(request, GUEST.email) });
+    expect(confirmed.body).toMatchObject({ kind: "application", status: { status: "pending" } });
+    // Asking for access opens nothing.
+    expect((await api(guest, "GET", "/api/portal/room")).status).toBe(401);
+
+    // The owner is told by email, and finds the request in the queue with its importance worked out.
+    const told = await mailTo(request, OWNER);
+    expect(told.some((m) => m.text.includes("Northlight Pictures"))).toBe(true);
+    const queue = (await api(page, "GET", "/api/admin/applications")).body.queue as { id: string; email: string; priority: number; band: string; score: { rule: string; points: number }[] }[];
+    expect(queue).toHaveLength(1);
+    expect(queue[0]).toMatchObject({ email: GUEST.email });
+    expect(queue[0].priority).toBeGreaterThan(0);
+    // The importance is explained, rule by rule, not just given.
+    expect(queue[0].score.map((part) => part.rule)).toEqual(expect.arrayContaining(["base", "category"]));
+    const approved = await api(page, "POST", `/api/admin/applications/${queue[0].id}/approve`, { typeId: "type_guest" });
+    expect(approved.status).toBe(200);
+    const licenseId = approved.body.licenseId as string;
+
+    // The guest is told, signs in with a code, and must accept the terms before seeing anything.
+    expect((await mailTo(request, GUEST.email)).length).toBeGreaterThanOrEqual(2);
+    const start = await api(guest, "POST", "/api/auth/start", { email: GUEST.email });
+    const session = await api(guest, "POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await mailedCode(request, GUEST.email) });
+    expect(session.body.me).toMatchObject({ role: "guest", stage: "agreements" });
+    expect((await api(guest, "GET", "/api/portal/room")).status).toBe(403);
+    const accepted = await api(guest, "POST", "/api/portal/agreements", { versions: Object.fromEntries((session.body.me.agreements as { kind: string; version: string }[]).map((a) => [a.kind, a.version])) });
+    expect(accepted.body.me).toMatchObject({ stage: "ready" });
+
+    // The room holds what the license covers, and nothing says the rest exists.
+    const room = (await api(guest, "GET", "/api/portal/room")).body as { documents: { id: string; name: string }[]; license: { level: number } };
+    expect(room.license.level).toBe(1);
+    expect(room.documents.map((d) => d.name)).toEqual(["Project overview"]);
+    expect(JSON.stringify(room)).not.toContain("Term sheet");
+
+    // The document arrives whole, for reading only, uncacheable, and unable to run as a page.
+    const opened = await fetchDocument(guest, overviewDoc.id);
+    expect(opened).toMatchObject({ status: 200, size: overviewDoc.size, sha256: overviewDoc.sha256, type: "application/pdf", cache: "no-store, private", sniff: "nosniff" });
+    expect(opened.disposition).toMatch(/^inline;/);
+    expect(opened.policy).toContain("sandbox");
+    expect(opened.opening).toMatch(/\S{6,}/);
+    // Not as a download: the license says reading only.
+    expect((await fetchDocument(guest, overviewDoc.id, { download: true })).status).toBe(403);
+    // Not by its address alone, as a link pasted in a browser would ask for it.
+    expect((await fetchDocument(guest, overviewDoc.id, { header: false })).status).toBe(403);
+    // What is above the license answers exactly as what does not exist.
+    const above = await fetchDocument(guest, termSheet.id);
+    const missing = await fetchDocument(guest, "doc_does_not_exist");
+    expect(above.status).toBe(404);
+    expect(missing.status).toBe(404);
+    // And the owner's side stays closed to a guest.
+    expect((await api(guest, "GET", "/api/admin/applications")).status).toBe(403);
+    expect((await api(guest, "GET", "/api/admin/documents")).status).toBe(403);
+
+    // The owner sees the opening, with the code the reader's copy carries.
+    const log = (await api(page, "GET", "/api/admin/log?group=documents")).body.entries as { action: string; detail: Record<string, unknown> }[];
+    expect(log.some((e) => e.action === "document.opened" && e.detail.code === opened.opening)).toBe(true);
+    expect((await api(page, "POST", "/api/admin/log/verify")).body).toMatchObject({ ok: true });
+
+    // Withdrawn: the very next request is refused, without waiting for anything to expire.
+    expect((await api(page, "POST", `/api/admin/licenses/${licenseId}/revoke`, { reason: "End of the review." })).status).toBe(200);
+    expect((await api(guest, "GET", "/api/portal/room")).status).toBe(401);
+    expect((await fetchDocument(guest, overviewDoc.id)).status).toBe(401);
+    expect((await api(guest, "GET", "/api/me")).body).toEqual({ me: null });
+    await guestContext.close();
+  });
+
+  test("a license ends when its time is up, and the guest is warned before", async ({ page, request, browser }) => {
+    test.setTimeout(60_000);
+    const { secret } = await signInOwner(page, request);
+    const issued = await api(page, "POST", "/api/admin/licenses", { mode: "email", typeId: "type_guest", email: GUEST.email, name: GUEST.name, company: GUEST.company });
+    expect(issued.status).toBe(200);
+    const license = issued.body.licenses[0] as { id: string; expiresAt: string | null };
+
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await openServer(guest, "", { lang: "en" });
+    const start = await api(guest, "POST", "/api/auth/start", { email: GUEST.email });
+    const session = await api(guest, "POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await mailedCode(request, GUEST.email) });
+    await api(guest, "POST", "/api/portal/agreements", { versions: Object.fromEntries((session.body.me.agreements as { kind: string; version: string }[]).map((a) => [a.kind, a.version])) });
+    const me = (await api(guest, "GET", "/api/me")).body.me as { license: { expiresAt: string; status: string } };
+    expect(me.license.status).toBe("active");
+    const ends = Date.parse(me.license.expiresAt);
+    expect(ends).toBeGreaterThan(Date.now());
+
+    // Three days before the end, the schedule sends the reminder, once.
+    const before = (await mailTo(request, GUEST.email)).length;
+    await advance(request, ends - Date.now() - 2 * 86_400_000);
+    await sweep(request);
+    await sweep(request);
+    const after = await mailTo(request, GUEST.email);
+    expect(after.length).toBe(before + 1);
+    expect(after.at(-1)!.subject).toMatch(/ends|expire/i);
+
+    // Past the end, the session is worth nothing, whether or not the schedule has run.
+    const { now } = await advance(request, 3 * 86_400_000);
+    expect((await api(guest, "GET", "/api/portal/room")).status).toBe(401);
+    await sweep(request);
+    // A month has gone by: the owner's own session has ended too, and coming back takes both steps.
+    expect((await api(page, "GET", "/api/admin/overview")).status).toBe(401);
+    await signInOwnerAgain(page, request, secret, now);
+    const state = (await api(page, "GET", `/api/admin/licenses/${license.id}`)).body as { license: { status: string } };
+    expect(state.license.status).toBe("expired");
+    await guestContext.close();
   });
 });

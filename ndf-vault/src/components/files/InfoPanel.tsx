@@ -236,8 +236,8 @@ export function InfoPanel() {
             </Fact>
             {!file.sample && (
               <Fact label={t("Salle des invités", "Guests’ room")}>
-                <button type="button" data-room-status={inRoom ? "published" : "none"} onClick={() => v.openDialog({ type: "publish", fileIds: [file.id] })} className="text-right underline-offset-2 hover:underline">
-                  {inRoom ? t(`Publié · ${levelLabel(inRoom.level)}`, `Published · ${levelLabel(inRoom.level)}`) : t("Non publié", "Not published")}
+                <button type="button" data-room-status={inRoom ? (inRoom.stored ? "published" : "incomplete") : "none"} onClick={() => v.openDialog({ type: "publish", fileIds: [file.id] })} className="text-right underline-offset-2 hover:underline">
+                  {!inRoom ? t("Non publié", "Not published") : inRoom.stored ? t(`Publié · ${levelLabel(inRoom.level)}`, `Published · ${levelLabel(inRoom.level)}`) : t("Envoi interrompu : à publier de nouveau", "Sending interrupted: publish again")}
                 </button>
               </Fact>
             )}

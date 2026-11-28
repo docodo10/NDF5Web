@@ -465,6 +465,8 @@ export interface AdminDocument extends RoomDocument {
   lastOpenedAt: Iso | null;
   /** How many different people opened it. */
   readers: number;
+  /** False while the content has not arrived: the document is announced, and no guest sees it until it has. */
+  stored: boolean;
 }
 
 export interface PublishInput {

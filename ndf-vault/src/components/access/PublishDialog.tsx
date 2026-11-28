@@ -130,7 +130,11 @@ export function PublishDialog({ fileIds }: { fileIds: string[] }) {
       )}
       {current && (
         <div className="mt-3">
-          <Banner tone="ok">{t(`Déjà dans la salle : ${levelLabel(current.level)}, ${ROOM_PROTECTION[current.protection]}.`, `Already in the room: ${levelLabel(current.level)}, ${ROOM_PROTECTION[current.protection]}.`)}</Banner>
+          {current.stored ? (
+            <Banner tone="ok">{t(`Déjà dans la salle : ${levelLabel(current.level)}, ${ROOM_PROTECTION[current.protection]}.`, `Already in the room: ${levelLabel(current.level)}, ${ROOM_PROTECTION[current.protection]}.`)}</Banner>
+          ) : (
+            <Banner tone="warn">{t("L’envoi de ce document a été interrompu : la salle le connaît, mais aucun invité ne le voit. Publiez-le de nouveau pour terminer.", "Sending this document was interrupted: the room knows of it, but no guest sees it. Publish it again to finish.")}</Banner>
+          )}
         </div>
       )}
 
