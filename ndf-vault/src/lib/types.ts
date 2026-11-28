@@ -1,3 +1,5 @@
+import type { AccessTab } from "@/access/contract";
+
 export type FileKind = "pdf" | "docx" | "xlsx" | "pptx" | "txt" | "csv" | "image";
 
 export type FileStatus = "Draft" | "In Review" | "Approved" | "Final" | "Archived";
@@ -127,4 +129,6 @@ export type Route =
   | { view: "activity" }
   | { view: "preferences" }
   | { view: "project"; id: string }
-  | { view: "folder"; id: string };
+  | { view: "folder"; id: string }
+  /** The access console: who asks to come in, who may, and what happened. */
+  | { view: "access"; tab: AccessTab };

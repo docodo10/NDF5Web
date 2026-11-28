@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useVault, type OriginalResult } from "@/lib/store";
+import { useViewer, type OriginalResult } from "@/lib/store";
 import type { VaultFile } from "@/lib/types";
 import { parseCsv } from "@/lib/csv";
 import { OfficeError, readDocx, readPptx, readXlsx, type DocxContent, type PptxContent, type XlsxContent } from "@/lib/office";
@@ -398,7 +398,8 @@ function Notice({ file, title, text, onDownload }: { file: VaultFile; title: str
 }
 
 export function PreviewModal() {
-  const v = useVault();
+  // Only what a viewer needs: the same component shows a document in the vault and in a guest's room.
+  const v = useViewer();
   const { preview } = v;
   const file = preview ? v.files.find((f) => f.id === preview.fileId) : undefined;
   const level = protectionOf(file);

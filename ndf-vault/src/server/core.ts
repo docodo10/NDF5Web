@@ -98,6 +98,8 @@ export interface Ctx {
   license: LicenseRow | null;
   /** A cookie to set with the answer. */
   cookie: string | null;
+  /** The session token behind that cookie ("" when it is being cleared). Only handed back where a header may carry it. */
+  token: string | null;
 }
 
 export const iso = (ms: number) => new Date(ms).toISOString();

@@ -17,6 +17,7 @@ import {
   StarIcon,
   UsersIcon,
   type Icon as PhosphorIcon,
+  IdentificationBadgeIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useVault } from "@/lib/store";
@@ -31,6 +32,7 @@ import { AppWatermark, Ndf5Logo, VaultLockup } from "./brand/Brand";
 import { Avatar, IconButton, Kbd } from "./ui";
 import { useFolderDrop } from "./files/drop";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { useAccess } from "@/lib/access/provider";
 import { InfoPanel } from "./files/InfoPanel";
 import { MENU_CONTENT, MENU_ITEM } from "./files/menu-styles";
 
@@ -44,6 +46,7 @@ const NAV: { view: Route["view"]; label: string; icon: PhosphorIcon }[] = [
   { view: "favorites", get label() { return t("Favoris", "Favorites"); }, icon: StarIcon },
   { view: "recent", get label() { return t("Fichiers récents", "Recent files"); }, icon: ClockIcon },
   { view: "archived", get label() { return t("Fichiers archivés", "Archived files"); }, icon: ArchiveIcon },
+  { view: "access", get label() { return t("Accès", "Access"); }, icon: IdentificationBadgeIcon },
   { view: "activity", get label() { return t("Activité", "Activity"); }, icon: PulseIcon },
   { view: "preferences", get label() { return t("Réglages", "Settings"); }, icon: GearSixIcon },
 ];
@@ -216,6 +219,7 @@ function FolderTree() {
 
 function Sidebar() {
   const { route, navigate, setSidebarOpen, openDialog, persistent, security } = useVault();
+  const { waiting } = useAccess();
   const me = USERS.find((u) => u.id === CURRENT_USER_ID)!;
   return (
     <div className="flex h-full w-[264px] flex-col border-r border-line bg-subtle">
@@ -236,7 +240,7 @@ function Sidebar() {
                   <button
                     type="button"
                     aria-current={active ? "page" : undefined}
-                    onClick={() => navigate({ view } as Route)}
+                    onClick={() => navigate(view === "access" ? { view, tab: "overview" } : ({ view } as Route))}
                     className={clsx(
                       "flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[14px] transition-colors duration-150",
                       active ? "bg-neutral-200/60 font-semibold text-ink" : "font-medium text-neutral-600 hover:bg-neutral-200/40 hover:text-ink",
@@ -244,6 +248,11 @@ function Sidebar() {
                   >
                     <Icon weight="fill" className={clsx("size-5 shrink-0 transition-colors duration-150", active ? "text-neutral-800" : "text-neutral-400")} />
                     {label}
+                    {view === "access" && waiting > 0 && (
+                      <span data-waiting-badge aria-label={t(`${waiting} demande${waiting > 1 ? "s" : ""} en attente`, `${waiting} request${waiting === 1 ? "" : "s"} waiting`)} className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-[11px] font-semibold tabular-nums text-white">
+                        {waiting}
+                      </span>
+                    )}
                   </button>
                 </li>
               );

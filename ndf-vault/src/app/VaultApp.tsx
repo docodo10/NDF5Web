@@ -18,6 +18,9 @@ import { ProjectsView } from "@/views/ProjectsView";
 import { ProjectView } from "@/views/ProjectView";
 import { ActivityView } from "@/views/ActivityView";
 import { SettingsView } from "@/views/SettingsView";
+import { AccessView } from "@/views/access/AccessView";
+import { VisitorApp } from "@/visitor/VisitorApp";
+import { CONNECTED, DemoAccess, RemoteAccess } from "@/lib/access/provider";
 
 function CurrentView() {
   const { route } = useVault();
@@ -41,6 +44,8 @@ function CurrentView() {
       return <ActivityView />;
     case "preferences":
       return <SettingsView />;
+    case "access":
+      return <AccessView tab={route.tab} />;
   }
 }
 
@@ -69,8 +74,8 @@ export function VaultApp() {
   );
   if (!mounted) return splash;
 
-  return (
-    <VaultProvider fallback={splash} lockScreen={(props) => <LockScreen {...props} />}>
+  const vault = (
+    <>
       <Shell>
         <CurrentView />
       </Shell>
@@ -80,6 +85,25 @@ export function VaultApp() {
       <ToastHost />
       <Tour />
       <PrivacyVeil />
+    </>
+  );
+
+  // Connected to a server: nothing of the vault exists until the owner has signed in. Everyone else gets the entrance.
+  if (CONNECTED) {
+    return (
+      <RemoteAccess fallback={splash} visitor={<VisitorApp />}>
+        <VaultProvider fallback={splash} lockScreen={(props) => <LockScreen {...props} />}>
+          {vault}
+        </VaultProvider>
+      </RemoteAccess>
+    );
+  }
+  // No server: the page is its own. The person at the screen is the owner, and can look at the entrance as a visitor would.
+  return (
+    <VaultProvider fallback={splash} lockScreen={(props) => <LockScreen {...props} />}>
+      <DemoAccess fallback={splash} visitor={<VisitorApp />}>
+        {vault}
+      </DemoAccess>
     </VaultProvider>
   );
 }

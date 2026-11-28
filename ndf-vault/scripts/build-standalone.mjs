@@ -19,7 +19,8 @@ const js = await build({
   target: "es2022",
   jsx: "automatic",
   alias: { "@": resolve(root, "src") },
-  define: { "process.env.NODE_ENV": '"production"' },
+  // VAULT_SERVER names the access server the page talks to ("same-origin" when it is served by that server). Empty: the page is its own, as a demonstration.
+  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_VAULT_SERVER": JSON.stringify(process.env.VAULT_SERVER ?? "") },
   logOverride: { "module-level-directive": "silent" },
   legalComments: "none",
 });

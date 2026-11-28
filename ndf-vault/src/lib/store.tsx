@@ -6,6 +6,7 @@ import { ACTIVITY, CURRENT_USER_ID, FILES, FOLDERS, PROJECTS, USERS } from "./sa
 import { count, descendantIds, folderPath, formatDate, formatMoment, formatTime, fullName, sanitizeName, STATUS_LABEL } from "./format";
 import { BACKUP_EXTENSION, BackupError, createBackup as sealBackup, openBackup, type BackupProblem, type OpenedBackup } from "./backup";
 import * as db from "./db";
+import type { Snapshot as AccessSnapshot } from "@/server/db-memory";
 import type { Meta, RecoverResult, UnlockResult } from "./db";
 import { cryptoAvailable, sha256Hex } from "./crypto";
 import { toCsv } from "./csv";
@@ -62,6 +63,7 @@ export type DialogState =
   | { type: "protection"; fileIds: string[] }
   | { type: "unlockDoc"; fileId: string; listIds?: string[]; fullscreen?: boolean; page?: number }
   | { type: "compare"; fileId: string; versionId: string }
+  | { type: "publish"; fileIds: string[] }
   | null;
 
 export interface Toast {
@@ -230,6 +232,12 @@ interface VaultContext {
   exportVault: () => Promise<void>;
   exportJournal: (items: ActivityItem[]) => Promise<void>;
   resetVault: () => Promise<void>;
+  /**
+   * What the access demonstration holds (requests, licenses, its log), when the page is its own server.
+   * Kept with the vault, so that it is encrypted with it; read once, at start.
+   */
+  accessSnapshot: AccessSnapshot | null;
+  saveAccessSnapshot: (snapshot: AccessSnapshot) => void;
 }
 
 const Ctx = createContext<VaultContext | null>(null);
@@ -239,6 +247,23 @@ export function useVault(): VaultContext {
   if (!v) throw new Error("useVault must be used inside <VaultProvider>");
   return v;
 }
+
+/**
+ * What the document viewer needs, and nothing more. The vault provides it;
+ * so does the guest's room, where there is no vault, so that the same viewer
+ * shows a document to its owner and to a guest.
+ */
+export type ViewerVault = Pick<VaultContext, "preview" | "files" | "folders" | "readOriginal" | "watermark" | "personalMark" | "profile" | "openPreview" | "closePreview" | "downloadFile" | "navigate" | "reportCapture">;
+
+const ViewerCtx = createContext<ViewerVault | null>(null);
+
+export function useViewer(): ViewerVault {
+  const v = useContext(ViewerCtx);
+  if (!v) throw new Error("useViewer must be used inside a vault or a room");
+  return v;
+}
+
+export const ViewerProvider = ViewerCtx.Provider;
 
 function uid(prefix: string): string {
   const bytes = new Uint8Array(6);
@@ -372,6 +397,9 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(init?.lastBackupAt ?? null);
   const [lastAuditAt, setLastAuditAt] = useState<string | null>(init?.lastAuditAt ?? null);
   const [profile, setProfileState] = useState<Profile>(init?.profile ?? db.DEFAULT_PROFILE);
+  const [accessSnapshot, saveAccessSnapshot] = useState<AccessSnapshot | null>(init?.access ?? null);
+  // What the demonstration started from. Its later saves must not look like a change to whoever reads this.
+  const initialAccess = useRef(accessSnapshot).current;
   const [meta, setMeta] = useState<Meta>(boot.meta);
   // The session only mounts in the browser (see VaultApp), so the first render can read the URL.
   const [route, setRoute] = useState<Route>(() => (typeof window === "undefined" ? { view: "home" } : hashToRoute(window.location.hash)));
@@ -385,8 +413,8 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const persisted = useMemo<db.Persisted>(
-    () => ({ schema: db.SCHEMA, files: storedFiles, folders: storedFolders, projects: storedProjects, activity: activity.slice(0, 500), watermark, personalMark, profile, ...(privacy && { privacy: true }), ...(defaultProtection !== "standard" && { defaultProtection }), ...(lastBackupAt && { lastBackupAt }), ...(lastAuditAt && { lastAuditAt }) }),
-    [storedFiles, storedFolders, storedProjects, activity, watermark, personalMark, profile, privacy, defaultProtection, lastBackupAt, lastAuditAt],
+    () => ({ schema: db.SCHEMA, files: storedFiles, folders: storedFolders, projects: storedProjects, activity: activity.slice(0, 500), watermark, personalMark, profile, ...(privacy && { privacy: true }), ...(defaultProtection !== "standard" && { defaultProtection }), ...(lastBackupAt && { lastBackupAt }), ...(lastAuditAt && { lastAuditAt }), ...(accessSnapshot && { access: accessSnapshot }) }),
+    [storedFiles, storedFolders, storedProjects, activity, watermark, personalMark, profile, privacy, defaultProtection, lastBackupAt, lastAuditAt, accessSnapshot],
   );
   const latest = useRef(persisted);
   latest.current = persisted;
@@ -1352,6 +1380,8 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
         if (result === "failed") notify(t("L’export n’est pas disponible dans cette vue.", "Export is not available in this view."));
         else if (result === "saved") notify(t(`Journal exporté : ${count(items.length, "entrée")}`, `Activity log exported: ${count(items.length, "entry", "entries")}`));
       },
+      accessSnapshot: initialAccess,
+      saveAccessSnapshot,
       resetVault: async () => {
         await db.clearData();
         setFiles(FILES);
@@ -1372,5 +1402,9 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
     };
   }, [files, folders, projects, activity, route, navigate, sidebarOpen, watermark, personalMark, privacy, defaultProtection, lastBackupAt, lastAuditAt, infoFileId, profile, paletteOpen, dialog, preview, toast, notify, dismissToast, persistent, tourOpen, startTour, endTour, meta, lockNow, saveNow, readOriginal, log, patchMany, reload, searchContent, indexable, indexedCount, judge, lang]);
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <ViewerCtx.Provider value={value}>{children}</ViewerCtx.Provider>
+    </Ctx.Provider>
+  );
 }

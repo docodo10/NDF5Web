@@ -204,6 +204,7 @@ export async function createSession(ctx: Ctx, person: PersonRow, role: "owner" |
     idle_minutes: role === "owner" ? settings.security.ownerIdleMinutes : (license?.idle_minutes ?? 60), revoked_at: null, ip_hash: ctx.ipHash, country: ctx.country, device: ctx.device,
   });
   ctx.cookie = cookie(ctx, token, (expires - ctx.now) / 1000);
+  ctx.token = token;
   return token;
 }
 
@@ -249,6 +250,7 @@ export async function endSession(ctx: Ctx): Promise<void> {
     await logEvent(ctx, { action: "auth.signout" });
   }
   ctx.cookie = cookie(ctx, "", 0);
+  ctx.token = "";
 }
 
 /** Ends every session of a license, or of a person: used when access is suspended, withdrawn or blocked. */

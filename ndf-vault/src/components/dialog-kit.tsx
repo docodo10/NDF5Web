@@ -10,14 +10,20 @@ import { IconButton } from "./ui";
 
 /* -------------------------------------------------------------- Modal shell */
 
-export function Modal({ title, description, children, footer, onSubmit, width = 440 }: { title: string; description?: string; children: ReactNode; footer: ReactNode; onSubmit?: () => void; width?: number }) {
+/** A dialog of the vault: closing it clears the vault's current dialog. */
+export function Modal(props: { title: string; description?: string; children: ReactNode; footer: ReactNode; onSubmit?: () => void; width?: number }) {
   const { openDialog } = useVault();
+  return <ModalShell {...props} onClose={() => openDialog(null)} />;
+}
+
+/** The same dialog for screens that keep their own state: the access console, the entrance, the guest's room. */
+export function ModalShell({ title, description, children, footer, onSubmit, onClose, width = 440 }: { title: string; description?: string; children: ReactNode; footer: ReactNode; onSubmit?: () => void; onClose: () => void; width?: number }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit?.();
   };
   return (
-    <Dialog.Root open onOpenChange={(o) => !o && openDialog(null)}>
+    <Dialog.Root open onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[80] animate-fade bg-neutral-900/20 backdrop-blur-[2px]" />
         <Dialog.Content

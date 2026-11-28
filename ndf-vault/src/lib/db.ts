@@ -1,4 +1,5 @@
 import type { ActivityItem, Folder, Profile, Project, VaultFile } from "./types";
+import type { Snapshot as AccessSnapshot } from "@/server/db-memory";
 import { createEnvelope, createRecovery, decryptBytes, decryptJson, encryptBytes, encryptJson, isLegacyEnvelope, openEnvelope, recoverEnvelope, rewrapEnvelope, WrongPassphraseError, type Kdf, type KeyEnvelope } from "./crypto";
 
 /**
@@ -40,6 +41,8 @@ export interface Persisted {
   /** When the last encrypted backup was made on this device, and the last full integrity check. */
   lastBackupAt?: string;
   lastAuditAt?: string;
+  /** What the access demonstration holds, when the page is its own server: requests, licenses, its log. */
+  access?: AccessSnapshot;
 }
 
 export const DEFAULT_PROFILE: Profile = { name: "Admin NDF5", company: "NDF5 Productions", email: "" };
@@ -382,6 +385,8 @@ export function migrate(saved: Partial<Persisted> & { schema?: number }): Persis
     ...((saved.defaultProtection === "view" || saved.defaultProtection === "high") && { defaultProtection: saved.defaultProtection }),
     ...(typeof saved.lastBackupAt === "string" && { lastBackupAt: saved.lastBackupAt }),
     ...(typeof saved.lastAuditAt === "string" && { lastAuditAt: saved.lastAuditAt }),
+    // Read row by row when the demonstration starts; here it only has to be the right kind of thing.
+    ...(saved.access && typeof saved.access === "object" && saved.access.version === 1 && { access: saved.access }),
   };
 }
 

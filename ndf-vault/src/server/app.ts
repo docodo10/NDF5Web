@@ -305,9 +305,13 @@ async function sweep(ctx: Ctx): Promise<void> {
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 
-function answer(status: number, value: unknown, cookie: string | null): Response {
+/** The header that carries the session token where a cookie cannot: the demonstration inside the page, and the tests. */
+export const SESSION_HEADER = "x-ndf-session";
+
+function answer(status: number, value: unknown, set: { cookie: string | null; token: string | null } | null): Response {
   const headers = new Headers(JSON_HEADERS);
-  if (cookie) headers.append("set-cookie", cookie);
+  if (set?.cookie) headers.append("set-cookie", set.cookie);
+  if (set?.token !== null && set?.token !== undefined) headers.set(SESSION_HEADER, set.token);
   return new Response(JSON.stringify(value), { status, headers });
 }
 
@@ -331,7 +335,7 @@ async function context(deps: Deps, req: Request, url: URL, params: Record<string
     country: (req.headers.get("cf-ipcountry") ?? "").slice(0, 2).toUpperCase().replace(/[^A-Z]/g, ""),
     device: deviceLabel(req.headers.get("user-agent")),
     settings: () => (settings ??= loadSettings(deps.db)),
-    session: null, person: null, license: null, cookie: null,
+    session: null, person: null, license: null, cookie: null, token: null,
   };
 }
 
@@ -377,7 +381,8 @@ export function createApp(deps: Deps): App {
   if (deps.config.secret.length < 32) throw new Error("the secret must be at least 32 characters long");
   const ownerEmail = normalizeEmail(deps.config.ownerEmail);
   if (!ownerEmail) throw new Error("the owner's address is missing or is not an address");
-  deps = { ...deps, config: { ...deps.config, ownerEmail, origin: deps.config.origin.replace(/\/+$/, "") } };
+  // The same object is kept, not a copy: whoever built it may connect an AI or a mail service to it later.
+  deps.config = { ...deps.config, ownerEmail, origin: deps.config.origin.replace(/\/+$/, "") };
   const system = (path = "/api/system") => context(deps, new Request(`http://internal${path}`), new URL(`http://internal${path}`), {});
 
   return {
@@ -395,7 +400,7 @@ export function createApp(deps: Deps): App {
           break;
         }
       }
-      let cookie: string | null = null;
+      let set: { cookie: string | null; token: string | null } | null = null;
       try {
         if (!found) throw pathKnown ? new HttpError(405, "invalid", "method not allowed") : refuse.notFound();
         const changes = req.method !== "GET" && req.method !== "HEAD";
@@ -412,13 +417,14 @@ export function createApp(deps: Deps): App {
         // A guest with agreements left to accept sees nothing until they have.
         if (found.route.guard === "guest" && (await auth.pendingAgreements(ctx, ctx.person!, ctx.license!)).length) throw refuse.forbidden("agreements pending");
         const result = await found.route.run(ctx);
-        cookie = ctx.cookie;
+        // The token only travels in a header where the server was set up to accept it that way.
+        set = { cookie: ctx.cookie, token: deps.config.allowBearer ? ctx.token : null };
         if (result instanceof Response) return result;
-        return answer(200, result ?? { ok: true }, cookie);
+        return answer(200, result ?? { ok: true }, set);
       } catch (e) {
         if (e instanceof HttpError) {
           const out: ErrorBody = { error: e.code, message: e.message, ...e.extra };
-          const response = answer(e.status, out, cookie);
+          const response = answer(e.status, out, set);
           if (e.extra.retryAfter) response.headers.set("retry-after", String(e.extra.retryAfter));
           return response;
         }
