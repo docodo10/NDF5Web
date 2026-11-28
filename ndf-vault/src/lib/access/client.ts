@@ -238,8 +238,8 @@ export type AccessApi = ReturnType<typeof createClient>;
 /** Sends over the network, to a server at the same address as the page. */
 export function remoteSend(base = ""): Send {
   return (method, path, options) => {
-    const headers: Record<string, string> = {};
-    if (method !== "GET") headers[CSRF_HEADER] = "1";
+    // On every request, reads included: a document is only handed to a request that carries it.
+    const headers: Record<string, string> = { [CSRF_HEADER]: "1" };
     let body: BodyInit | undefined;
     if (options?.blob) body = options.blob;
     else if (options?.json !== undefined) {

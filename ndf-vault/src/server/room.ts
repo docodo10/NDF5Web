@@ -9,7 +9,7 @@
  * watermark, so that a photograph of the screen leads back to one opening.
  */
 import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
-import { LIMITS } from "../access/contract";
+import { CSRF_HEADER, LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
 import { randomBytes, randomId } from "./crypto";
@@ -87,6 +87,9 @@ function openingCode(): string {
 export async function openDocument(ctx: Ctx): Promise<Response> {
   const { license, person } = ctx;
   if (!license || !person) throw refuse.unauthorized();
+  // Only the room's own page can ask for a document: an address typed or followed in a tab does not carry this header.
+  // The bytes would otherwise show outside the viewer, without its watermark; and a link planted elsewhere could make a guest's browser open one.
+  if (ctx.req.headers.get(CSRF_HEADER) !== "1") throw refuse.forbidden("documents are opened from the room");
   await limit(ctx, "open", license.id, 600, 3600);
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
   const target = doc ? { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } : undefined;

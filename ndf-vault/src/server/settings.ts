@@ -93,7 +93,7 @@ export function defaultSettings(): AccessSettings {
       digest: "weekly",
       ownerLang: "en",
     },
-    security: { codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: true, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0 },
+    security: { codeDigits: 8, codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: true, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0 },
     ai: { assess: true, weight: 30 },
   };
 }
@@ -257,6 +257,7 @@ export function readSettings(input: unknown): { settings: AccessSettings; check:
   });
 
   const security = check.inside(input, "security", (s, c) => ({
+    codeDigits: c.int(s, "codeDigits", { min: 6, max: 10, fallback: d.security.codeDigits }),
     codeMinutes: c.int(s, "codeMinutes", { min: 3, max: 30, fallback: d.security.codeMinutes }),
     codeAttempts: c.int(s, "codeAttempts", { min: 3, max: 10, fallback: d.security.codeAttempts }),
     guestSessionDays: c.int(s, "guestSessionDays", { min: 1, max: 30, fallback: d.security.guestSessionDays }),

@@ -16,7 +16,7 @@ async function demo(snapshot: Snapshot | null = null, documents: Record<string, 
   });
   const code = async (to: string) => {
     const mail = (await backend.owner.admin.mail.list()).find((m) => m.to === to && m.kind.startsWith("code."));
-    return mail!.text.match(/^\d{6}$/m)![0];
+    return mail!.text.match(/^\d{6,10}$/m)![0];
   };
   // Changes are saved a moment after they are made.
   const settle = () => new Promise((r) => setTimeout(r, 200));
@@ -77,7 +77,7 @@ describe("the demonstration inside the page", () => {
     expect(await second.backend.owner.admin.licenses.list()).toHaveLength(1);
     // The key still checks, and the log's chain still holds: both depend on the same secret as before.
     const challenge = await second.backend.visitor.auth.redeem({ key, email: "new@guest.test", name: "New Guest", company: "", lang: "en" });
-    expect(challenge.digits).toBe(6);
+    expect(challenge.digits).toBe(8);
     expect((await second.backend.owner.admin.log.verify()).ok).toBe(true);
   });
 

@@ -178,6 +178,17 @@ describe("opening a document", () => {
     expect(doc).toMatchObject({ opens: 1, readers: 1, lastOpenedAt: expect.any(String) });
   });
 
+  it("is refused to an address opened directly, outside the room's own page", async () => {
+    const { w, token } = await setUp();
+    await publish(w, "open");
+    // What a browser sends when the address is typed, followed from elsewhere, or put in an image or a frame: no header of ours.
+    const direct = await w.app.handle(new Request("https://vault.test/api/portal/documents/open/content", { headers: { authorization: `Bearer ${token}` } }));
+    expect(direct.status).toBe(403);
+    expect(await direct.text()).not.toContain("content of open");
+    expect(await w.db.count("events", { action: "document.opened" })).toBe(0);
+    expect((await open(w, token, "open")).status).toBe(200);
+  });
+
   it("tells the owner when one license opens an unusual number of documents in an hour", async () => {
     const { w, token } = await setUp();
     const owner = await w.owner();

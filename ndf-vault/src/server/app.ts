@@ -82,7 +82,10 @@ route("POST", "/api/auth/start", "public", async (ctx): Promise<Challenge> => {
   const email = check.email(ctx.body, "email");
   if (!check.ok) throw refuse.invalid(check.fields);
   const lang = asLang(body(ctx).lang);
-  await limit(ctx, "signin-email", await fingerprint(ctx.config, "email", email), 6, 3600);
+  const address = await fingerprint(ctx.config, "email", email);
+  // An address can only be sent so many codes: someone asking for them in order to guess is slowed to a crawl, by the hour and by the day.
+  await limit(ctx, "signin-email", address, 6, 3600);
+  await limit(ctx, "signin-email-day", address, 20, 86_400);
 
   if (email === ctx.config.ownerEmail) return auth.startChallenge(ctx, "signin", email, lang, { role: "owner" }, { kind: "code.signin" });
   const person = await auth.findPerson(ctx, email);

@@ -23,7 +23,7 @@ L'utilisateur a fourni un plan (« NDF5 Vault — Virtual Data Room Plan », con
 - **Niveaux d'accès** : 0 public, 1 invité (Terms of Access à accepter), 2 affaires (NDA), 3 deal room privée par contrepartie.
 - **Fonctions attendues côté invité** : connexion par code envoyé par courriel, écran Terms of Access, « What's new », filigrane personnel (nom, société, courriel, date) sur chaque page, consultation seule par défaut, date d'expiration et révocation, bouton « Ask a question », documents à signer et copies signées.
 - **Côté administrateur** : invitations, groupes, journal « qui a ouvert quoi, quand ».
-- **Backend** : le plan recommande Cloudflare (Access, Workers/Pages, R2, D1) plutôt que Supabase, et de servir le Vault hors de ce dépôt public. Le brief d'origine disait Supabase : **à faire confirmer par l'utilisateur avant la phase 2**. L'interface ne nomme plus aucun fournisseur.
+- **Backend** : le plan recommande Cloudflare (Workers, R2, D1) plutôt que Supabase. **Décidé le 2026-11-28** : l'utilisateur a demandé un conseil (« je n'ai pas de budget, 50 personnes les 18 premiers mois, moins de 200 ensuite ») ; recommandation Cloudflare (offre gratuite qui ne s'endort pas, 10 Go de documents), sans le produit Cloudflare Access (gratuit jusqu'à 50 personnes seulement) : la connexion est écrite dans le Vault. Il a ensuite demandé de construire. Le serveur est écrit pour Cloudflare (voir « Le serveur d'accès ») ; **le compte Cloudflare reste à créer par l'utilisateur** et la première mise en ligne reste à faire (`DEPLOY.md`). L'interface ne nomme plus aucun fournisseur.
 - **Aucun vrai document dans ce dépôt**, jamais : il est public.
 - Le plan évoque un habillage sombre pour l'espace invité ; l'utilisateur a par ailleurs demandé de coller aux trois captures claires. **L'interface reste claire** tant qu'il n'a pas tranché.
 
@@ -107,6 +107,41 @@ Demande de l'utilisateur : que l'application ressemble à Dropbox dans ses geste
 | Espace utilisé | `StorageMeter` dans `Shell.tsx` | Jauge au pied de la barre latérale, d'après l'estimation du navigateur |
 
 Pas fait, parce que cela demande le serveur : liens de partage, demandes de fichiers, commentaires entre personnes.
+
+### Le serveur d'accès (2026-11-28)
+
+Demande de l'utilisateur : « ajoute des sécurités, design, facilité à utiliser, des connexions, des trucs admin, système de licence, un système pour apply et avoir accès au vault qui envoie un courriel au owner et le place dans une file d'attente selon l'importance, un système AI qui analyse tout, crée des licences pour avoir accès au vault dépendant du temps de l'accès, tout personnalisable ».
+
+**Deux façons de tourner, décidées à la construction de la page :**
+
+| | Démonstration | Connecté |
+|---|---|---|
+| Commande | `npm run build:page` → `dist/ndf-vault.html` (la page hébergée pour revue) | `npm run build:server` → `worker/public/` ; `npm run deploy` |
+| Serveur | **La page est son propre serveur** : le même code que le vrai, dans le navigateur. Rien ne quitte l'appareil, aucun courriel n'est envoyé (ils s'affichent dans une boîte) | Un Worker Cloudflare, D1 (données), R2 (documents), Resend (courriels) |
+| Qui est qui | La personne à l'écran est le propriétaire ; l'entrée des visiteurs s'essaie depuis la même page (`#enter`) | Personne n'est rien avant de s'être connecté ; le propriétaire arrive dans le Vault, les autres dans l'entrée puis leur salle |
+| Drapeau | `process.env.NEXT_PUBLIC_VAULT_SERVER` vide | `"same-origin"` (posé par `--server`) |
+
+| Sujet | Où | Notes |
+|---|---|---|
+| Contrat | `src/access/contract.ts` | Tous les types qui passent entre le serveur et les écrans. À lire en premier |
+| Serveur (portable) | `src/server/` : `app.ts` (routes et gardes), `core.ts`, `auth.ts`, `applications.ts`, `licenses.ts`, `room.ts`, `admin.ts`, `analysis.ts`, `log.ts`, `mail.ts`, `priority.ts`, `settings.ts`, `check.ts`, `crypto.ts` | N'utilise que la plateforme web standard : tourne sur Cloudflare, dans Node (tests) et dans le navigateur (démonstration). **Imports relatifs seulement** (pas de `@/`), pour que Cloudflare le compile sans réglage |
+| Données | `src/server/db.ts` (`SCHEMA`, interface `Db`), `db-memory.ts`, `db-sql.ts` | Deux moteurs derrière une interface : mémoire (démonstration) et SQL (D1 ; SQLite dans les tests). **Les mêmes tests tournent sur les deux.** Aucune valeur ne devient du texte SQL ; les noms de colonnes sont vérifiés contre le schéma. La migration `worker/migrations/0001_init.sql` est générée du schéma (`node scripts/write-migration.mjs`) et un test vérifie qu'ils concordent |
+| Cloudflare | `worker/index.ts`, `worker/mail.ts`, `worker/llm.ts`, `worker/wrangler.jsonc`, `DEPLOY.md` | Le Worker sert la page (avec ses en-têtes de sécurité, dont une CSP sans script en ligne) et l'API. R2 vérifie lui-même l'empreinte de chaque document reçu. **Testé dans le moteur Cloudflare local (`miniflare@4`, vraie D1, vrai R2), jamais encore sur un vrai compte** |
+| Demandes d'accès | `applications.ts`, `priority.ts` | Formulaire public (champs réglables, questions du propriétaire, champ piège, délai minimal) → code de confirmation par courriel → file d'attente triée par une **importance de 0 à 100 dont chaque point est expliqué** (catégorie, domaine prioritaire ou exclu, adresse d'entreprise / gratuite / jetable, recommandation, demande complète, code d'invitation, refus antérieur, jours d'attente) → courriel au propriétaire → approuver (avec un type de licence, ajustable pour la personne) / refuser / poser une question / régler l'importance à la main. Une seconde demande de quelqu'un qui attend met à jour la première |
+| Licences | `licenses.ts` | **Types** définis par le propriétaire (niveau 1–3, dossiers, protection, téléchargement, appareils, conditions, entente, inactivité, durée, départ à l'émission ou à la première connexion, délai pour s'en servir) ; une **licence** est la copie d'un type pour une personne, ajustable. Émise à une adresse ou en **clés** (`NDF5-XXXXX-XXXXX-XXXXX`, montrées une fois, stockées hachées, une personne par clé). Prolonger, suspendre, reprendre, retirer, rappeler. **Le temps est vérifié à chaque requête**, pas seulement au ménage périodique |
+| Connexion | `auth.ts` | Aucun mot de passe. Code à 6 chiffres lié au navigateur qui l'a demandé, 5 essais comptés de façon atomique, 10 minutes. Même réponse que l'adresse ait un accès ou non. Session : jeton aléatoire, haché en base, cookie `HttpOnly` / `Secure` / `__Host-`, inactivité et durée maximale, limite d'appareils. **Propriétaire** : `OWNER_EMAIL` + application d'authentification (TOTP) obligatoire en connecté, 8 codes de secours |
+| Salle de documents | `room.ts`, `src/lib/access/publish.ts`, `components/access/PublishDialog.tsx` | Le Vault reste l'espace privé du propriétaire ; rien n'est visible d'un invité avant **publication** (menu d'un fichier → « Publier dans la salle »), à un niveau et avec une protection. Filtrage par niveau et dossiers **sur le serveur** ; un document hors de portée répond comme un document inexistant. Chaque ouverture est consignée avec un code repris dans le filigrane. En démonstration, la salle lit le document dans le Vault (pas de copie) |
+| Journal | `core.ts` (`logEvent`), `log.ts` | Chaque entrée est scellée (HMAC) sur son contenu et sur le sceau de la précédente : modifier ou retirer une entrée se voit (`POST /api/admin/log/verify`, par tranches). Les adresses IP ne sont jamais stockées, seulement une empreinte |
+| IA | `analysis.ts`, `worker/llm.ts`, `src/lib/access/llm.ts` | **Conseille, ne décide rien.** Lit une demande (résumé, catégorie, importance, signaux, type suggéré) et la situation d'ensemble. Ce qu'écrit un demandeur lui arrive dans un bloc délimité, avec consigne de ne pas y obéir ; sa réponse est vérifiée champ par champ ; elle ne déplace l'importance que de la part réglée (0–50 %), moitié moins si elle se dit peu sûre, jamais contre un domaine exclu ni contre le réglage manuel. Fournisseurs : Workers AI (défaut, allocation gratuite), Claude par l'API d'Anthropic (clé, facturé), et en démonstration le Claude de la personne qui regarde la page (capacité `sample` de l'hébergeur, sur clic seulement) |
+| Vue d'ensemble | `admin.ts` | Chiffres, liste « ce qui demande votre attention » (règles, bilingue), activité sur 14 jours, personnes les plus engagées, liste « avant d'ouvrir » |
+| Réglages | `settings.ts` | Un seul objet, validé champ par champ : entrée, formulaire, règles d'importance, licences, conditions et entente (texte d'exemple tant que le propriétaire ne les a pas écrits), courriels (dont l'objet et l'introduction de ceux que reçoivent les invités), sécurité, IA |
+| Courriels | `mail.ts` | 20 messages, chacun dans la langue de son destinataire. Toujours consignés dans la boîte d'envoi ; sur un vrai serveur les codes y sont masqués |
+| Client | `src/lib/access/client.ts`, `provider.tsx`, `demo.ts`, `texts.ts` | `useOwnerApi()`, `useVisitorApi()`, `useSession()`, `useLoad()`, `useAct()`. Les écrans n'appellent que le client ; ils ne savent pas où est le serveur. `texts.ts` : libellés communs et refus du serveur en mots |
+| Écrans du propriétaire | `src/views/access/` | Console `#access` : vue d'ensemble, demandes, licences et types, personnes, documents, questions, journal, courriels, réglages |
+| Écrans des visiteurs | `src/visitor/` | Entrée `#enter`, demande `#apply`, suivi `#status`, connexion `#signin`, clé `#key`, conditions, salle `#portal`. Le même visualiseur que le Vault (`ViewerProvider` dans `store.tsx`, `visitor/viewer.tsx`) |
+| Données de démonstration | `store.tsx` (`accessSnapshot`), `db.ts` (`Persisted.access`) | Gardées avec le Vault, donc chiffrées avec lui. **Non reprises dans une sauvegarde `.ndfvault`** |
+
+**Limites dites à l'utilisateur, à ne pas enjoliver :** « consultation seule » ralentit la copie mais les octets d'un document ouvert arrivent dans le navigateur de l'invité ; les documents publiés sont lisibles par Cloudflare (pas de chiffrement de bout en bout) ; pas de CAPTCHA ; les listes d'adresses gratuites ou jetables sont incomplètes ; le journal garde nom et adresse jusqu'à l'échéance réglée. Détail dans `DEPLOY.md`.
 
 ### Deux langues (2026-11-21)
 
@@ -282,6 +317,8 @@ npm run dev         # http://localhost:3000
 npx tsc --noEmit    # doit rester sans erreur
 npm run build       # build Next.js
 npm run build:page  # dist/ndf-vault.html (page hébergée) et dist/preview.html
+npm run build:server # worker/public/ : la page qu'un vrai serveur héberge
+npm run deploy      # construit puis met en ligne sur Cloudflare (voir DEPLOY.md)
 npm test            # contrôle des traductions (scripts/check-i18n.mjs) puis tests unitaires (Vitest)
 npm run test:e2e    # reconstruit la page puis lance les tests navigateur (Playwright)
 npm run test:all    # les deux

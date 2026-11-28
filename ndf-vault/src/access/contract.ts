@@ -364,6 +364,8 @@ export interface AccessSettings {
     ownerLang: Lang;
   };
   security: {
+    /** How many digits a code sent by email has: 6 to 10. More digits are harder to guess and longer to type. */
+    codeDigits: number;
     codeMinutes: number;
     codeAttempts: number;
     guestSessionDays: number;

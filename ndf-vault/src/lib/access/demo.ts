@@ -68,8 +68,7 @@ function visitorSession() {
 /** Sends a call straight into the server in the page, as one of the two people. */
 function localSend(app: App, token: { get: () => string; set: (t: string) => void }): Send {
   return async (method, path, options) => {
-    const headers: Record<string, string> = { "user-agent": typeof navigator === "undefined" ? "" : navigator.userAgent };
-    if (method !== "GET") headers[CSRF_HEADER] = "1";
+    const headers: Record<string, string> = { "user-agent": typeof navigator === "undefined" ? "" : navigator.userAgent, [CSRF_HEADER]: "1" };
     const current = token.get();
     if (current) headers.authorization = `Bearer ${current}`;
     let body: BodyInit | undefined;

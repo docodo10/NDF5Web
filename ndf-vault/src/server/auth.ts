@@ -23,8 +23,6 @@ import type { ChallengeRow, LicenseRow, PersonRow, SessionRow } from "./db";
 import type { MailData } from "./mail";
 import { SAMPLE_VERSION } from "./settings";
 
-export const CODE_DIGITS = 6;
-
 export const cookieName = (ctx: Pick<Ctx, "config">) => (ctx.config.cookieSecure ? "__Host-ndfv" : "ndfv");
 
 /* --------------------------------------------------------------- Licenses */
@@ -105,13 +103,13 @@ export async function upsertPerson(ctx: Ctx, email: string, fields: { name?: str
 export async function startChallenge(ctx: Ctx, purpose: "signin" | "apply" | "redeem", email: string, lang: Lang, payload: Record<string, unknown>, mail: { kind: MailKind; data?: MailData } | null): Promise<Challenge> {
   const settings = await ctx.settings();
   const id = randomId("ch");
-  const code = randomDigits(CODE_DIGITS);
+  const code = randomDigits(settings.security.codeDigits);
   const expiresAt = iso(ctx.now + settings.security.codeMinutes * 60_000);
   await ctx.db.insert("challenges", {
     id, purpose, email, code_hash: await hmac(ctx.config.secret, `code:${id}:${code}`), attempts: 0, created_at: ctx.iso, expires_at: expiresAt, used_at: null, payload: JSON.stringify(payload), ip_hash: ctx.ipHash, lang,
   });
   if (mail) await sendMail(ctx, mail.kind, email, lang, { ...mail.data, code, minutes: settings.security.codeMinutes });
-  return { challengeId: id, expiresAt, digits: CODE_DIGITS };
+  return { challengeId: id, expiresAt, digits: settings.security.codeDigits };
 }
 
 /** Checks a code. Resolves the request it answers, or refuses. A request can be answered once. */

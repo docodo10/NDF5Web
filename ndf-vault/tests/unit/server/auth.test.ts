@@ -191,10 +191,11 @@ describe("signing in with a code", () => {
   it("never stores a code as it is, and masks it in the record of the message on a real server", async () => {
     const w = await world({ config: { exposeMail: false } });
     await w.call("POST", "/api/auth/start", { email: OWNER });
-    const code = w.sent.at(-1)!.text.match(/^\d{6}$/m)![0];
+    const code = w.sent.at(-1)!.text.match(/^\d{6,10}$/m)![0];
+    expect(code).toHaveLength(8);
     const stored = JSON.stringify([await w.db.find("challenges"), await w.db.find("mail")]);
     expect(stored).not.toContain(code);
-    expect((await w.db.find("mail"))[0].body).toContain("••••••");
+    expect((await w.db.find("mail"))[0].body).toContain("••••••••");
   });
 
   it("slows down someone who asks for codes over and over, by address and by origin", async () => {
@@ -213,6 +214,28 @@ describe("signing in with a code", () => {
     // An hour later the address may ask again.
     w.advance(61 * MINUTE);
     expect((await w.call("POST", "/api/auth/start", { email: OWNER })).status).toBe(200);
+  });
+
+  it("sends codes as long as the owner chose, and only so many a day to one address", async () => {
+    const w = await world();
+    const token = await w.owner();
+    const settings = (await w.call<Record<string, Record<string, unknown>>>("GET", "/api/admin/settings", undefined, { token })).body;
+    settings.security.codeDigits = 6;
+    await w.call("PUT", "/api/admin/settings", settings, { token });
+    const start = await w.call<{ digits: number }>("POST", "/api/auth/start", { email: OWNER });
+    expect(start.body.digits).toBe(6);
+    expect(await w.code(OWNER)).toHaveLength(6);
+    settings.security.codeDigits = 4;
+    expect((await w.call("PUT", "/api/admin/settings", settings, { token })).body).toMatchObject({ fields: { "security.codeDigits": "range" } });
+
+    // Hour after hour, an address is sent codes until the day's count is reached.
+    const day = await world();
+    let sent = 0;
+    for (let hour = 0; hour < 8; hour++) {
+      for (let i = 0; i < 6; i++) if ((await day.call("POST", "/api/auth/start", { email: OWNER }, { ip: `10.6.${hour}.${i}` })).status === 200) sent++;
+      day.advance(61 * MINUTE);
+    }
+    expect(sent).toBe(20);
   });
 
   it("refuses an address that is not one", async () => {

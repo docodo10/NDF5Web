@@ -49,9 +49,8 @@ async function start(bindings: Record<string, string>): Promise<Miniflare> {
 function browser(worker: Miniflare, ip = "203.0.113.7") {
   let cookie = "";
   const call = async (method: string, path: string, body?: unknown, raw?: ArrayBuffer) => {
-    const headers: Record<string, string> = { "cf-connecting-ip": ip, origin: ORIGIN };
+    const headers: Record<string, string> = { "cf-connecting-ip": ip, origin: ORIGIN, [CSRF_HEADER]: "1" };
     if (cookie) headers.cookie = cookie;
-    if (method !== "GET") headers[CSRF_HEADER] = "1";
     if (raw) headers["content-length"] = String(raw.byteLength);
     else if (method !== "GET") headers["content-type"] = "application/json";
     const response = await worker.dispatchFetch(`${ORIGIN}${path}`, { method, headers, body: raw ?? (method === "GET" ? undefined : JSON.stringify(body ?? {})) });
@@ -63,7 +62,7 @@ function browser(worker: Miniflare, ip = "203.0.113.7") {
   return { call, cookie: () => cookie };
 }
 
-const codeFor = (to: string) => mailbox.filter((m) => m.to === to).at(-1)!.text.match(/^\d{6}$/m)![0];
+const codeFor = (to: string) => mailbox.filter((m) => m.to === to).at(-1)!.text.match(/^\d{6,10}$/m)![0];
 
 beforeAll(async () => {
   mf = await start({ VAULT_SECRET: "a-secret-long-enough-for-the-worker-0123456789", OWNER_EMAIL: OWNER, ORIGIN, RESEND_API_KEY: "re_test", MAIL_FROM: "vault@ndf5.test" });
@@ -107,7 +106,7 @@ describe("the Worker", () => {
     expect(mailbox.some((m) => m.to === OWNER && m.subject.includes("New request for access: Avery Chen"))).toBe(true);
     // The code never sits readable in the database on a real server.
     const stored = await (await mf.getD1Database("DB")).prepare("SELECT body FROM mail WHERE kind = 'code.apply'").all<{ body: string }>();
-    expect(stored.results[0].body).toContain("••••••");
+    expect(stored.results[0].body).toContain("••••••••");
 
     // The owner: a code by email, then an authenticator app, before the console opens.
     const owner = browser(mf, "203.0.113.50");

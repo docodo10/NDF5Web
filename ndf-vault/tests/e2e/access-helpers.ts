@@ -39,7 +39,7 @@ export const APPLICANTS: Record<string, Applicant> = {
 export async function mailCode(page: Page, to: string): Promise<string> {
   return page.evaluate(async (address) => {
     const mail = await window.__ndfDemo.owner.admin.mail.list();
-    const code = mail.find((m) => m.to === address && m.kind.startsWith("code."))?.text.match(/^\d{6}$/m)?.[0];
+    const code = mail.find((m) => m.to === address && m.kind.startsWith("code."))?.text.match(/^\d{6,10}$/m)?.[0];
     if (!code) throw new Error(`no code was sent to ${address}`);
     return code;
   }, to);
@@ -50,7 +50,7 @@ export async function seedRequest(page: Page, applicant: Applicant): Promise<{ i
   return page.evaluate(async (a) => {
     const { owner, visitor } = window.__ndfDemo;
     const challenge = await visitor.pub.apply({ email: a.email, name: a.name, company: a.company, title: a.title, category: a.category, message: a.message, referral: a.referral ?? "", invitationCode: "", answers: {}, lang: a.lang ?? "en", website: "", elapsedMs: 9000 });
-    const code = (await owner.admin.mail.list()).find((m) => m.to === a.email && m.kind === "code.apply")!.text.match(/^\d{6}$/m)![0];
+    const code = (await owner.admin.mail.list()).find((m) => m.to === a.email && m.kind === "code.apply")!.text.match(/^\d{6,10}$/m)![0];
     const result = await visitor.auth.verify(challenge.challengeId, code);
     if (result.kind !== "application") throw new Error("the request was not confirmed");
     return { id: result.token.split(".")[0], token: result.token, reference: result.status.reference };
@@ -73,7 +73,7 @@ export async function enterAsGuest(page: Page, email: string, options: { accept?
     async ([address, accept]) => {
       const { owner, visitor } = window.__ndfDemo;
       const challenge = await visitor.auth.start(address, "en");
-      const code = (await owner.admin.mail.list()).find((m) => m.to === address && m.kind === "code.signin")!.text.match(/^\d{6}$/m)![0];
+      const code = (await owner.admin.mail.list()).find((m) => m.to === address && m.kind === "code.signin")!.text.match(/^\d{6,10}$/m)![0];
       const result = await visitor.auth.verify(challenge.challengeId, code);
       if (result.kind !== "session") throw new Error("not signed in");
       if (accept && result.me.agreements.length) await visitor.portal.accept(Object.fromEntries(result.me.agreements.map((a) => [a.kind, a.version])));
@@ -125,7 +125,7 @@ export async function seedConsole(page: Page): Promise<void> {
   await page.evaluate(
     async ([agentId, producerId, talentEmail]) => {
       const { owner, visitor } = window.__ndfDemo;
-      const code = async (to: string, kind: string) => (await owner.admin.mail.list()).find((m) => m.to === to && m.kind === kind)!.text.match(/^\d{6}$/m)![0];
+      const code = async (to: string, kind: string) => (await owner.admin.mail.list()).find((m) => m.to === to && m.kind === kind)!.text.match(/^\d{6,10}$/m)![0];
       await owner.admin.applications.ask(agentId, "Quels comédiens représentez-vous pour ce projet ?");
       await owner.admin.applications.decline(producerId, { message: "We are not looking for co-producers at this stage.", tell: true });
       await owner.admin.licenses.issue({ mode: "email", typeId: "type_guest", email: "robin.vale@orchardmedia.test", name: "Robin Vale", company: "Orchard Media", message: "As discussed at the market." });

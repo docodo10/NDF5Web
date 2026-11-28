@@ -104,7 +104,7 @@ export async function world(options: { db?: Db; llm?: Llm | null; config?: Parti
 
   const call: World["call"] = async (method, path, body, opts = {}) => {
     const headers: Record<string, string> = { "cf-connecting-ip": opts.ip ?? "203.0.113.7", "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/130.0", ...(opts.country && { "cf-ipcountry": opts.country }) };
-    if (method !== "GET") headers[CSRF_HEADER] = "1";
+    headers[CSRF_HEADER] = "1";
     if (opts.token) headers.authorization = `Bearer ${opts.token}`;
     let payload: BodyInit | undefined;
     if (opts.raw !== undefined) {
@@ -131,7 +131,7 @@ export async function world(options: { db?: Db; llm?: Llm | null; config?: Parti
   const code: World["code"] = async (to) => {
     const all = await db.find("mail", { to_email: to });
     const withCode = all.filter((m) => m.kind.startsWith("code.")).at(-1);
-    const found = withCode?.body.match(/^\d{6}$/m)?.[0];
+    const found = withCode?.body.match(/^\d{6,10}$/m)?.[0];
     if (!found) throw new Error(`no code was mailed to ${to}`);
     return found;
   };
