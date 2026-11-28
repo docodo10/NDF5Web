@@ -1,5 +1,7 @@
 "use client";
 
+import { useAccess } from "@/lib/access/provider";
+import { levelLabel } from "@/lib/access/texts";
 import { Download, Eye, History, Trash2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useVault } from "@/lib/store";
@@ -145,6 +147,7 @@ function Comments({ file }: { file: VaultFile }) {
  */
 export function InfoPanel() {
   const v = useVault();
+  const { published } = useAccess();
   const { infoFileId, closeInfo } = v;
   const file = infoFileId ? v.files.find((f) => f.id === infoFileId) : undefined;
   const busyElsewhere = v.dialog !== null || v.preview !== null || v.paletteOpen;
@@ -169,6 +172,7 @@ export function InfoPanel() {
   const project = v.projects.find((p) => p.id === file.projectId);
   const owner = USERS.find((u) => u.id === file.ownerId);
   const level = protectionOf(file);
+  const inRoom = published.get(file.id);
   const name = fullName(file);
   // The journal keeps built-in names in French; a sample file shown under its English name is matched through the translated entry.
   const history = v.activity.filter((a) => a.target === name || journalText(a).target === name).slice(0, 8);
@@ -230,6 +234,13 @@ export function InfoPanel() {
                 </button>
               )}
             </Fact>
+            {!file.sample && (
+              <Fact label={t("Salle des invités", "Guests’ room")}>
+                <button type="button" data-room-status={inRoom ? "published" : "none"} onClick={() => v.openDialog({ type: "publish", fileIds: [file.id] })} className="text-right underline-offset-2 hover:underline">
+                  {inRoom ? t(`Publié · ${levelLabel(inRoom.level)}`, `Published · ${levelLabel(inRoom.level)}`) : t("Non publié", "Not published")}
+                </button>
+              </Fact>
+            )}
             <Fact label={t("Ajouté le", "Added on")}>{formatDate(file.createdAt)}</Fact>
             <Fact label={t("Modifié le", "Modified on")}>
               {formatDate(file.modifiedAt)}, {formatTime(file.modifiedAt)}

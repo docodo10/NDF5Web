@@ -14,7 +14,7 @@
  * `useOwnerApi()` or `useVisitorApi()` and get the same calls either way.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type DependencyList, type ReactNode } from "react";
-import type { Me } from "@/access/contract";
+import type { AdminDocument, Me } from "@/access/contract";
 import { useVault } from "@/lib/store";
 import type { Folder, VaultFile } from "@/lib/types";
 import { AccessError, createClient, remoteSend, type AccessApi } from "./client";
@@ -34,6 +34,10 @@ interface AccessValue {
   waiting: number;
   /** Counts again. Call after anything that changes the queue. */
   recount: () => void;
+  /** What the owner has published to the room, by the id of the vault's file. Empty for anyone but the owner. */
+  published: Map<string, AdminDocument>;
+  /** Reads that list again. Call after publishing, changing or taking out a document. */
+  republished: () => void;
 }
 
 /** Who the visitor side is signed in as. `undefined` while that is being found out. */
@@ -130,6 +134,19 @@ export interface DemoHandle {
   vault: { files: () => VaultFile[]; folders: () => Folder[]; read: (fileId: string) => Promise<Blob | null> };
 }
 
+function usePublished(owner: AccessApi | null, active: boolean): { published: Map<string, AdminDocument>; republished: () => void } {
+  const [published, setPublished] = useState(() => new Map<string, AdminDocument>());
+  const republished = useCallback(() => {
+    if (!owner || !active) return;
+    owner.admin.documents.list().then(
+      (room) => setPublished(new Map(room.documents.map((d) => [d.id, d]))),
+      () => undefined,
+    );
+  }, [owner, active]);
+  useEffect(() => republished(), [republished]);
+  return { published, republished };
+}
+
 /**
  * The demonstration. Sits inside the vault, because what it holds is saved
  * with the vault. Shows the owner's vault, or, at one of the entrance's
@@ -185,7 +202,11 @@ export function DemoAccess({ children, visitor, fallback }: { children: ReactNod
   const visiting = isVisitorHash(hash);
   const session = useSessionState(backend?.visitor ?? null);
   const { waiting, recount } = useWaiting(backend?.owner ?? null, !visiting);
-  const value = useMemo<AccessValue | null>(() => (backend ? { mode: "demo", owner: backend.owner, visitor: backend.visitor, waiting, recount } : null), [backend, waiting, recount]);
+  const { published, republished } = usePublished(backend?.owner ?? null, !visiting);
+  const value = useMemo<AccessValue | null>(
+    () => (backend ? { mode: "demo", owner: backend.owner, visitor: backend.visitor, waiting, recount, published, republished } : null),
+    [backend, waiting, recount, published, republished],
+  );
   if (!value) return <>{fallback}</>;
   return (
     <AccessCtx.Provider value={value}>
@@ -213,7 +234,8 @@ export function RemoteAccess({ children, visitor, fallback }: { children: ReactN
   lost.current = () => session.setMe(null);
   const ownerIn = session.me?.role === "owner" && session.me.stage === "ready";
   const { waiting, recount } = useWaiting(api, ownerIn);
-  const value = useMemo<AccessValue>(() => ({ mode: "remote", owner: api, visitor: api, waiting, recount }), [api, waiting, recount]);
+  const { published, republished } = usePublished(api, ownerIn);
+  const value = useMemo<AccessValue>(() => ({ mode: "remote", owner: api, visitor: api, waiting, recount, published, republished }), [api, waiting, recount, published, republished]);
   if (session.me === undefined) return <>{fallback}</>;
   return (
     <AccessCtx.Provider value={value}>

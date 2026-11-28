@@ -63,15 +63,20 @@ test.describe("publishing to the room", () => {
     await expect(toast(page)).toContainText("1 document published to the room");
     expect(await published(page)).toEqual([{ name: "Option agreement", ext: "pdf", level: 2, protection: "high", folderId: "legal" }]);
 
-    // Opening the dialog again shows where the document stands, and lets it be taken out.
+    // The file's information says where it stands, and leads back to the dialog.
     await page.getByRole("button", { name: "Actions for Option agreement.pdf" }).click();
-    await page.getByRole("menuitem", { name: "Publish to the room" }).click();
+    await page.getByRole("menuitem", { name: "Information" }).click();
+    const status = page.locator("[data-info-panel] [data-room-status]");
+    await expect(status).toHaveText("Published · Level 2 · Business");
+    await expect(status).toHaveAttribute("data-room-status", "published");
+    await status.click();
     await expect(d).toContainText("Already in the room: Level 2 · Business, High protection.");
     await expect(d.locator("#publish-level")).toHaveValue("2");
     await expect(d.locator("button[type=submit]")).toHaveText("Update");
     await d.getByRole("button", { name: "Take out of the room" }).click();
     await expect(toast(page)).toContainText("1 document taken out of the room");
     expect(await published(page)).toEqual([]);
+    await expect(status).toHaveText("Not published");
   });
 
   test("the room's folders carry the names the vault stores, whatever language the owner publishes in", async ({ page }) => {

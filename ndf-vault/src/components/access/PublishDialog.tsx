@@ -28,7 +28,7 @@ const STRENGTH: Record<Protection, number> = { standard: 0, view: 1, high: 2 };
 export function PublishDialog({ fileIds }: { fileIds: string[] }) {
   const v = useVault();
   const api = useOwnerApi();
-  const { mode } = useAccess();
+  const { mode, republished } = useAccess();
   const chosen = fileIds.map((id) => v.files.find((f) => f.id === id)).filter((f): f is VaultFile => Boolean(f) && !f!.deleted);
   // A sample entry has no document behind it: there is nothing to publish.
   const files = chosen.filter((f) => !f.sample && f.sha256);
@@ -68,6 +68,7 @@ export function PublishDialog({ fileIds }: { fileIds: string[] }) {
       return sent;
     });
     setProgress(null);
+    republished();
     if (done === undefined) return;
     if (failed.length) {
       setProblems(failed);
@@ -83,6 +84,7 @@ export function PublishDialog({ fileIds }: { fileIds: string[] }) {
       for (const file of already) await api.admin.documents.unpublish(file.id);
       return already.length;
     });
+    republished();
     if (done === undefined) return;
     v.notify(t(`${count(done, "document retiré", "documents retirés")} de la salle`, `${count(done, "document")} taken out of the room`));
     v.openDialog(null);
