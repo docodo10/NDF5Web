@@ -7,12 +7,13 @@ import type { AccessSettings, Digest, Insight, MailItem, Overview, Person } from
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { link, loadSettings, logEvent, readNote, refuse, saveSettings, sendMail, writeNote, type Ctx } from "./core";
-import type { ApplicationRow, LicenseRow, PersonRow } from "./db";
+import type { ApplicationRow, DocumentRow, EventRow, LicenseRow, MessageRow, PersonRow } from "./db";
 import { effectiveStatus, endSessions } from "./auth";
 import { lastDigest, writeDigest } from "./analysis";
 import { ensureSeed } from "./licenses";
 import { bi, pick } from "./lang";
 import { aged, bandOf } from "./priority";
+import { OPENINGS } from "./room";
 import { readSettings, SAMPLE_VERSION } from "./settings";
 
 const DAY = 86_400_000;
@@ -20,18 +21,24 @@ const days = (from: string | null, now: number) => (from ? Math.floor((now - Dat
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const pluriel = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`; // i18n-ok: French plural, used in the French half below
 
+/** The room as it stands, each table read once: everything the overview says is worked out from this. */
 interface Picture {
   settings: AccessSettings;
   waiting: ApplicationRow[];
   licenses: LicenseRow[];
   people: PersonRow[];
+  documents: DocumentRow[];
+  /** Guests' questions without an answer, oldest first. */
+  open: MessageRow[];
+  /** This week's alerts, newest first. */
+  alerts: EventRow[];
 }
 
 /** Everything that deserves the owner's attention, found by looking at the whole room. Most pressing first. */
 async function findInsights(ctx: Ctx, p: Picture): Promise<Insight[]> {
   const out: Insight[] = [];
   const add = (i: Omit<Insight, "id" | "refId"> & { refId?: string }) => out.push({ id: `${i.kind}:${i.refId ?? ""}`, refId: "", ...i });
-  const { settings, waiting, licenses } = p;
+  const { settings, waiting, licenses, open, alerts } = p;
   const now = ctx.now;
 
   const scoredQueue = waiting.filter((a) => a.status === "pending").map((a) => ({ a, priority: aged(a.priority, a.priority_source, a.verified_at, now, settings.priority) }));
@@ -99,7 +106,6 @@ async function findInsights(ctx: Ctx, p: Picture): Promise<Insight[]> {
     });
   }
 
-  const open = await ctx.db.find("messages", { status: "open" }, { orderBy: [["created_at", "asc"]] });
   if (open.length) {
     const waited = days(open[0].created_at, now);
     add({
@@ -110,7 +116,6 @@ async function findInsights(ctx: Ctx, p: Picture): Promise<Insight[]> {
   }
 
   const weekAgo = new Date(now - 7 * DAY).toISOString();
-  const alerts = await ctx.db.find("events", { severity: "alert", at: { gt: weekAgo } }, { orderBy: [["seq", "desc"]], limit: 50 });
   if (alerts.length) {
     add({
       kind: "security.alerts", severity: "urgent", count: alerts.length, tab: "log",
@@ -128,7 +133,7 @@ async function findInsights(ctx: Ctx, p: Picture): Promise<Insight[]> {
     });
   }
 
-  const unread = (await ctx.db.find("documents", { stored: 1, opens: 0 })).filter((d) => days(d.published_at, now) >= 14);
+  const unread = p.documents.filter((d) => d.stored === 1 && d.opens === 0 && days(d.published_at, now) >= 14);
   if (unread.length) {
     add({
       kind: "documents.unread", severity: "info", count: unread.length, tab: "documents", refId: unread[0].id,
@@ -154,6 +159,9 @@ async function picture(ctx: Ctx): Promise<Picture> {
     waiting: await ctx.db.find("applications", { status: { in: ["pending", "info_requested"] } }),
     licenses: await ctx.db.find("licenses"),
     people: await ctx.db.find("people"),
+    documents: await ctx.db.find("documents"),
+    open: await ctx.db.find("messages", { status: "open" }, { orderBy: [["created_at", "asc"]] }),
+    alerts: await ctx.db.find("events", { severity: "alert", at: { gt: new Date(ctx.now - 7 * DAY).toISOString() } }, { orderBy: [["seq", "desc"]], limit: 50 }),
   };
 }
 
@@ -161,37 +169,27 @@ export async function overview(ctx: Ctx): Promise<Overview & { digest: Digest | 
   const p = await picture(ctx);
   const now = ctx.now;
   const live = p.licenses.map((l) => effectiveStatus(l, ctx.iso));
-  const monthAgo = new Date(now - 30 * DAY).toISOString();
-  const recent = await ctx.db.find("events", { action: { in: ["document.opened", "document.downloaded", "auth.signin"] }, at: { gt: monthAgo } }, { orderBy: [["seq", "desc"]], limit: 8000 });
-
+  const since = (days: number) => new Date(now - days * DAY).toISOString();
+  // The database does the counting, from the log: what comes back is a few lines, however long the log has grown.
   // Opens and sign-ins, day by day, for the last two weeks.
   const perDay = new Map<string, { opens: number; signins: number }>();
-  for (let i = 13; i >= 0; i--) perDay.set(new Date(now - i * DAY).toISOString().slice(0, 10), { opens: 0, signins: 0 });
-  const readers = new Map<string, { opens: number; documents: Set<string> }>();
-  let opens7d = 0;
-  for (const e of recent) {
-    const bucket = perDay.get(e.at.slice(0, 10));
-    if (e.action === "auth.signin") {
-      if (bucket && e.actor_type === "guest") bucket.signins++;
-      continue;
-    }
-    if (bucket) bucket.opens++;
-    if (now - Date.parse(e.at) <= 7 * DAY) opens7d++;
-    const reader = readers.get(e.actor_id) ?? { opens: 0, documents: new Set<string>() };
-    reader.opens++;
-    reader.documents.add(e.target_id);
-    readers.set(e.actor_id, reader);
-  }
+  for (let i = 13; i >= 0; i--) perDay.set(since(i).slice(0, 10), { opens: 0, signins: 0 });
+  const firstDay = `${[...perDay.keys()][0]}T00:00:00.000Z`;
+  for (const g of await ctx.db.group("events", "at:day", { action: { in: OPENINGS }, at: { gte: firstDay } })) if (perDay.has(g.key)) perDay.get(g.key)!.opens = g.count;
+  for (const g of await ctx.db.group("events", "at:day", { action: "auth.signin", actor_type: "guest", at: { gte: firstDay } })) if (perDay.has(g.key)) perDay.get(g.key)!.signins = g.count;
+  const opens7d = await ctx.db.count("events", { action: { in: OPENINGS }, at: { gt: since(7) } });
+  // Who read the most this month: by how many different documents, then by how often.
   const byId = new Map(p.people.map((x) => [x.id, x]));
-  const engagement = [...readers.entries()]
-    .filter(([id]) => byId.has(id))
-    .sort((a, b) => b[1].documents.size - a[1].documents.size || b[1].opens - a[1].opens)
+  const engagement = (await ctx.db.group("events", "actor_id", { action: { in: OPENINGS }, at: { gt: since(30) } }, { distinct: "target_id" }))
+    .filter((g) => byId.has(g.key))
+    .sort((a, b) => b.distinct - a.distinct || b.count - a.count)
     .slice(0, 8)
-    .map(([id, r]) => ({ personId: id, name: byId.get(id)!.name || byId.get(id)!.email, company: byId.get(id)!.company, opens: r.opens, documents: r.documents.size, lastSeenAt: byId.get(id)!.last_seen_at }));
+    .map((g) => ({ personId: g.key, name: byId.get(g.key)!.name || byId.get(g.key)!.email, company: byId.get(g.key)!.company, opens: g.count, documents: g.distinct, lastSeenAt: byId.get(g.key)!.last_seen_at }));
 
   const owner = p.people.find((x) => x.email === ctx.config.ownerEmail);
   const ownerAuth = owner ? await ctx.db.get("owner_auth", { person_id: owner.id }) : null;
   const pending = p.waiting.filter((a) => a.status === "pending");
+  const stored = p.documents.filter((d) => d.stored === 1).length;
   return {
     counts: {
       pending: pending.length,
@@ -200,11 +198,11 @@ export async function overview(ctx: Ctx): Promise<Overview & { digest: Digest | 
       activeLicenses: live.filter((s) => s === "active").length,
       issuedLicenses: live.filter((s) => s === "issued").length,
       expiringSoon: p.licenses.filter((l, i) => live[i] === "active" && l.expires_at && Date.parse(l.expires_at) - now <= 7 * DAY).length,
-      openQuestions: await ctx.db.count("messages", { status: "open" }),
+      openQuestions: p.open.length,
       people: p.people.filter((x) => x.role !== "owner").length,
-      documents: await ctx.db.count("documents", { stored: 1 }),
+      documents: stored,
       opens7d,
-      alerts7d: await ctx.db.count("events", { severity: "alert", at: { gt: new Date(now - 7 * DAY).toISOString() } }),
+      alerts7d: p.alerts.length,
     },
     insights: await findInsights(ctx, p),
     readiness: {
@@ -214,7 +212,7 @@ export async function overview(ctx: Ctx): Promise<Overview & { digest: Digest | 
       termsWritten: p.settings.agreements.terms.version !== SAMPLE_VERSION,
       ndaWritten: p.settings.agreements.nda.version !== SAMPLE_VERSION,
       licenseTypes: await ctx.db.count("license_types", { archived: 0 }),
-      documents: await ctx.db.count("documents", { stored: 1 }),
+      documents: stored,
       ai: ctx.deps.llm?.name ?? "",
     },
     activity: [...perDay.entries()].map(([day, v]) => ({ day, ...v })),
@@ -262,8 +260,7 @@ export async function listPeople(ctx: Ctx): Promise<Person[]> {
   const people = await ctx.db.find("people", {}, { orderBy: [["created_at", "desc"]] });
   const licenses = await ctx.db.find("licenses");
   const applications = await ctx.db.find("applications", { status: { ne: "unverified" } });
-  const opens = new Map<string, number>();
-  for (const e of await ctx.db.find("events", { action: { in: ["document.opened", "document.downloaded"] } }, { orderBy: [["seq", "desc"]], limit: 8000 })) opens.set(e.actor_id, (opens.get(e.actor_id) ?? 0) + 1);
+  const opens = new Map((await ctx.db.group("events", "actor_id", { action: { in: OPENINGS } })).map((g) => [g.key, g.count]));
   const rank = { active: 0, issued: 1, suspended: 2, expired: 3, revoked: 4 };
   return people.map((p) => {
     const own = licenses

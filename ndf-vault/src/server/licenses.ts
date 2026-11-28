@@ -11,7 +11,7 @@
 import type { Bi, Device, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
-import { addDays, iso, link, logEvent, nextNumber, readNote, refuse, sendMail, writeNote, type Ctx } from "./core";
+import { addDays, iso, link, logEvent, nextNumber, nextNumbers, readNote, refuse, sendMail, writeNote, type Ctx } from "./core";
 import { hmac, normalizeLicenseKey, randomId, randomLicenseKey } from "./crypto";
 import type { ApplicationRow, LicenseRow, LicenseTypeRow } from "./db";
 import { devices, effectiveStatus, endDevice, endSessions } from "./auth";
@@ -122,8 +122,13 @@ export async function removeType(ctx: Ctx): Promise<{ archived: boolean }> {
 
 /* --------------------------------------------------------------- Issuing */
 
+/** How many keys one request issues. Each costs a few statements, and a request may only send so many: the page asks again for more. */
+const MAX_KEYS = LIMITS.keysPerRequest;
+
 interface NewLicense {
   id?: string;
+  /** A number already taken for it, "2026-0042"; the next one otherwise. */
+  number?: string;
   typeId: string | null;
   typeName: Bi;
   terms: LicenseTerms;
@@ -142,7 +147,7 @@ async function writeLicense(ctx: Ctx, input: NewLicense): Promise<LicenseRow> {
   const settings = await ctx.settings();
   const row: LicenseRow = {
     id: input.id ?? randomId("lic"),
-    number: `${settings.licenses.numberPrefix}-L-${await nextNumber(ctx, "license")}`,
+    number: `${settings.licenses.numberPrefix}-L-${input.number ?? (await nextNumber(ctx, "license"))}`,
     type_id: input.typeId, type_name: JSON.stringify(input.typeName), person_id: input.personId, email: input.email, holder_name: input.name, holder_company: input.company, key_hash: input.keyHash, key_hint: input.keyHint,
     ...termsColumns(input.terms),
     status: "issued", starts: input.timing.starts, duration_days: input.timing.durationDays, issued_at: ctx.iso,
@@ -187,7 +192,7 @@ export async function issueLicenses(ctx: Ctx): Promise<{ licenses: License[]; ke
   const name = check.text(ctx.body, "name", { max: LIMITS.name });
   const company = check.text(ctx.body, "company", { max: LIMITS.company });
   const email = mode === "email" ? check.email(ctx.body, "email") : "";
-  const count = mode === "key" ? check.int(ctx.body, "count", { min: 1, max: 25, fallback: 1 }) : 1;
+  const count = mode === "key" ? check.int(ctx.body, "count", { min: 1, max: MAX_KEYS, fallback: 1 }) : 1;
   const notify = check.bool(ctx.body, "notify", true);
   const lang = asLang(isRecord(ctx.body) ? ctx.body.lang : "");
   if (!check.ok || !type) throw refuse.invalid(check.fields);
@@ -200,9 +205,12 @@ export async function issueLicenses(ctx: Ctx): Promise<{ licenses: License[]; ke
   if (person?.blocked) throw refuse.conflict("this person is blocked");
   const rows: LicenseRow[] = [];
   const keys: string[] = [];
+  // The numbers are taken together, in one step, however many licenses are issued.
+  const numbers = await nextNumbers(ctx, "license", count);
   for (let i = 0; i < count; i++) {
     const key = mode === "key" ? randomLicenseKey() : null;
     const row = await writeLicense(ctx, {
+      number: numbers[i],
       typeId: type.id, typeName: type.name, terms, timing, email: email || null, personId: person?.id ?? null, name: name || person?.name || "", company: company || person?.company || "", applicationId: null, note,
       keyHash: key ? await hmac(ctx.config.secret, `key:${key}`) : null, keyHint: key ? key.slice(-5) : null,
     });
@@ -361,12 +369,24 @@ export async function remindLicense(ctx: Ctx): Promise<{ sent: boolean }> {
 /* ------------------------------------------------------------------ Sweep */
 
 /** Marks what time has ended, tells the people concerned, and sends the reminders that are due. */
-export async function sweepLicenses(ctx: Ctx): Promise<void> {
+/**
+ * Ends the licenses whose time is up and sends the reminders that are due:
+ * at most `most` of them, because one run of the schedule may only do so
+ * much. Says how many it dealt with, and whether others are still waiting.
+ *
+ * Nothing depends on this for safety: a license past its end opens nothing,
+ * whether or not this has come by (`effectiveStatus`). This is what writes
+ * it down, tells the person, and signs their devices out.
+ */
+export async function sweepLicenses(ctx: Ctx, most = Infinity): Promise<{ handled: number; more: boolean }> {
   const settings = await ctx.settings();
   const system = { type: "system" as const, id: "", label: "" };
+  let handled = 0;
   for (const row of await ctx.db.find("licenses", { status: { in: ["issued", "active"] } })) {
     if (effectiveStatus(row, ctx.iso) === "expired") {
+      if (handled >= most) return { handled, more: true };
       if (!(await ctx.db.update("licenses", { id: row.id, status: row.status }, { status: "expired" }))) continue;
+      handled++;
       await endSessions(ctx, { license_id: row.id });
       await logEvent(ctx, { action: "license.expired", actor: system, target: { type: "license", id: row.id, label: row.number }, detail: { used: Boolean(row.activated_at) } });
       // Only someone who had access is told that it has ended.
@@ -379,10 +399,13 @@ export async function sweepLicenses(ctx: Ctx): Promise<void> {
     // The closest reminder that is due and has not gone out; earlier ones it has overtaken are counted as sent.
     const due = settings.licenses.remindDays.filter((d) => left <= d && !sent.includes(d)).sort((a, b) => a - b)[0];
     if (due === undefined) continue;
+    if (handled >= most) return { handled, more: true };
     const marks = [...new Set([...sent, ...settings.licenses.remindDays.filter((d) => d >= due)])];
     if (!(await ctx.db.update("licenses", { id: row.id, reminded: row.reminded }, { reminded: JSON.stringify(marks) }))) continue;
+    handled++;
     await remind(ctx, row, Math.max(1, Math.ceil(left)));
     await logEvent(ctx, { action: "license.reminded", actor: system, target: { type: "license", id: row.id, label: row.number }, detail: { daysLeft: Math.ceil(left) } });
   }
+  return { handled, more: false };
 }
 

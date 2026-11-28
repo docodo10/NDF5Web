@@ -215,8 +215,8 @@ route("POST", "/api/portal/profile", "guest-entering", async (ctx): Promise<{ me
 /* ------------------------------------------------------------------ Owner */
 
 route("GET", "/api/admin/overview", "owner", async (ctx) => {
-  // The owner looking at the room is also when the room tidies itself, if the scheduled run has not come by.
-  if (ctx.now - Date.parse(await readNote(ctx.db, "swept_at", "1970-01-01T00:00:00.000Z")) > 3_600_000) await sweep(ctx);
+  // A demonstration has no schedule: the owner looking at the room is when the room tidies itself.
+  if (ctx.config.demo && ctx.now - Date.parse(await readNote(ctx.db, "swept_at", "1970-01-01T00:00:00.000Z")) > 3_600_000) await sweep(ctx);
   return admin.overview(ctx);
 });
 route("POST", "/api/admin/digest", "owner", admin.digest);
@@ -288,20 +288,44 @@ route("POST", "/api/admin/security/devices/end", "owner", async (ctx) => {
 /* ------------------------------------------------------------------ Sweep */
 
 /** The room tidying itself: what has run out is marked, reminders go out, what is too old to matter is forgotten. */
-async function sweep(ctx: Ctx): Promise<void> {
+/** How many licenses one run of the schedule ends or reminds. Each costs up to nine calls to the database and the mail service. */
+const LICENSES_PER_RUN = 3;
+
+/**
+ * One run of the schedule: one bounded piece of work, and whether more is
+ * waiting. Where each call to the database counts against an allowance, a
+ * run cannot do everything at once: it deals with a few licenses, or, when
+ * none is due, with the day's housekeeping, or, when that is done, with the
+ * owner's summary. The runs that follow do the rest.
+ */
+async function tick(ctx: Ctx): Promise<{ more: boolean }> {
   await writeNote(ctx.db, "swept_at", ctx.iso, ctx.iso);
-  await licenses.ensureSeed(ctx);
-  await licenses.sweepLicenses(ctx);
-  await applications.repairDecisions(ctx);
-  await applications.forgetUnverified(ctx);
-  const ago = (days: number) => iso(ctx.now - days * 86_400_000);
-  await ctx.db.remove("challenges", { expires_at: { lt: ago(1) } });
-  await ctx.db.remove("sessions", { expires_at: { lt: ago(7) } });
-  await ctx.db.remove("sessions", { revoked_at: { lt: ago(7) } });
-  await ctx.db.remove("counters", { until: { lt: Math.floor(ctx.now / 1000) } });
-  await ctx.db.remove("mail", { at: { lt: ago(90) } });
-  await trimLog(ctx, (await ctx.settings()).security.keepLogDays);
+  const { handled } = await licenses.sweepLicenses(ctx, LICENSES_PER_RUN);
+  if (handled) return { more: true };
+
+  // Once a day: finish what an interruption left half done, and forget what is too old to matter.
+  if (ctx.now - Date.parse(await readNote(ctx.db, "cleaned_at", "1970-01-01T00:00:00.000Z")) >= 20 * 3_600_000) {
+    await writeNote(ctx.db, "cleaned_at", ctx.iso, ctx.iso);
+    await licenses.ensureSeed(ctx);
+    await applications.repairDecisions(ctx);
+    await applications.forgetUnverified(ctx);
+    const ago = (days: number) => iso(ctx.now - days * 86_400_000);
+    await ctx.db.remove("challenges", { expires_at: { lt: ago(1) } });
+    await ctx.db.remove("sessions", { expires_at: { lt: ago(7) } });
+    await ctx.db.remove("sessions", { revoked_at: { lt: ago(7) } });
+    await ctx.db.remove("counters", { until: { lt: Math.floor(ctx.now / 1000) } });
+    await ctx.db.remove("mail", { at: { lt: ago(90) } });
+    await trimLog(ctx, (await ctx.settings()).security.keepLogDays);
+    return { more: true };
+  }
+
   await admin.mailDigestIfDue(ctx);
+  return { more: false };
+}
+
+/** Everything that is due, however many runs it takes. For where nothing counts the calls: the demonstration, and the tests. */
+async function sweep(ctx: Ctx): Promise<void> {
+  for (let run = 0; run < 2000 && (await tick(ctx)).more; run++);
 }
 
 /* ---------------------------------------------------------------- Handling */
@@ -374,7 +398,13 @@ function guard(ctx: Ctx, kind: Guard): void {
 export interface App {
   /** Answers one request to an address under /api/. */
   handle(req: Request): Promise<Response>;
-  /** Tidies up. Meant to be run on a schedule; the owner's visits run it too. */
+  /**
+   * One run of the schedule: ends a few licenses whose time is up, or sends a
+   * few reminders, or does the day's housekeeping. Bounded, so that it fits
+   * in what one run is allowed; `more` says that the next run has work left.
+   */
+  tick(): Promise<{ more: boolean }>;
+  /** Everything that is due, at once. For the demonstration and the tests, where nothing counts the calls. */
   sweep(): Promise<void>;
   /** For the demonstration only: a session for the person at the screen, who is the owner there by definition. */
   demoOwnerToken(): Promise<string>;
@@ -435,6 +465,10 @@ export function createApp(deps: Deps): App {
         console.error("access server:", e);
         return answer(500, { error: "server", message: "something went wrong" } satisfies ErrorBody, null);
       }
+    },
+
+    async tick() {
+      return tick(await system());
     },
 
     async sweep() {

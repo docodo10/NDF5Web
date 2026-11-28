@@ -729,4 +729,7 @@ export const LIMITS = {
   document: 95 * 1024 * 1024,
   /** Bytes of any JSON request. */
   json: 256 * 1024,
+  /** License keys issued by one request. The page asks again for more, up to `keys` in one go. */
+  keysPerRequest: 10,
+  keys: 50,
 } as const;

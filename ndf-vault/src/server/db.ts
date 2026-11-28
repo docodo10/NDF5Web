@@ -409,9 +409,32 @@ export interface Db {
   /** Changes every row that matches, in one step, and says how many there were. This is what makes a check-and-change safe. */
   update<N extends TableName>(table: N, where: Where<Tables[N]>, patch: Patch<Tables[N]>): Promise<number>;
   remove<N extends TableName>(table: N, where: Where<Tables[N]>): Promise<number>;
-  /** Counts one more under a key and window, in one step, and says how many that makes. `until` is when the count may be forgotten. */
-  bump(key: string, window: number, until?: number): Promise<number>;
+  /** Counts `by` more (one, unless told) under a key and window, in one step, and says how many that makes. `until` is when the count may be forgotten. */
+  bump(key: string, window: number, until?: number, by?: number): Promise<number>;
+  /**
+   * Writes whole rows, replacing those already there under the same key. Many
+   * rows go in few statements: where each statement sent to the database
+   * counts against an allowance, writing sixty folders must not cost sixty.
+   */
+  upsert<N extends TableName>(table: N, rows: Tables[N][]): Promise<void>;
+  /**
+   * Counts rows by group, in the database: how many per value of a column,
+   * and, when asked, how many different values of another column each group
+   * holds. `by` is a column, or the day of a column holding an instant
+   * ("at:day"). The rows themselves never travel.
+   */
+  group<N extends TableName>(table: N, by: (keyof Tables[N] & string) | `${keyof Tables[N] & string}:day`, where?: Where<Tables[N]>, options?: { distinct?: keyof Tables[N] & string }): Promise<Group[]>;
 }
+
+export interface Group {
+  key: string;
+  count: number;
+  /** How many different values of the `distinct` column the group holds; 0 when none was asked for. */
+  distinct: number;
+}
+
+/** What a database takes in one statement: Cloudflare D1 stops at 100 bound values. */
+export const MAX_BOUND = 90;
 
 /** For a count that is never forgotten: a series of numbers, for instance. */
 export const FOREVER = 9_999_999_999;

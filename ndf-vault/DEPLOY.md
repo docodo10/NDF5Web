@@ -13,6 +13,20 @@ Ce guide met en ligne le Vault **avec son serveur d'accès** : demandes d'accès
 | L'accès aux réglages DNS de `ndf5.com` | Pour l'adresse `vault.ndf5.com` et pour autoriser l'envoi de courriels au nom du domaine | — |
 | Une application d'authentification (téléphone) | Deuxième étape de connexion du propriétaire | Gratuit |
 
+### Ce que l'offre gratuite permet, et où elle s'arrête
+
+Les limites qui comptent ici (documentation de Cloudflare, à revérifier le jour de la mise en ligne) :
+
+| Limite de l'offre gratuite | Ce que le Vault en fait |
+|---|---|
+| 50 appels à la base, au stockage ou au courriel **par requête** | Mesuré par un test (`tests/unit/server/budget.test.ts`) sur une salle pleine — 60 dossiers, 40 documents, 150 licences, 30 demandes en attente : la requête la plus coûteuse en fait 28. Le test échoue si une requête dépasse 40 |
+| 10 ms de calcul par requête | **Non mesuré** : cela ne se mesure que sur un vrai compte. Rien de lourd n'est calculé sur le serveur (l'empreinte d'un document publié est vérifiée par le stockage lui-même, les comptages sont faits par la base), mais c'est le premier point à surveiller. Symptôme : une erreur « 1102 ». Remède : l'offre payante de Cloudflare (5 $ US par mois), qui lève cette limite |
+| 100 000 requêtes et 100 000 écritures en base par jour | Très au-dessus de ce que 200 personnes produisent |
+| 100 Mo par envoi | Un document publié fait au plus 95 Mo |
+| 10 Go de documents (R2) | À surveiller dans le tableau de bord de Cloudflare |
+
+Le ménage (fin des licences échues, rappels, oubli de ce qui est trop vieux) passe toutes les cinq minutes et fait **un peu à chaque passage** : trois licences au plus, pour rester dans les 50 appels. Si cinquante licences se terminent à la même heure, les courriels « votre accès a pris fin » partent sur environ une heure et demie. **L'accès, lui, s'arrête à l'instant prévu** : chaque requête vérifie la licence, que le ménage soit passé ou non.
+
 L'adresse peut d'abord être celle que Cloudflare fournit (`ndf-vault.<compte>.workers.dev`), sans toucher au DNS. `vault.ndf5.com` demande de confier le DNS de `ndf5.com` à Cloudflare (gratuit, mais c'est un changement chez le registraire).
 
 ## Étapes
@@ -98,7 +112,8 @@ Dans tous les cas l'IA **conseille et ne décide de rien** : elle n'approuve auc
 - chaque document est filtré **sur le serveur** par le niveau et les dossiers de la licence ; un document hors de portée répond exactement comme un document inexistant ;
 - chaque ouverture est consignée avec un code repris dans le filigrane ; le journal est scellé entrée par entrée : une entrée modifiée ou retirée se voit ;
 - la page interdit tout script qui ne vient pas d'elle (CSP), tout affichage dans un cadre, toute requête vers un autre site ;
-- limites de tentatives par adresse et par origine, comptées de façon atomique en base.
+- limites de tentatives par adresse et par origine, comptées de façon atomique en base ;
+- aucune requête ne dépasse ce que l'offre gratuite de Cloudflare autorise en appels à la base (voir plus haut).
 
 **Limites à connaître :**
 

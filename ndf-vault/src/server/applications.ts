@@ -10,7 +10,7 @@
 import type { AccessSettings, Application, ApplicationStatusView, ApplyInput, Assessment, Challenge, LicenseTerms, LicenseTiming, ScorePart, ThreadMessage } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
-import { fingerprint, HttpError, limit, link, logEvent, nextNumber, personLabel, refuse, sendMail, type Ctx } from "./core";
+import { byIds, fingerprint, HttpError, limit, link, logEvent, nextNumber, personLabel, refuse, sendMail, type Ctx } from "./core";
 import { hmac, randomId, sameText } from "./crypto";
 import type { ApplicationRow, ChallengeRow } from "./db";
 import { pick } from "./lang";
@@ -348,9 +348,9 @@ export async function removeApplication(ctx: Ctx): Promise<void> {
 
 /** Finishes what an interruption left half done: an approved request whose license was never written. */
 export async function repairDecisions(ctx: Ctx): Promise<void> {
-  for (const row of await ctx.db.find("applications", { status: "approved", decided_at: { gt: new Date(ctx.now - 2 * 86_400_000).toISOString() } })) {
-    if (row.license_id && !(await ctx.db.get("licenses", { id: row.license_id }))) await issueFromDecision(ctx, row);
-  }
+  const recent = await ctx.db.find("applications", { status: "approved", decided_at: { gt: new Date(ctx.now - 2 * 86_400_000).toISOString() } });
+  const issued = new Set((await byIds(ctx.db, "licenses", recent.map((row) => row.license_id))).map((license) => license.id));
+  for (const row of recent) if (row.license_id && !issued.has(row.license_id)) await issueFromDecision(ctx, row);
 }
 
 /** Unconfirmed requests are forgotten after a day. */

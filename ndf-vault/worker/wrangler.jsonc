@@ -14,8 +14,9 @@
   "r2_buckets": [{ "binding": "DOCUMENTS", "bucket_name": "ndf-vault-documents" }],
   // Cloudflare's own AI, with a free daily allowance. Remove this line, or set AI_PROVIDER to "none", to run without one.
   "ai": { "binding": "AI" },
-  // Once an hour: end what time has ended, send reminders, tidy up.
-  "triggers": { "crons": ["17 * * * *"] },
+  // Every five minutes: end what time has ended, send reminders, tidy up, a little at each run.
+  // (A license past its end opens nothing, whether or not a run has come by: the runs only write it down and tell people.)
+  "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
     // Where the page lives, without a slash at the end.
     "ORIGIN": "https://vault.example.com",

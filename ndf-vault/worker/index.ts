@@ -129,8 +129,13 @@ export default {
     return new Response(page.body, { status: page.status, headers });
   },
 
-  /** Runs on the schedule in `wrangler.jsonc`: ends what time has ended, sends the reminders that are due, forgets what is too old to matter. */
+  /**
+   * Runs on the schedule in `wrangler.jsonc`: ends what time has ended, sends
+   * the reminders that are due, forgets what is too old to matter. One run
+   * does one bounded piece of that (a run, like a request, is allowed only so
+   * many calls to the database), and the runs come often.
+   */
   async scheduled(_event: unknown, env: Env, execution: Execution): Promise<void> {
-    execution.waitUntil(app(env, execution).sweep());
+    execution.waitUntil(app(env, execution).tick());
   },
 };

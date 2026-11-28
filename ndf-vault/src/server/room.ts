@@ -11,12 +11,16 @@
 import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
 import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
-import { HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
+import { byIds, HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
 import { randomBytes, randomId } from "./crypto";
-import type { DocumentRow, FolderRow, LicenseRow, MessageRow } from "./db";
+import { MAX_BOUND, type DocumentRow, type FolderRow, type LicenseRow, type MessageRow } from "./db";
 import { licenseView, raiseAlert } from "./auth";
 
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
+/** How many folders the room keeps. Far more than a vault has; few enough that writing them all stays within one request's allowance. */
+const MAX_FOLDERS = 400;
+/** The log's words for a document being read. */
+export const OPENINGS = ["document.opened", "document.downloaded"];
 const KINDS: DocKind[] = ["pdf", "docx", "xlsx", "pptx", "txt", "csv", "image"];
 const STRENGTH: Record<Protection, number> = { standard: 0, view: 1, high: 2 };
 const blobKey = (id: string) => `doc/${id}`;
@@ -148,8 +152,8 @@ export async function reportSignal(ctx: Ctx): Promise<{ ok: true }> {
 
 async function questionsOf(ctx: Ctx, where: { person_id?: string }): Promise<RoomQuestion[]> {
   const rows = await ctx.db.find("messages", where, { orderBy: [["created_at", "desc"]], limit: 300 });
-  const people = new Map((await ctx.db.find("people", { id: { in: [...new Set(rows.map((r) => r.person_id))] } })).map((p) => [p.id, p]));
-  const docs = new Map((await ctx.db.find("documents", { id: { in: [...new Set(rows.map((r) => r.document_id).filter((id): id is string => Boolean(id)))] } })).map((d) => [d.id, d]));
+  const people = new Map((await byIds(ctx.db, "people", rows.map((r) => r.person_id))).map((p) => [p.id, p]));
+  const docs = new Map((await byIds(ctx.db, "documents", rows.map((r) => r.document_id))).map((d) => [d.id, d]));
   return rows.map((r: MessageRow) => {
     const doc = r.document_id ? docs.get(r.document_id) : undefined;
     return {
@@ -208,7 +212,7 @@ export async function closeQuestion(ctx: Ctx): Promise<RoomQuestion[]> {
 export async function syncFolders(ctx: Ctx): Promise<{ folders: RoomFolder[] }> {
   const check = new Check();
   const seen = new Set<string>();
-  const incoming = check.list(ctx.body, "folders", 1000, (item, i) => {
+  const incoming = check.list(ctx.body, "folders", MAX_FOLDERS, (item, i) => {
     const c = new Check();
     const id = isRecord(item) && typeof item.id === "string" && ID.test(item.id) ? item.id : "";
     const parent = isRecord(item) && typeof item.parentId === "string" && ID.test(item.parentId) ? item.parentId : null;
@@ -220,15 +224,20 @@ export async function syncFolders(ctx: Ctx): Promise<{ folders: RoomFolder[] }> 
   });
   if (!check.ok) throw refuse.invalid(check.fields);
   const current = new Map((await ctx.db.find("folders")).map((f) => [f.id, f]));
-  for (const row of incoming) {
-    // A parent that is not in the list would leave the folder hanging.
-    const fixed = { ...row, parent_id: row.parent_id && seen.has(row.parent_id) && row.parent_id !== row.id ? row.parent_id : null };
-    if (current.has(row.id)) await ctx.db.update("folders", { id: row.id }, fixed);
-    else await ctx.db.insert("folders", fixed);
-  }
+  // A parent that is not in the list would leave the folder hanging.
+  const wanted = incoming.map((row) => ({ ...row, parent_id: row.parent_id && seen.has(row.parent_id) && row.parent_id !== row.id ? row.parent_id : null }));
+  // Only what differs is written, and many folders go in one statement: the vault sends its whole tree at every publication.
+  const differs = (row: FolderRow) => {
+    const now = current.get(row.id);
+    return !now || now.parent_id !== row.parent_id || now.name !== row.name || now.code !== row.code || now.idx !== row.idx || now.sort !== row.sort;
+  };
+  await ctx.db.upsert("folders", wanted.filter(differs));
+  // A folder the vault no longer has stays for as long as a published document sits in it.
   const used = new Set((await ctx.db.find("documents")).map((d) => d.folder_id));
-  for (const id of current.keys()) if (!seen.has(id) && !used.has(id)) await ctx.db.remove("folders", { id });
-  return { folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView) };
+  const gone = [...current.keys()].filter((id) => !seen.has(id) && !used.has(id));
+  for (let i = 0; i < gone.length; i += MAX_BOUND) await ctx.db.remove("folders", { id: { in: gone.slice(i, i + MAX_BOUND) } });
+  const kept = [...current.values()].filter((f) => !seen.has(f.id) && used.has(f.id));
+  return { folders: [...wanted, ...kept].sort((a, b) => a.sort - b.sort).map(folderView) };
 }
 
 function readPublish(body: unknown): { value: PublishInput; check: Check } {
@@ -295,14 +304,10 @@ export async function unpublishDocument(ctx: Ctx): Promise<{ ok: true }> {
 
 export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocument[]; folders: RoomFolder[] }> {
   const rows = await ctx.db.find("documents", {}, { orderBy: [["name", "asc"]] });
-  // Who read what, from the most recent openings.
-  const readers = new Map<string, Set<string>>();
-  for (const e of await ctx.db.find("events", { action: { in: ["document.opened", "document.downloaded"] } }, { orderBy: [["seq", "desc"]], limit: 5000 })) {
-    if (!readers.has(e.target_id)) readers.set(e.target_id, new Set());
-    readers.get(e.target_id)!.add(e.actor_id);
-  }
+  // How many different people opened each one, counted by the database from the log: the entries themselves stay there.
+  const readers = new Map((await ctx.db.group("events", "target_id", { action: { in: OPENINGS } }, { distinct: "actor_id" })).map((g) => [g.key, g.distinct]));
   return {
-    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id)?.size ?? 0, stored: r.stored === 1 })),
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1 })),
     folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
   };
 }

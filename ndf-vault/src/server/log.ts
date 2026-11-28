@@ -37,6 +37,9 @@ export async function listLog(ctx: Ctx): Promise<{ entries: LogEntry[]; next: nu
   return { entries: rows.slice(0, limit).map(entryView), next: rows.length > limit ? rows[limit - 1].seq : null };
 }
 
+/** How many entries one request checks: each takes a keyed hash, and a request is allowed only so much computing. */
+const STRETCH = 150;
+
 /**
  * Checks a stretch of the chain: that each entry's seal is the one its
  * content gives, and that it names the seal of the entry before it. Done in
@@ -45,8 +48,8 @@ export async function listLog(ctx: Ctx): Promise<{ entries: LogEntry[]; next: nu
 export async function verifyLog(ctx: Ctx): Promise<{ ok: boolean; checked: number; next: number | null; brokenAt: number | null }> {
   const check = new Check();
   const after = isRecord(ctx.body) && ctx.body.after !== undefined ? check.int(ctx.body, "after", { min: 0, max: Number.MAX_SAFE_INTEGER }) : 0;
-  const rows = await ctx.db.find("events", { seq: { gt: after } }, { orderBy: [["seq", "asc"]], limit: 301 });
-  const page = rows.slice(0, 300);
+  const rows = await ctx.db.find("events", { seq: { gt: after } }, { orderBy: [["seq", "asc"]], limit: STRETCH + 1 });
+  const page = rows.slice(0, STRETCH);
   // Where the stretch starts from: the entry before it, or, at the very start, what was noted when old entries were removed.
   const anchor = await readNote<{ seq: number; mac: string } | null>(ctx.db, "log_anchor", null);
   let prev = after > 0 ? ((await ctx.db.get("events", { seq: after }))?.mac ?? null) : (anchor?.mac ?? "");
@@ -60,7 +63,7 @@ export async function verifyLog(ctx: Ctx): Promise<{ ok: boolean; checked: numbe
     prev = row.mac;
     expected = row.seq + 1;
   }
-  const next = rows.length > 300 ? page[page.length - 1].seq : null;
+  const next = rows.length > STRETCH ? page[page.length - 1].seq : null;
   if (next === null) await logEvent(ctx, { action: "log.checked", detail: { ok: true, upTo: page[page.length - 1]?.seq ?? after } });
   return { ok: true, checked: page.length, next, brokenAt: null };
 }

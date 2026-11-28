@@ -6,7 +6,7 @@
 import type { AccessSettings, ErrorCode, Lang, MailKind, Severity } from "../access/contract";
 import { parse } from "./check";
 import { hmac, randomId } from "./crypto";
-import type { Db, EventRow, LicenseRow, PersonRow, SessionRow } from "./db";
+import { FOREVER, MAX_BOUND, type Db, type EventRow, type LicenseRow, type PersonRow, type SessionRow, type Tables } from "./db";
 import { maskCode, renderMail, type MailData, type Mailer } from "./mail";
 import { mergeSettings } from "./settings";
 
@@ -111,6 +111,8 @@ export interface Ctx {
   cookie: string | null;
   /** The session token behind that cookie ("" when it is being cleared). Only handed back where a header may carry it. */
   token: string | null;
+  /** The last entry this request wrote to the log, so that its next one need not ask the database where the chain stands. */
+  logTail?: { seq: number; mac: string } | null;
 }
 
 export const iso = (ms: number) => new Date(ms).toISOString();
@@ -159,11 +161,31 @@ export async function limit(ctx: Ctx, name: string, who: string, max: number, wi
   if (count > max) throw new HttpError(429, "rate_limited", `too many attempts: ${name}`, { retryAfter: Math.max(1, (window + 1) * windowSeconds - Math.floor(ctx.now / 1000)) });
 }
 
-/** The next number in a series: R-2026-0001, 0002… */
-export async function nextNumber(ctx: Ctx, series: string): Promise<string> {
+/** The next numbers in a series, taken in one step however many are asked for: 2026-0001, 2026-0002… */
+export async function nextNumbers(ctx: Pick<Ctx, "db" | "now">, series: string, count: number): Promise<string[]> {
   const year = new Date(ctx.now).getUTCFullYear();
-  const n = await ctx.db.bump(`seq:${series}:${year}`, 0);
-  return `${year}-${String(n).padStart(4, "0")}`;
+  const last = await ctx.db.bump(`seq:${series}:${year}`, 0, FOREVER, count);
+  return Array.from({ length: count }, (_, i) => `${year}-${String(last - count + 1 + i).padStart(4, "0")}`);
+}
+
+export const nextNumber = async (ctx: Pick<Ctx, "db" | "now">, series: string): Promise<string> => (await nextNumbers(ctx, series, 1))[0];
+
+/**
+ * Rows by their ids, in as few statements as the database allows: it takes a
+ * limited number of values per statement, and a limited number of statements
+ * per request.
+ */
+export async function byIds<N extends "people" | "documents" | "licenses">(db: Db, table: N, ids: (string | null | undefined)[]): Promise<Tables[N][]> {
+  const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (!wanted.length) return [];
+  // Past two statements' worth, reading the table once costs less than asking for it piece by piece.
+  if (wanted.length > MAX_BOUND * 2) {
+    const set = new Set(wanted);
+    return ((await db.find(table)) as Tables[N][]).filter((row) => set.has(row.id as string));
+  }
+  const out: Tables[N][] = [];
+  for (let i = 0; i < wanted.length; i += MAX_BOUND) out.push(...((await db.find(table, { id: { in: wanted.slice(i, i + MAX_BOUND) } } as never)) as Tables[N][]));
+  return out;
 }
 
 /** Counts something once per stretch of time, and says how many times that makes in the current stretch. Forgotten afterwards. */
@@ -201,10 +223,11 @@ export const sealText = (e: Pick<EventRow, "seq" | "at" | "actor_type" | "actor_
  * an entry changed or removed afterwards breaks the chain, and checking the
  * chain shows where.
  */
-export async function logEvent(ctx: Pick<Ctx, "db" | "config" | "iso" | "ipHash" | "country" | "device" | "person" | "session">, input: EventInput): Promise<void> {
+export async function logEvent(ctx: Pick<Ctx, "db" | "config" | "iso" | "ipHash" | "country" | "device" | "person" | "session" | "logTail">, input: EventInput): Promise<void> {
   const actor = input.actor ?? actorOf(ctx as Ctx);
   for (let attempt = 0; attempt < 6; attempt++) {
-    const last = await ctx.db.get("events", {}, { orderBy: [["seq", "desc"]] });
+    // A request that has just written an entry knows where the chain stands; if someone else wrote in between, the number is taken and it asks again.
+    const last = (attempt === 0 && ctx.logTail) || (await ctx.db.get("events", {}, { orderBy: [["seq", "desc"]] }));
     const row: EventRow = {
       seq: (last?.seq ?? 0) + 1,
       at: ctx.iso,
@@ -225,7 +248,11 @@ export async function logEvent(ctx: Pick<Ctx, "db" | "config" | "iso" | "ipHash"
     };
     row.mac = await hmac(ctx.config.secret, `log:${sealText(row)}`);
     // Two requests at the same moment both see the same last entry; only one takes the next number, the other tries again.
-    if (await ctx.db.insert("events", row)) return;
+    if (await ctx.db.insert("events", row)) {
+      ctx.logTail = { seq: row.seq, mac: row.mac };
+      return;
+    }
+    ctx.logTail = null;
   }
   throw new HttpError(503, "unavailable", "the log is busy");
 }

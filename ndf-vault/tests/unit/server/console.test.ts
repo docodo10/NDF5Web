@@ -86,14 +86,17 @@ describe("the log", () => {
     // Each check of an empty stretch leaves one entry: a cheap way to a long log.
     for (let i = 0; i < 320; i++) await verify(w, token, 999_999);
     const first = (await verify(w, token)).body;
-    expect(first).toMatchObject({ ok: true, checked: 300, brokenAt: null });
-    expect(first.next).toBe(300);
+    expect(first).toMatchObject({ ok: true, checked: 150, brokenAt: null });
+    expect(first.next).toBe(150);
     const second = (await verify(w, token, first.next!)).body;
-    expect(second).toMatchObject({ ok: true, next: null });
-    expect(second.checked).toBe(21);
-    // A break in the second stretch is found there, and the first still checks out.
+    expect(second).toMatchObject({ ok: true, checked: 150, next: 300 });
+    const third = (await verify(w, token, second.next!)).body;
+    expect(third).toMatchObject({ ok: true, next: null });
+    expect(third.checked).toBe(21);
+    // A break in the third stretch is found there, and the stretches before it still check out.
     await w.db.update("events", { seq: 310 }, { target: "changed" });
     expect((await verify(w, token)).body.ok).toBe(true);
+    expect((await verify(w, token, 150)).body.ok).toBe(true);
     expect((await verify(w, token, 300)).body).toMatchObject({ ok: false, brokenAt: 310 });
   });
 

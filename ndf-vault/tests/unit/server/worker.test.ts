@@ -164,7 +164,7 @@ describe("the Worker", () => {
 
   it("tidies up on its schedule", async () => {
     const worker = (await mf.getWorker()) as unknown as { scheduled: (options: { cron: string }) => Promise<{ outcome: string }> };
-    const result = await worker.scheduled({ cron: "17 * * * *" });
+    const result = await worker.scheduled({ cron: "*/5 * * * *" });
     expect(result.outcome).toBe("ok");
     const noted = await (await mf.getD1Database("DB")).prepare("SELECT value FROM settings WHERE key = 'swept_at'").first<{ value: string }>();
     expect(Date.now() - Date.parse(JSON.parse(noted!.value))).toBeLessThan(60_000);

@@ -10,7 +10,7 @@ import type {
   AccessSettings, AdminDocument, Application, ApplicationStatusView, ApplyInput, Challenge, Device, Digest, ErrorBody, ErrorCode, Lang, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry, MailItem, Me, Overview, OwnerSecurity,
   Person, PortalRoom, PublicInfo, PublishInput, RoomDocument, RoomFolder, RoomQuestion, VerifyResult,
 } from "@/access/contract";
-import { CSRF_HEADER, SIZE_HEADER } from "@/access/contract";
+import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "@/access/contract";
 
 /** A refusal from the server. `code` says which; the interface has words for each (see `errorText`). */
 export class AccessError extends Error {
@@ -42,7 +42,7 @@ export interface IssueInput {
   /** A few words to the holder, quoted in the email. */
   message?: string;
   notify?: boolean;
-  /** For keys: how many, 1 to 25. */
+  /** For keys: how many, 1 to `LIMITS.keys`. */
   count?: number;
   lang?: Lang;
 }
@@ -168,7 +168,24 @@ export function createClient(send: Send) {
         list: () => get<License[]>("/api/admin/licenses"),
         get: (licenseId: string) => get<{ license: License; devices: Device[]; history: LogEntry[] }>(`/api/admin/licenses/${id(licenseId)}`),
         /** Issues to an address, or as keys. The keys come back once, here, and are never shown again. */
-        issue: (input: IssueInput) => post<{ licenses: License[]; keys: string[] }>("/api/admin/licenses", input),
+        issue: async (input: IssueInput) => {
+          // The server issues a few keys per request, so that no request costs more than it is allowed: more are asked for in turns.
+          const each = LIMITS.keysPerRequest;
+          if (input.mode !== "key" || (input.count ?? 1) <= each) return post<{ licenses: License[]; keys: string[] }>("/api/admin/licenses", input);
+          const out: { licenses: License[]; keys: string[] } = { licenses: [], keys: [] };
+          for (let left = Math.min(input.count ?? 1, LIMITS.keys); left > 0; left -= each) {
+            try {
+              const part = await post<{ licenses: License[]; keys: string[] }>("/api/admin/licenses", { ...input, count: Math.min(left, each) });
+              out.licenses.push(...part.licenses);
+              out.keys.push(...part.keys);
+            } catch (e) {
+              // Keys are shown once. Those already issued must reach the owner even if a later turn fails: fewer come back than were asked for.
+              if (!out.keys.length) throw e;
+              break;
+            }
+          }
+          return out;
+        },
         edit: (licenseId: string, input: { terms?: Partial<LicenseTerms>; note?: string; holderName?: string; holderCompany?: string }) => put<License>(`/api/admin/licenses/${id(licenseId)}`, input),
         /** More days, a new end date (ISO), or `until: null` for no end. */
         extend: (licenseId: string, input: { days?: number; until?: string | null; notify?: boolean }) => post<License>(`/api/admin/licenses/${id(licenseId)}/extend`, input),

@@ -3,7 +3,7 @@
  * and what most tests use. `snapshot()` gives the whole content as plain
  * data, to be stored and given back to `MemoryDb.from()`.
  */
-import { checkColumns, checkRow, conditions, FOREVER, SCHEMA, TABLES, type Db, type Op, type Options, type Patch, type Row, type TableName, type Tables, type Value, type Where } from "./db";
+import { checkColumns, checkRow, conditions, FOREVER, SCHEMA, TABLES, type Db, type Group, type Op, type Options, type Patch, type Row, type TableName, type Tables, type Value, type Where } from "./db";
 
 export interface Snapshot {
   version: 1;
@@ -151,15 +151,41 @@ export class MemoryDb implements Db {
     return doomed.size;
   }
 
-  async bump(key: string, window: number, until = FOREVER): Promise<number> {
+  async bump(key: string, window: number, until = FOREVER, by = 1): Promise<number> {
     const row = this.tables.counters.find((r) => r.key === key && r.window === window);
     if (row) {
-      row.count = (row.count as number) + 1;
+      row.count = (row.count as number) + by;
       this.changed();
       return row.count as number;
     }
-    this.tables.counters.push({ key, window, count: 1, until });
+    this.tables.counters.push({ key, window, count: by, until });
     this.changed();
-    return 1;
+    return by;
+  }
+
+  async upsert<N extends TableName>(table: N, rows: Tables[N][]): Promise<void> {
+    if (!rows.length) return;
+    const primary = SCHEMA[table].primary as string[];
+    for (const row of rows) {
+      checkRow(table, row);
+      const at = this.tables[table].findIndex((other) => primary.every((c) => other[c] === row[c]));
+      if (at >= 0) this.tables[table][at] = { ...row };
+      else this.tables[table].push({ ...row });
+    }
+    this.changed();
+  }
+
+  async group<N extends TableName>(table: N, by: string, where?: Where<Tables[N]>, options?: { distinct?: string }): Promise<Group[]> {
+    const [column, unit] = by.split(":");
+    checkColumns(table, options?.distinct ? [column, options.distinct] : [column]);
+    const groups = new Map<string, { count: number; seen: Set<Value> }>();
+    for (const row of this.select(table, where)) {
+      const key = unit === "day" ? String(row[column] ?? "").slice(0, 10) : String(row[column] ?? "");
+      const group = groups.get(key) ?? { count: 0, seen: new Set<Value>() };
+      group.count++;
+      if (options?.distinct && row[options.distinct] !== null) group.seen.add(row[options.distinct]);
+      groups.set(key, group);
+    }
+    return [...groups.entries()].map(([key, g]) => ({ key, count: g.count, distinct: g.seen.size }));
   }
 }

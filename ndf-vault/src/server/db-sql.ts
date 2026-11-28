@@ -4,7 +4,7 @@
  * Every statement is built from column names checked against the schema and
  * from bound values. No value ever becomes part of the SQL text.
  */
-import { checkColumns, checkRow, conditions, FOREVER, schemaSql, SCHEMA, type Db, type Options, type Patch, type Row, type TableName, type Tables, type Value, type Where } from "./db";
+import { checkColumns, checkRow, conditions, FOREVER, MAX_BOUND, schemaSql, SCHEMA, type Db, type Group, type Options, type Patch, type Row, type TableName, type Tables, type Value, type Where } from "./db";
 
 /** The little this needs from a database. D1 and SQLite both fit behind it. */
 export interface SqlDriver {
@@ -55,8 +55,22 @@ function tailSql(table: TableName, options: Options<Row> | undefined): string {
   return sql;
 }
 
+/** Cloudflare D1 refuses a statement with more than this many bound values. SQLite would take far more: refusing here keeps the tests honest. */
+const D1_BOUND = 100;
+
+function bounded(driver: SqlDriver): SqlDriver {
+  const check = (sql: string, params: Value[]) => {
+    if (params.length > D1_BOUND) throw new Error(`a statement with ${params.length} values is more than the database takes (${D1_BOUND}): ${sql.slice(0, 60)}…`);
+  };
+  return { all: (sql, params) => (check(sql, params), driver.all(sql, params)), run: (sql, params) => (check(sql, params), driver.run(sql, params)), exec: (sql) => driver.exec(sql) };
+}
+
 export class SqlDb implements Db {
-  constructor(private driver: SqlDriver) {}
+  private driver: SqlDriver;
+
+  constructor(driver: SqlDriver) {
+    this.driver = bounded(driver);
+  }
 
   /** Creates the tables that are missing. Safe to run at every start. */
   async migrate(): Promise<void> {
@@ -113,9 +127,36 @@ export class SqlDb implements Db {
     return this.driver.run(`DELETE FROM ${table}${w.sql}`, w.params);
   }
 
-  async bump(key: string, window: number, until = FOREVER): Promise<number> {
-    const rows = await this.driver.all("INSERT INTO counters (key, window, count, until) VALUES (?, ?, 1, ?) ON CONFLICT (key, window) DO UPDATE SET count = count + 1 RETURNING count", [key, window, until]);
-    return Number(rows[0]?.count ?? 1);
+  async bump(key: string, window: number, until = FOREVER, by = 1): Promise<number> {
+    const rows = await this.driver.all("INSERT INTO counters (key, window, count, until) VALUES (?, ?, ?, ?) ON CONFLICT (key, window) DO UPDATE SET count = count + excluded.count RETURNING count", [key, window, by, until]);
+    return Number(rows[0]?.count ?? by);
+  }
+
+  async upsert<N extends TableName>(table: N, rows: Tables[N][]): Promise<void> {
+    if (!rows.length) return;
+    for (const row of rows) checkRow(table, row);
+    const columns = Object.keys(SCHEMA[table].columns);
+    const primary = SCHEMA[table].primary as string[];
+    const others = columns.filter((c) => !primary.includes(c));
+    // As many rows per statement as the database takes values for.
+    const perStatement = Math.max(1, Math.floor(MAX_BOUND / columns.length));
+    const tail = others.length ? `DO UPDATE SET ${others.map((c) => `${c} = excluded.${c}`).join(", ")}` : "DO NOTHING";
+    for (let i = 0; i < rows.length; i += perStatement) {
+      const chunk = rows.slice(i, i + perStatement);
+      await this.driver.run(
+        `INSERT INTO ${table} (${columns.join(", ")}) VALUES ${chunk.map(() => `(${columns.map(() => "?").join(", ")})`).join(", ")} ON CONFLICT (${primary.join(", ")}) ${tail}`,
+        chunk.flatMap((row) => columns.map((c) => row[c])),
+      );
+    }
+  }
+
+  async group<N extends TableName>(table: N, by: string, where?: Where<Tables[N]>, options?: { distinct?: string }): Promise<Group[]> {
+    const [column, unit] = by.split(":");
+    checkColumns(table, options?.distinct ? [column, options.distinct] : [column]);
+    const key = unit === "day" ? `substr(${column}, 1, 10)` : column;
+    const w = whereSql(table, where as Where<Row>);
+    const rows = await this.driver.all(`SELECT ${key} AS k, COUNT(*) AS n, ${options?.distinct ? `COUNT(DISTINCT ${options.distinct})` : "0"} AS d FROM ${table}${w.sql} GROUP BY ${key}`, w.params);
+    return rows.map((r) => ({ key: String(r.k ?? ""), count: Number(r.n), distinct: Number(r.d) }));
   }
 }
 
