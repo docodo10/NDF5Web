@@ -16,6 +16,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type DependencyList, type ReactNode } from "react";
 import type { Me } from "@/access/contract";
 import { useVault } from "@/lib/store";
+import type { Folder, VaultFile } from "@/lib/types";
 import { AccessError, createClient, remoteSend, type AccessApi } from "./client";
 import { createDemoBackend, type DemoBackend } from "./demo";
 import { hostLlm } from "./llm";
@@ -120,6 +121,15 @@ function useWaiting(owner: AccessApi | null, active: boolean): { waiting: number
   return { waiting, recount };
 }
 
+/** What the demonstration leaves on `window.__ndfDemo` for the tests. */
+export interface DemoHandle {
+  owner: AccessApi;
+  visitor: AccessApi;
+  sweep: () => Promise<void>;
+  setLlm: DemoBackend["setLlm"];
+  vault: { files: () => VaultFile[]; folders: () => Folder[]; read: (fileId: string) => Promise<Blob | null> };
+}
+
 /**
  * The demonstration. Sits inside the vault, because what it holds is saved
  * with the vault. Shows the owner's vault, or, at one of the entrance's
@@ -147,7 +157,22 @@ export function DemoAccess({ children, visitor, fallback }: { children: ReactNod
       if (!alive) return;
       setBackend(made);
       // A handle for the tests, which seed and read the demonstration through it. There is nothing here to protect: it is this page's own data.
-      (window as unknown as { __ndfDemo?: unknown }).__ndfDemo = { owner: made.owner, visitor: made.visitor, sweep: made.sweep, setLlm: made.setLlm };
+      const handle: DemoHandle = {
+        owner: made.owner,
+        visitor: made.visitor,
+        sweep: made.sweep,
+        setLlm: made.setLlm,
+        vault: {
+          files: () => live.current.files,
+          folders: () => live.current.folders,
+          read: async (fileId) => {
+            const file = live.current.files.find((f) => f.id === fileId);
+            const result = file ? await live.current.readOriginal(file) : null;
+            return result?.status === "ok" ? result.blob : null;
+          },
+        },
+      };
+      (window as unknown as { __ndfDemo?: DemoHandle }).__ndfDemo = handle;
       void made.sweep().catch(() => undefined);
       void hostLlm().then((llm) => alive && made.setLlm(llm));
     });

@@ -5,7 +5,7 @@
  * and how all of that is set up. One page, one tab per subject.
  */
 import { Eye } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AccessTab } from "@/access/contract";
 import { Banner } from "@/components/access/kit";
 import { Button, PageHeader, SegmentedTabs, type TabItem } from "@/components/ui";
@@ -46,7 +46,9 @@ function tabs(waiting: number): TabItem<AccessTab>[] {
 
 export function AccessView({ tab }: { tab: AccessTab }) {
   const { navigate } = useVault();
-  const { mode, waiting } = useAccess();
+  const { mode, waiting, recount } = useAccess();
+  // Opening the console, or moving within it, is when the count of waiting requests should be right.
+  useEffect(() => recount(), [recount, tab]);
   const [focusId, setFocusId] = useState("");
   const go = useCallback(
     (next: AccessTab, id = "") => {

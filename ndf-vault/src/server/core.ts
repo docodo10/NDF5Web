@@ -141,6 +141,8 @@ export async function writeNote(db: Db, key: string, value: unknown, at: string)
  * the same moment cannot slip through together.
  */
 export async function limit(ctx: Ctx, name: string, who: string, max: number, windowSeconds: number): Promise<void> {
+  // In the demonstration one person plays every visitor from one browser: the limits are kept, but far enough not to get in the way of trying things.
+  if (ctx.config.demo) max *= 20;
   const window = Math.floor(ctx.now / 1000 / windowSeconds);
   const count = await ctx.db.bump(`rate:${name}:${who}`, window, (window + 2) * windowSeconds);
   if (count > max) throw new HttpError(429, "rate_limited", `too many attempts: ${name}`, { retryAfter: Math.max(1, (window + 1) * windowSeconds - Math.floor(ctx.now / 1000)) });
