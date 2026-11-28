@@ -1,0 +1,119 @@
+# NDF Vault — mise en ligne sur Cloudflare
+
+Ce guide met en ligne le Vault **avec son serveur d'accès** : demandes d'accès, licences, connexion par code, salle de documents pour les invités. Tant que ces étapes ne sont pas faites, le Vault fonctionne en **démonstration** : la page est son propre serveur, rien ne quitte le navigateur et aucun courriel n'est envoyé.
+
+> **État au 2026-11-28.** Tout ce qui suit a été testé sur le moteur Cloudflare local (`workerd`, avec une vraie base D1 et un vrai stockage R2 sur la machine de test), pas encore sur un compte Cloudflare réel : la première mise en ligne reste à faire. Les limites des offres gratuites citées ici viennent de la documentation publique et sont à vérifier le jour venu.
+
+## Ce qu'il faut
+
+| Quoi | Pourquoi | Coût annoncé |
+|---|---|---|
+| Un compte Cloudflare | Héberge la page, le serveur, la base (D1) et les documents (R2) | Gratuit aux volumes visés (50 à 200 personnes). R2 demande d'enregistrer une carte, même pour rester dans les 10 Go gratuits |
+| Un service d'envoi de courriels (Resend) | Les codes de connexion et les avis partent par courriel. **Sans lui, personne ne peut entrer** | Offre gratuite annoncée : quelques milliers de courriels par mois |
+| L'accès aux réglages DNS de `ndf5.com` | Pour l'adresse `vault.ndf5.com` et pour autoriser l'envoi de courriels au nom du domaine | — |
+| Une application d'authentification (téléphone) | Deuxième étape de connexion du propriétaire | Gratuit |
+
+L'adresse peut d'abord être celle que Cloudflare fournit (`ndf-vault.<compte>.workers.dev`), sans toucher au DNS. `vault.ndf5.com` demande de confier le DNS de `ndf5.com` à Cloudflare (gratuit, mais c'est un changement chez le registraire).
+
+## Étapes
+
+Depuis le dossier `ndf-vault/` :
+
+```bash
+npm install
+npx wrangler login                                   # ouvre le navigateur pour autoriser
+
+# 1. La base et le stockage
+npx wrangler d1 create ndf-vault                     # affiche un database_id
+npx wrangler r2 bucket create ndf-vault-documents
+```
+
+Dans `worker/wrangler.jsonc` :
+
+- coller le `database_id` affiché ;
+- `ORIGIN` : l'adresse publique, sans barre finale (`https://vault.ndf5.com`) ;
+- `OWNER_EMAIL` : **l'adresse du propriétaire**. Quiconque reçoit le courrier de cette adresse possède la salle ;
+- `MAIL_FROM` : l'adresse d'expédition (`vault@ndf5.com`), sur un domaine vérifié chez Resend.
+
+```bash
+# 2. Les tables
+npx wrangler d1 migrations apply ndf-vault --remote --config worker/wrangler.jsonc
+
+# 3. Les secrets (jamais dans un fichier, jamais dans le dépôt)
+openssl rand -base64 48                              # génère le secret du Vault
+npx wrangler secret put VAULT_SECRET   --config worker/wrangler.jsonc    # coller la valeur générée
+npx wrangler secret put RESEND_API_KEY --config worker/wrangler.jsonc    # la clé fournie par Resend
+
+# 4. Construire la page et mettre en ligne
+npm run deploy
+```
+
+`VAULT_SECRET` scelle tout : les codes, les sessions, les clés de licence, le journal. **Le conserver hors ligne.** Le changer déconnecte tout le monde, invalide les clés de licence non utilisées et rompt la chaîne du journal.
+
+### Première connexion du propriétaire
+
+1. Ouvrir l'adresse, choisir « Sign in », entrer `OWNER_EMAIL`.
+2. Taper le code reçu par courriel.
+3. Ajouter l'application d'authentification (la clé s'affiche), confirmer avec un code.
+4. **Noter les huit codes de secours** : ils ne sont affichés qu'une fois.
+
+À faire tout de suite après la mise en ligne : tant que l'application d'authentification n'est pas ajoutée, la boîte courriel du propriétaire est la seule clé.
+
+Téléphone perdu et codes de secours perdus : la personne qui a accès au compte Cloudflare peut retirer la deuxième étape, qui sera redemandée à la connexion suivante :
+
+```bash
+npx wrangler d1 execute ndf-vault --remote --config worker/wrangler.jsonc --command "DELETE FROM owner_auth"
+```
+
+### Avant d'inviter qui que ce soit
+
+La console (`Access` → `Overview`) affiche une liste « Before going live ». En particulier :
+
+- remplacer les **conditions d'accès** et l'**entente de confidentialité** d'exemple par les vrais textes (`Access` → `Settings` → `Agreements`) ;
+- vérifier qu'un courriel arrive vraiment (se connecter une première fois suffit à le prouver) ;
+- publier au moins un document dans la salle (menu d'un fichier → « Publish to the room »).
+
+### Lier le site
+
+Le bouton « Vault » du site pointe vers l'adresse du Vault : `…/` depuis le côté anglais, `…/?lang=fr` depuis le côté français. **Le site n'a pas été modifié** : ce lien reste à poser.
+
+## L'IA (facultatif)
+
+| Réglage | Effet |
+|---|---|
+| Rien à faire | L'IA de Cloudflare (Workers AI) lit chaque nouvelle demande. Allocation gratuite quotidienne annoncée ; à ces volumes, quelques dizaines de lectures par jour y tiennent |
+| `AI_PROVIDER = "claude"` dans `vars`, puis `npx wrangler secret put ANTHROPIC_API_KEY` | Claude lit les demandes. Facturé à l'usage par Anthropic. Le modèle par défaut est le plus capable de la gamme Opus ; `AI_MODEL` permet d'en choisir un autre, par exemple un modèle plus petit et beaucoup moins cher : c'est un choix de coût qui revient au propriétaire |
+| `AI_PROVIDER = "none"`, ou retirer la ligne `"ai"` | Aucune IA. L'importance des demandes suit les règles seules |
+
+Dans tous les cas l'IA **conseille et ne décide de rien** : elle n'approuve aucune demande, n'émet aucune licence, et ne peut déplacer une demande dans la file que de la part que le propriétaire a réglée (`Access` → `Settings` → `AI`). Ce qu'un demandeur a écrit est envoyé au fournisseur de l'IA au moment de la lecture.
+
+## Ce que le serveur protège, et ce qu'il ne protège pas
+
+**Fait, et vérifié par les tests (`npm test`, `npm run test:e2e`) :**
+
+- personne n'a de mot de passe ; un code à usage unique, lié au navigateur qui l'a demandé, quelques essais, dix minutes ;
+- la réponse à « envoyez-moi un code » est la même que l'adresse ait un accès ou non ;
+- les codes, les sessions et les clés de licence ne sont stockés que hachés avec un secret que la base ne contient pas ;
+- la session est un cookie illisible par les scripts (`HttpOnly`, `Secure`, `__Host-`) ; elle est vérifiée contre la licence **à chaque requête** et prend fin à l'instant où la licence est suspendue, retirée ou terminée ;
+- chaque document est filtré **sur le serveur** par le niveau et les dossiers de la licence ; un document hors de portée répond exactement comme un document inexistant ;
+- chaque ouverture est consignée avec un code repris dans le filigrane ; le journal est scellé entrée par entrée : une entrée modifiée ou retirée se voit ;
+- la page interdit tout script qui ne vient pas d'elle (CSP), tout affichage dans un cadre, toute requête vers un autre site ;
+- limites de tentatives par adresse et par origine, comptées de façon atomique en base.
+
+**Limites à connaître :**
+
+- **« Consultation seule » ralentit, n'empêche pas.** Les octets d'un document ouvert arrivent dans le navigateur de l'invité ; une personne déterminée et outillée peut les récupérer, et rien n'empêche de photographier un écran. Le filigrane personnel et le code d'ouverture servent à remonter à l'origine d'une fuite, pas à la rendre impossible.
+- **Les documents publiés sont lisibles par Cloudflare** (chiffrés au repos par Cloudflare, pas de bout en bout). Le Vault personnel du propriétaire, lui, reste chiffré dans son navigateur.
+- **Pas de CAPTCHA.** Le formulaire de demande est protégé par la confirmation de l'adresse, un champ piège et des limites de fréquence. Cloudflare Turnstile (gratuit) pourra s'y ajouter si des robots insistent.
+- **Listes d'adresses gratuites ou jetables incomplètes** : elles pèsent dans l'importance d'une demande, elles ne sont pas un filtre.
+- **Journal et vie privée** : le journal garde nom et adresse des personnes jusqu'à l'échéance réglée (`Settings` → `Security`) ; effacer une personne retire ses données des autres tables, pas ses entrées de journal.
+- **Sauvegarde de la base** : à mettre en place (`npx wrangler d1 export ndf-vault --remote --output sauvegarde.sql`, à conserver hors ligne).
+
+## Mettre à jour
+
+```bash
+npm run test:all     # tout doit passer
+npm run deploy
+```
+
+Un changement de tables ajoute un fichier dans `worker/migrations/` ; l'appliquer avec `wrangler d1 migrations apply` **avant** `npm run deploy`. Le fichier `0001_init.sql` est généré depuis `src/server/db.ts` (`node scripts/write-migration.mjs`) et un test vérifie qu'ils concordent.
