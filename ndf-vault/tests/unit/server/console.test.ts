@@ -242,7 +242,12 @@ describe("what the owner sees of the whole room", () => {
     expect(o.counts).toMatchObject({ pending: 2, highPending: 1, infoRequested: 0, activeLicenses: 1, issuedLicenses: 0, people: 3, documents: 0, openQuestions: 0 });
     expect(o.activity).toHaveLength(14);
     expect(o.activity.at(-1)).toMatchObject({ signins: 1, opens: 0 });
-    expect(o.readiness).toEqual({ server: true, mail: true, ownerTwoFactor: false, termsWritten: false, ndaWritten: false, licenseTypes: 3, documents: 0, ai: "" });
+    // No scheduled run has come by yet: a server that is not a demonstration says so.
+    expect(o.readiness).toEqual({ server: true, mail: true, ownerTwoFactor: false, termsWritten: false, ndaWritten: false, licenseTypes: 3, documents: 0, ai: "", schedule: false });
+    await w.app.tick();
+    expect((await overview(w)).readiness.schedule).toBe(true);
+    w.advance(2 * 3_600_000);
+    expect((await overview(w)).readiness.schedule).toBe(false);
   });
 
   it("points at what needs attention, most pressing first, in both languages", async () => {

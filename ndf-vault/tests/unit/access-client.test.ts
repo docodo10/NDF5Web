@@ -124,6 +124,33 @@ describe("the client", () => {
     await expect(dead.portal.content("f-1")).rejects.toBeInstanceOf(AccessError);
   });
 
+  it("asks for many keys a few at a time, and hands over those already issued if a later turn fails", async () => {
+    const asked: number[] = [];
+    let n = 0;
+    const issuing = (failAt = Infinity) =>
+      createClient(async (_method, _path, options) => {
+        const count = (options?.json as { count: number }).count;
+        asked.push(count);
+        if (asked.length >= failAt) return new Response(JSON.stringify({ error: "rate_limited", message: "slow down" }), { status: 429 });
+        return new Response(JSON.stringify({ licenses: Array.from({ length: count }, () => ({ id: `lic_${++n}` })), keys: Array.from({ length: count }, () => `NDF5-${n}`) }));
+      });
+    const all = await issuing().admin.licenses.issue({ mode: "key", typeId: "type_guest", count: 25 });
+    expect(asked).toEqual([10, 10, 5]);
+    expect(all.keys).toHaveLength(25);
+    expect(all.licenses).toHaveLength(25);
+    // Keys are shown once: the ones issued before a failure must not be lost with it.
+    asked.length = 0;
+    const part = await issuing(3).admin.licenses.issue({ mode: "key", typeId: "type_guest", count: 25 });
+    expect(part.keys).toHaveLength(20);
+    // When nothing at all was issued, the refusal is what the screen gets.
+    asked.length = 0;
+    await expect(issuing(1).admin.licenses.issue({ mode: "key", typeId: "type_guest", count: 25 })).rejects.toMatchObject({ code: "rate_limited" });
+    // A small order, or a license sent to an address, is one request as before.
+    asked.length = 0;
+    await issuing().admin.licenses.issue({ mode: "key", typeId: "type_guest", count: 10 });
+    expect(asked).toEqual([10]);
+  });
+
   it("sends the vault header on every request, the session cookie only to its own site, and the size of what it uploads", async () => {
     const seen: { url: string; init: RequestInit }[] = [];
     const original = globalThis.fetch;

@@ -214,6 +214,8 @@ export async function overview(ctx: Ctx): Promise<Overview & { digest: Digest | 
       licenseTypes: await ctx.db.count("license_types", { archived: 0 }),
       documents: stored,
       ai: ctx.deps.llm?.name ?? "",
+      // Two missed runs in a row are a delay; an hour without any is a schedule that is not set up.
+      schedule: ctx.config.demo || ctx.now - Date.parse(await readNote(ctx.db, "swept_at", "1970-01-01T00:00:00.000Z")) < 3_600_000,
     },
     activity: [...perDay.entries()].map(([day, v]) => ({ day, ...v })),
     engagement,

@@ -568,6 +568,13 @@ export interface Readiness {
   documents: number;
   /** Which AI reads the requests; empty when none is connected. */
   ai: string;
+  /**
+   * Whether the scheduled run has come by lately: it is what ends licenses
+   * in the records, sends reminders and forgets what is too old. Always true
+   * where there is no schedule to wait for (the demonstration tidies up when
+   * the owner looks).
+   */
+  schedule: boolean;
 }
 
 export interface Overview {
