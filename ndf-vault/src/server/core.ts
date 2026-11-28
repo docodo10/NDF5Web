@@ -42,7 +42,18 @@ export interface Llm {
   name: string;
   /** True when it only runs with a person at the screen: then it is never called on its own. */
   interactive: boolean;
-  json(prompt: string, options: { maxTokens: number }): Promise<unknown>;
+  /** `schema` describes the answer wanted, as JSON Schema: an AI that can be held to a shape is; the answer is checked again afterwards either way. */
+  json(prompt: string, options: { maxTokens: number; schema: Record<string, unknown> }): Promise<unknown>;
+}
+
+/** Finds the JSON value in an answer that may have words or a code fence around it. Throws when there is none. */
+export function looseJson(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = (fenced ? fenced[1] : text).trim();
+  const start = body.search(/[{[]/);
+  const end = Math.max(body.lastIndexOf("}"), body.lastIndexOf("]"));
+  if (start < 0 || end <= start) throw new Error("no JSON in the answer");
+  return JSON.parse(body.slice(start, end + 1));
 }
 
 export interface Deps {

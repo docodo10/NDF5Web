@@ -25,6 +25,7 @@ export async function hostLlm(): Promise<Llm | null> {
     // It answers only with a person at the screen: it is never called on its own.
     interactive: true,
     // Each reading is asked afresh: a request read again after it changed must not get the old answer.
+    // The prompt itself says what shape to answer in; the host reads the answer tolerantly, and the server checks every field.
     json: (prompt) => ask.json(prompt, { modelTier: "default", cache: false }),
   };
 }

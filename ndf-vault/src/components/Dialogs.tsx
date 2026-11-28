@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, CloudUpload, FolderUp, Copy, Download, Lock, ShieldCheck, Trash2, TriangleAlert, Users, X } from "lucide-react";
+import { Check, CloudUpload, DoorOpen, FolderUp, Copy, Download, Lock, ShieldCheck, Trash2, TriangleAlert, Users, X } from "lucide-react";
+import { PublishDialog } from "./access/PublishDialog";
 import { FolderIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { highest, lowers, PROTECTION_HINT, PROTECTION_LABEL, PROTECTION_LEVELS, protectionOf, type Protection } from "@/lib/protection";
@@ -298,10 +299,15 @@ function ShareDialog({ file }: { file: VaultFile }) {
       <div className="mt-4">
         <Note>
           {t(
-            "Inviter des personnes précises et créer des liens de partage demande des comptes invités. Cela arrivera avec la connexion des invités.",
-            "Inviting specific people and creating share links requires guest accounts. This will come with guest sign-in.",
+            "Ce réglage ne concerne que votre Vault. Pour qu’un invité puisse lire ce document, publiez-le dans la salle : c’est là que les licences donnent accès.",
+            "This setting only concerns your Vault. For a guest to read this document, publish it to the room: that is where licenses give access.",
           )}
         </Note>
+        {!file.sample && (
+          <Button icon={DoorOpen} className="mt-3" onClick={() => openDialog({ type: "publish", fileIds: [file.id] })}>
+            {t("Publier dans la salle…", "Publish to the room…")}
+          </Button>
+        )}
       </div>
     </Modal>
   );
@@ -1133,6 +1139,8 @@ export function Dialogs() {
       return <AuditDialog />;
     case "protection":
       return <ProtectionDialog fileIds={dialog.fileIds} />;
+    case "publish":
+      return <PublishDialog key={dialog.fileIds.join(",")} fileIds={dialog.fileIds} />;
     case "compare":
       return <CompareDialog fileId={dialog.fileId} versionId={dialog.versionId} />;
     case "unlockDoc":

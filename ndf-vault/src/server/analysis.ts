@@ -24,6 +24,25 @@ const list = (value: unknown, count: number, max: number) => (Array.isArray(valu
 /** Text an applicant wrote, made safe to quote: the markers that fence it cannot appear inside it. */
 const fenced = (value: unknown) => JSON.stringify(value, null, 1).replace(/<<<|>>>/g, "");
 
+const strings = { type: "array", items: { type: "string" } };
+
+const ASSESSMENT_SCHEMA = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    category: { type: ["string", "null"] },
+    priority: { type: "integer" },
+    confidence: { type: "string", enum: ["low", "medium", "high"] },
+    flags: strings,
+    reasons: strings,
+    suggestedTypeId: { type: ["string", "null"] },
+  },
+  required: ["summary", "category", "priority", "confidence", "flags", "reasons", "suggestedTypeId"],
+  additionalProperties: false,
+};
+
+const DIGEST_SCHEMA = { type: "object", properties: { text: { type: "string" }, actions: strings }, required: ["text", "actions"], additionalProperties: false };
+
 function requireLlm(ctx: Ctx) {
   const llm = ctx.deps.llm;
   if (!llm) throw new HttpError(503, "unavailable", "no AI is connected");
@@ -61,7 +80,7 @@ export async function assessApplication(ctx: Ctx, row: ApplicationRow): Promise<
 
   let raw: unknown;
   try {
-    raw = await llm.json(prompt, { maxTokens: 1200 });
+    raw = await llm.json(prompt, { maxTokens: 1200, schema: ASSESSMENT_SCHEMA });
   } catch (e) {
     throw new HttpError(502, "unavailable", `the AI did not answer: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
   }
@@ -132,7 +151,7 @@ export async function writeDigest(ctx: Ctx, insights: Insight[], facts: Record<s
   ].join("\n");
   let raw: unknown;
   try {
-    raw = await llm.json(prompt, { maxTokens: 1000 });
+    raw = await llm.json(prompt, { maxTokens: 1000, schema: DIGEST_SCHEMA });
   } catch (e) {
     throw new HttpError(502, "unavailable", `the AI did not answer: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
   }

@@ -1,12 +1,20 @@
-// Builds the vault as one self-contained HTML page (dist/ndf-vault.html) for static hosting:
-// JS bundled with esbuild, CSS compiled by the Tailwind CLI, the font inlined as a data URI.
+// Builds the vault as a page.
+//
+//   node scripts/build-standalone.mjs            one self-contained HTML page (dist/ndf-vault.html) that is its own
+//                                                 server, as a demonstration: JS, CSS and font all inside the page.
+//   node scripts/build-standalone.mjs --server   the page a real server hosts (worker/public/): the script and the
+//                                                 styles in files of their own, so that the page can forbid inline
+//                                                 scripts, and the access server at the same address.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const hosted = process.argv.includes("--server");
+if (hosted) process.env.VAULT_SERVER = "same-origin";
 const out = resolve(root, "dist");
 mkdirSync(out, { recursive: true });
 
@@ -27,6 +35,28 @@ const js = await build({
 const script = js.outputFiles[0].text;
 
 execFileSync(resolve(root, "node_modules/.bin/tailwindcss"), ["-i", "src/app/globals.css", "-o", "dist/app.css", "--minify"], { cwd: root, stdio: "pipe" });
+
+if (hosted) {
+  const site = resolve(root, "worker/public");
+  mkdirSync(site, { recursive: true });
+  // Files are named after their content: a browser may keep them for good, and a new build is never mistaken for an old one.
+  for (const old of readdirSync(site)) if (/^(app\.[0-9a-f]+\.(js|css)|geist\.woff2|index\.html)$/.test(old)) rmSync(resolve(site, old));
+  const stamp = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12);
+  const styles = `@font-face{font-family:"Geist";src:url(/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}:root{--font-geist:"Geist";color-scheme:light}html,body,#vault-root{height:100%}body{margin:0}` + readFileSync(resolve(out, "app.css"), "utf8");
+  const jsName = `app.${stamp(script)}.js`;
+  const cssName = `app.${stamp(styles)}.css`;
+  writeFileSync(resolve(site, jsName), script);
+  writeFileSync(resolve(site, cssName), styles);
+  copyFileSync(resolve(root, "src/app/fonts/geist-latin-wght-normal.woff2"), resolve(site, "geist.woff2"));
+  // No script and no style inside the page itself: the server tells the browser to run nothing that is.
+  writeFileSync(
+    resolve(site, "index.html"),
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NDF Vault</title><link rel="stylesheet" href="/${cssName}"></head><body><div id="vault-root"></div><script src="/${jsName}" defer></script></body></html>\n`,
+  );
+  console.log(`worker/public/index.html  (${jsName} ${(script.length / 1024).toFixed(0)} KB, ${cssName} ${(styles.length / 1024).toFixed(0)} KB)`);
+  process.exit(0);
+}
+
 const font = readFileSync(resolve(root, "src/app/fonts/geist-latin-wght-normal.woff2")).toString("base64");
 const css =
   `@font-face{font-family:"Geist";src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900;font-display:swap}` +

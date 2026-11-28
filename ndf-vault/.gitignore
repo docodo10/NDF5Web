@@ -47,3 +47,12 @@ dist/
 # test output
 /test-results/
 /playwright-report/
+
+# cloudflare
+/worker/public/
+/worker/.wrangler/
+.wrangler/
+.dev.vars
+
+# scratch space of whoever is working on the project
+/.agent/

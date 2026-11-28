@@ -32,6 +32,7 @@ import {
   Star,
   Trash2,
   X,
+  DoorOpen,
 } from "lucide-react";
 import { ArticleIcon, FilePdfIcon, FileTextIcon, GridFourIcon, ImageIcon, PresentationChartIcon, TableIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
@@ -111,6 +112,7 @@ function FileMenuItems({ file, listIds, kit: Menu }: { file: VaultFile; listIds:
       {item(Download, t("Télécharger", "Download"), () => void v.downloadFile(file.id))}
       {!file.sample && !file.protection && (file.kind === "pdf" || file.kind === "image") && item(Stamp, t("Télécharger avec filigrane", "Download with watermark"), () => void v.downloadFile(file.id, { stamped: true }))}
       {!file.sample && item(ShieldCheck, "Protection", () => v.openDialog({ type: "protection", fileIds: [file.id] }))}
+      {!file.sample && item(DoorOpen, t("Publier dans la salle", "Publish to the room"), () => v.openDialog({ type: "publish", fileIds: [file.id] }))}
       {item(History, t("Historique des versions", "Version history"), () => v.openDialog({ type: "versions", fileId: file.id }))}
       <Menu.Separator className={MENU_SEPARATOR} />
       {file.archived ? item(RotateCcw, t("Restaurer", "Restore"), () => v.restoreFiles([file.id])) : item(Archive, t("Archiver", "Archive"), () => v.archiveFiles([file.id]))}
