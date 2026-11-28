@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Activity, Bell, ChevronDown, ChevronRight, CircleHelp, CloudUpload, LockKeyhole, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, ShieldAlert } from "lucide-react";
+import { Activity, Bell, ChevronDown, ChevronRight, CircleHelp, CloudUpload, DoorOpen, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, ShieldAlert } from "lucide-react";
 import {
   ArchiveIcon,
   ClockIcon,
@@ -32,9 +32,9 @@ import { AppWatermark, Ndf5Logo, VaultLockup } from "./brand/Brand";
 import { Avatar, IconButton, Kbd } from "./ui";
 import { useFolderDrop } from "./files/drop";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { useAccess } from "@/lib/access/provider";
+import { useAccess, useSession } from "@/lib/access/provider";
 import { InfoPanel } from "./files/InfoPanel";
-import { MENU_CONTENT, MENU_ITEM } from "./files/menu-styles";
+import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "./files/menu-styles";
 
 // Navigation uses filled icons, as in the dashboard reference; actions elsewhere stay outlined.
 const NAV: { view: Route["view"]; label: string; icon: PhosphorIcon }[] = [
@@ -294,6 +294,8 @@ function Sidebar() {
 
 function Topbar() {
   const { sidebarOpen, setSidebarOpen, setPaletteOpen, navigate, startTour, security, lockNow, openDialog } = useVault();
+  const { mode } = useAccess();
+  const session = useSession();
   const me = USERS.find((u) => u.id === CURRENT_USER_ID)!;
   const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
   return (
@@ -349,6 +351,17 @@ function Topbar() {
               <Dropdown.Item className={MENU_ITEM} onSelect={startTour}>
                 <CircleHelp className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Visite guidée", "Guided tour")}
               </Dropdown.Item>
+              {/* Connected to a server, the owner is signed in and can sign out. In the demonstration there is nobody to sign out: the entrance is one click away instead. */}
+              <Dropdown.Separator className={MENU_SEPARATOR} />
+              {mode === "remote" ? (
+                <Dropdown.Item className={MENU_ITEM} onSelect={() => void session.signOut()}>
+                  <LogOut className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Se déconnecter", "Sign out")}
+                </Dropdown.Item>
+              ) : (
+                <Dropdown.Item className={MENU_ITEM} onSelect={() => void (window.location.hash = "#enter")}>
+                  <DoorOpen className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Voir l’entrée des visiteurs", "See the visitors’ entrance")}
+                </Dropdown.Item>
+              )}
             </Dropdown.Content>
           </Dropdown.Portal>
         </Dropdown.Root>

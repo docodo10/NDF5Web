@@ -11,7 +11,7 @@
  * by definition, and a visitor, who goes through the entrance like anyone.
  * Each has their own session.
  */
-import { CSRF_HEADER } from "@/access/contract";
+import { CSRF_HEADER, SIZE_HEADER } from "@/access/contract";
 import { createApp, SESSION_HEADER, type App } from "@/server/app";
 import type { BlobStore, Deps, Llm } from "@/server/core";
 import { randomToken, sha256Bytes } from "@/server/crypto";
@@ -75,7 +75,8 @@ function localSend(app: App, token: { get: () => string; set: (t: string) => voi
     if (options?.blob) {
       const bytes = await options.blob.arrayBuffer();
       body = bytes;
-      headers["content-length"] = String(bytes.byteLength);
+      // A browser does not let a page set the standard length header on a request it builds.
+      headers[SIZE_HEADER] = String(bytes.byteLength);
     } else if (options?.json !== undefined) {
       headers["content-type"] = "application/json";
       body = JSON.stringify(options.json);

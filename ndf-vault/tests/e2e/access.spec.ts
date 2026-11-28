@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { APPLICANTS, seedConsole, seedRequest } from "./access-helpers";
-import { go, main, openVault, sidebar } from "./helpers";
+import { dialog, go, main, openVault, pdfFile, row, sidebar, textFile, toast, upload } from "./helpers";
 
 test.describe("the access console", () => {
   test("is in the menu, and shows how many requests are waiting", async ({ page }) => {
@@ -36,5 +36,73 @@ test.describe("the access console", () => {
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Accès");
     await go(page, "access-requests");
     await expect(main(page).getByRole("tab", { name: "Demandes" })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+test.describe("publishing to the room", () => {
+  const published = (page: import("@playwright/test").Page) => page.evaluate(async () => (await window.__ndfDemo.owner.admin.documents.list()).documents.map((d) => ({ name: d.name, ext: d.ext, level: d.level, protection: d.protection, folderId: d.folderId })));
+
+  test("a document of the vault goes to the room from its menu, at the level and protection chosen", async ({ page }) => {
+    await openVault(page, "folder-legal", { lang: "en" });
+    await page.locator("#vault-main").getByRole("button", { name: "Upload" }).first().click();
+    await dialog(page).locator("#upload-input").setInputFiles([await pdfFile("Option agreement.pdf", 2)]);
+    await dialog(page).locator("#upload-folder").selectOption("legal");
+    await dialog(page).locator("button[type=submit]").click();
+    await expect(row(page, "Option agreement")).toBeVisible();
+    // Nothing is in the room until the owner says so.
+    expect(await published(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Actions for Option agreement.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Publish to the room" }).click();
+    const d = page.getByRole("dialog", { name: "Publish to the room" });
+    await expect(d).toContainText("The Vault is your own working space");
+    await expect(d).toContainText("Demonstration: nothing leaves this browser.");
+    await d.locator("#publish-level").selectOption("2");
+    await d.locator("#publish-protection").selectOption("high");
+    await d.locator("button[type=submit]").click();
+    await expect(toast(page)).toContainText("1 document published to the room");
+    expect(await published(page)).toEqual([{ name: "Option agreement", ext: "pdf", level: 2, protection: "high", folderId: "legal" }]);
+
+    // Opening the dialog again shows where the document stands, and lets it be taken out.
+    await page.getByRole("button", { name: "Actions for Option agreement.pdf" }).click();
+    await page.getByRole("menuitem", { name: "Publish to the room" }).click();
+    await expect(d).toContainText("Already in the room: Level 2 · Business, High protection.");
+    await expect(d.locator("#publish-level")).toHaveValue("2");
+    await expect(d.locator("button[type=submit]")).toHaveText("Update");
+    await d.getByRole("button", { name: "Take out of the room" }).click();
+    await expect(toast(page)).toContainText("1 document taken out of the room");
+    expect(await published(page)).toEqual([]);
+  });
+
+  test("the room's folders carry the names the vault stores, whatever language the owner publishes in", async ({ page }) => {
+    await openVault(page, "folder-legal", { lang: "en" });
+    await page.locator("#vault-main").getByRole("button", { name: "Upload" }).first().click();
+    await dialog(page).locator("#upload-input").setInputFiles([textFile("Notes.txt", "Some notes.")]);
+    await dialog(page).locator("#upload-folder").selectOption("legal");
+    await dialog(page).locator("button[type=submit]").click();
+    await page.getByRole("button", { name: "Actions for Notes.txt" }).click();
+    await page.getByRole("menuitem", { name: "Publish to the room" }).click();
+    await page.getByRole("dialog", { name: "Publish to the room" }).locator("button[type=submit]").click();
+    await expect(toast(page)).toContainText("published to the room");
+    const folders = await page.evaluate(async () => (await window.__ndfDemo.owner.admin.documents.list()).folders);
+    // Published from the English interface, stored under the name each guest's own language is worked out from.
+    expect(folders.find((f) => f.id === "legal")).toMatchObject({ name: "Juridique et chaîne de titres", index: "06" });
+  });
+
+  test("a sample entry cannot be published: there is no document behind it", async ({ page }) => {
+    await openVault(page, "folder-start");
+    await upload(page, [textFile("Mandat.txt", "Texte du mandat.")], "start");
+    // Sample files do not offer it at all.
+    await row(page, "Mot de bienvenue").getByRole("button", { name: /^Actions pour/ }).click();
+    await expect(page.getByRole("menuitem", { name: "Publier dans la salle" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    // From the share dialog of a real file, the way to the room is offered, in the vault's language.
+    await row(page, "Mandat").getByRole("button", { name: /^Actions pour/ }).click();
+    await page.getByRole("menuitem", { name: "Partager" }).click();
+    await expect(dialog(page)).toContainText("publiez-le dans la salle");
+    await dialog(page).getByRole("button", { name: "Publier dans la salle…" }).click();
+    await expect(page.getByRole("dialog", { name: "Publier dans la salle" })).toContainText("Mandat.txt");
+    await page.getByRole("dialog", { name: "Publier dans la salle" }).locator("button[type=submit]").click();
+    await expect(toast(page)).toContainText("1 document publié dans la salle");
   });
 });

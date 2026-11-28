@@ -9,7 +9,7 @@
  * watermark, so that a photograph of the screen leads back to one opening.
  */
 import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
-import { CSRF_HEADER, LIMITS } from "../access/contract";
+import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
 import { randomBytes, randomId } from "./crypto";
@@ -271,7 +271,8 @@ export async function publishDocument(ctx: Ctx): Promise<{ document: RoomDocumen
 export async function storeDocument(ctx: Ctx): Promise<{ stored: true }> {
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
   if (!doc) throw refuse.notFound();
-  const length = Number(ctx.req.headers.get("content-length") ?? "");
+  // The transport's own count when there is one; what the page announced otherwise (the demonstration has no transport).
+  const length = Number(ctx.req.headers.get("content-length") ?? ctx.req.headers.get(SIZE_HEADER) ?? "");
   if (!ctx.req.body || !Number.isFinite(length) || length !== doc.size) throw new HttpError(400, "invalid", "the size does not match what was announced", { fields: { size: "mismatch" } });
   if (length > LIMITS.document) throw new HttpError(413, "too_large");
   try {

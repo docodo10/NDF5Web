@@ -10,7 +10,7 @@ import type {
   AccessSettings, AdminDocument, Application, ApplicationStatusView, ApplyInput, Challenge, Device, Digest, ErrorBody, ErrorCode, Lang, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry, MailItem, Me, Overview, OwnerSecurity,
   Person, PortalRoom, PublicInfo, PublishInput, RoomDocument, RoomFolder, RoomQuestion, VerifyResult,
 } from "@/access/contract";
-import { CSRF_HEADER } from "@/access/contract";
+import { CSRF_HEADER, SIZE_HEADER } from "@/access/contract";
 
 /** A refusal from the server. `code` says which; the interface has words for each (see `errorText`). */
 export class AccessError extends Error {
@@ -241,8 +241,10 @@ export function remoteSend(base = ""): Send {
     // On every request, reads included: a document is only handed to a request that carries it.
     const headers: Record<string, string> = { [CSRF_HEADER]: "1" };
     let body: BodyInit | undefined;
-    if (options?.blob) body = options.blob;
-    else if (options?.json !== undefined) {
+    if (options?.blob) {
+      body = options.blob;
+      headers[SIZE_HEADER] = String(options.blob.size);
+    } else if (options?.json !== undefined) {
       headers["content-type"] = "application/json";
       body = JSON.stringify(options.json);
     }

@@ -708,6 +708,9 @@ export interface ErrorBody {
 /** The header every request that changes something must carry. A page on another site cannot set it. */
 export const CSRF_HEADER = "x-ndf-vault";
 
+/** With a document's bytes: how many there are. A page cannot set the standard header for that itself. */
+export const SIZE_HEADER = "x-ndf-size";
+
 /** Sizes the server refuses beyond. */
 export const LIMITS = {
   name: 120,
