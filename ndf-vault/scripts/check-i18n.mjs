@@ -1,6 +1,7 @@
 /**
  * Every piece of French in the source must sit in the French half of a
- * translation: `t(fr, en)`, `localized({ k: [fr, en] })`, `department(id, fr, en)`.
+ * translation: `t(fr, en)`, `localized({ k: [fr, en] })`, `department(id, fr, en)`,
+ * or, on the server, `tr(lang, fr, en)`, `bi(fr, en)` and `{ fr, en }`.
  * This walks the syntax tree and lists whatever does not, so that a French
  * sentence can never reach someone reading the vault in English.
  *
@@ -21,7 +22,10 @@ const ROOT = new URL("../src/", import.meta.url).pathname;
 const DATA_FILES = new Set(["lib/builtin.ts", "lib/journal.ts", "lib/sample-data.ts"]);
 // An accent, a French quotation mark, or one of the small words French cannot do without.
 const FRENCH = /[àâçéèêëîïôûùüœ«»]|(?<![\w-])(les|des|une|dans|avec|pour|sur|aucune?|tous|toutes|votre|vos|est|sont|nouvel|nouveau|nouvelle|fichiers?|dossiers?|projets?|ce|cette|ces|ou|et|du|au|aux|le|la|un|de)(?![\w-])/i;
-const TRANSLATORS = new Set(["t", "localized", "department"]);
+// Each function that takes a text in both languages, and where its French and its English sit among its arguments.
+// `t`, `bi` and the local `L` of the mail templates take (French, English); `tr` and `department` take something first.
+const HALVES = { t: [0, 1], bi: [0, 1], L: [0, 1], tr: [1, 2], department: [1, 2] };
+const TRANSLATORS = new Set([...Object.keys(HALVES), "localized"]);
 const JOURNAL = new Set(["log"]);
 const JOURNAL_KEYS = new Set(["verb", "target"]);
 
@@ -39,10 +43,12 @@ function inEnglishHalf(node) {
     const p = n.parent;
     if (ts.isCallExpression(p) && ts.isIdentifier(p.expression)) {
       const at = p.arguments.indexOf(n);
-      if (p.expression.text === "t") return at === 1;
-      if (p.expression.text === "department") return at === 2;
+      const halves = HALVES[p.expression.text];
+      if (halves) return at === halves[1];
       if (p.expression.text === "localized") return false;
     }
+    // An object written in both languages: { fr: "…", en: "…" }.
+    if (ts.isPropertyAssignment(p) && p.initializer === n && ts.isIdentifier(p.name) && p.name.text === "en") return true;
     if (ts.isArrayLiteralExpression(p) && p.elements.length === 2 && p.elements[1] === n) {
       for (let up = p; up.parent; up = up.parent) {
         if (ts.isCallExpression(up.parent) && ts.isIdentifier(up.parent.expression) && up.parent.expression.text === "localized") return true;
@@ -60,7 +66,7 @@ function covered(node) {
       const name = p.expression.text;
       if (TRANSLATORS.has(name) || JOURNAL.has(name)) return true;
     }
-    if (ts.isPropertyAssignment(p) && p.initializer === n && ts.isIdentifier(p.name) && JOURNAL_KEYS.has(p.name.text)) return true;
+    if (ts.isPropertyAssignment(p) && p.initializer === n && ts.isIdentifier(p.name) && (JOURNAL_KEYS.has(p.name.text) || p.name.text === "fr" || p.name.text === "en")) return true;
     // Regular expressions and comparisons are code, not text shown to anyone.
     if (ts.isRegularExpressionLiteral(n)) return true;
   }

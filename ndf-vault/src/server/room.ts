@@ -1,0 +1,304 @@
+/**
+ * The room itself: the documents the owner publishes, what each license may
+ * see of them, and the questions guests send.
+ *
+ * Whether a document may be opened is decided here, on the server, on every
+ * request. A document outside a license's folders or above its level is
+ * answered exactly like a document that does not exist. Every opening is
+ * written to the log with a code that the reader's page prints in the
+ * watermark, so that a photograph of the screen leads back to one opening.
+ */
+import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
+import { LIMITS } from "../access/contract";
+import { asLang, Check, isRecord, parse } from "./check";
+import { HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
+import { randomBytes, randomId } from "./crypto";
+import type { DocumentRow, FolderRow, LicenseRow, MessageRow } from "./db";
+import { licenseView, raiseAlert } from "./auth";
+
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+const KINDS: DocKind[] = ["pdf", "docx", "xlsx", "pptx", "txt", "csv", "image"];
+const STRENGTH: Record<Protection, number> = { standard: 0, view: 1, high: 2 };
+const blobKey = (id: string) => `doc/${id}`;
+
+export const strongest = (...levels: Protection[]): Protection => levels.reduce((a, b) => (STRENGTH[b] > STRENGTH[a] ? b : a), "standard");
+
+const folderView = (row: FolderRow): RoomFolder => ({ id: row.id, parentId: row.parent_id, name: row.name, code: row.code, index: row.idx, sort: row.sort });
+
+const documentView = (row: DocumentRow, protection = row.protection as Protection): RoomDocument => ({
+  id: row.id, folderId: row.folder_id, name: row.name, ext: row.ext, kind: row.kind as DocKind, mime: row.mime, size: row.size, sha256: row.sha256, pages: row.pages, level: row.level as Level, protection,
+  publishedAt: row.published_at, updatedAt: row.updated_at,
+});
+
+/* ------------------------------------------------------------- Visibility */
+
+/** The folders a license opens, subfolders included; null when it opens them all. */
+function scope(license: LicenseRow, folders: FolderRow[]): Set<string> | null {
+  const listed = parse<string[]>(license.folders, ["*"]);
+  if (listed.includes("*")) return null;
+  const children = new Map<string, string[]>();
+  for (const f of folders) if (f.parent_id) children.set(f.parent_id, [...(children.get(f.parent_id) ?? []), f.id]);
+  const open = new Set<string>();
+  const walk = (id: string) => {
+    if (open.has(id)) return;
+    open.add(id);
+    for (const child of children.get(id) ?? []) walk(child);
+  };
+  listed.forEach(walk);
+  return open;
+}
+
+const visible = (doc: DocumentRow, license: LicenseRow, open: Set<string> | null) => doc.stored === 1 && doc.level <= license.level && (open === null || open.has(doc.folder_id));
+
+/** What applies to one document for one license: the stricter of the two, and never less than "read only" when the license forbids downloads. */
+const protectionFor = (doc: DocumentRow, license: LicenseRow) => strongest(doc.protection as Protection, license.protection as Protection, license.allow_download ? "standard" : "view");
+
+/* ----------------------------------------------------------------- Guests */
+
+export async function room(ctx: Ctx): Promise<PortalRoom> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  const folders = await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"], ["name", "asc"]] });
+  const open = scope(license, folders);
+  const documents = (await ctx.db.find("documents", {}, { orderBy: [["name", "asc"]] })).filter((d) => visible(d, license, open));
+  // Only the folders that hold something this license may see, and the folders above them: the shape of the rest is not shown.
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  const shown = new Set<string>();
+  for (const d of documents) for (let f = byId.get(d.folder_id); f && !shown.has(f.id); f = f.parent_id ? byId.get(f.parent_id) : undefined) shown.add(f.id);
+  const since = person.seen_before_at;
+  return {
+    license: licenseView(license, ctx.iso),
+    folders: folders.filter((f) => shown.has(f.id)).map(folderView),
+    documents: documents.map((d) => documentView(d, protectionFor(d, license))),
+    fresh: since ? documents.filter((d) => d.updated_at > since).map((d) => d.id) : [],
+    questions: await questionsOf(ctx, { person_id: person.id }),
+  };
+}
+
+const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/** A short code for one opening of one document: "7K2M-Q4XD". */
+function openingCode(): string {
+  const chars = Array.from(randomBytes(8), (b) => CODE_ALPHABET[b & 31]).join("");
+  return `${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
+/** Hands a document's bytes to a guest whose license opens it, and records the opening. */
+export async function openDocument(ctx: Ctx): Promise<Response> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  await limit(ctx, "open", license.id, 600, 3600);
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  const target = doc ? { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } : undefined;
+  if (!doc || !visible(doc, license, scope(license, await ctx.db.find("folders")))) {
+    if (doc) await logEvent(ctx, { action: "document.refused", severity: "notice", target, detail: { level: doc.level, licenseLevel: license.level } });
+    throw refuse.notFound();
+  }
+  const download = ctx.url.searchParams.get("download") === "1";
+  if (download && protectionFor(doc, license) !== "standard") {
+    await logEvent(ctx, { action: "document.download_refused", severity: "notice", target });
+    throw refuse.forbidden("this document can only be read");
+  }
+  const blob = await ctx.deps.blobs.get(blobKey(doc.id));
+  if (!blob) throw new HttpError(404, "unavailable", "the document's content is missing");
+  const code = openingCode();
+  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number } });
+  await ctx.db.update("documents", { id: doc.id }, { opens: { add: 1 }, last_opened_at: ctx.iso });
+  const settings = await ctx.settings();
+  if ((await tally(ctx, `opens:${license.id}`, 3600)) === settings.security.alertOpensPerHour) {
+    await raiseAlert(ctx, "many_opens", personLabel(person), { count: settings.security.alertOpensPerHour, license: license.number }, { type: "license", id: license.id, label: license.number });
+  }
+  const name = encodeURIComponent(`${doc.name}.${doc.ext}`);
+  return new Response(blob.body, {
+    headers: {
+      "content-type": doc.mime || "application/octet-stream",
+      "content-length": String(blob.size),
+      "content-disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${name}`,
+      // Never kept by a cache, never run as a page, never read by another site.
+      "cache-control": "no-store, private",
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "sandbox; default-src 'none'",
+      "cross-origin-resource-policy": "same-origin",
+      "x-opening-code": code,
+    },
+  });
+}
+
+/** What the reader's page noticed during a consultation. It is the page that says so: noted as such, and never relied on alone. */
+export async function reportSignal(ctx: Ctx): Promise<{ ok: true }> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  const check = new Check();
+  const kind = check.oneOf(ctx.body, "kind", ["capture", "print"] as const);
+  const code = check.text(ctx.body, "code", { max: 20 });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  await limit(ctx, "signal", license.id, 60, 3600);
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  const target = { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` };
+  await logEvent(ctx, { action: kind === "capture" ? "document.capture_key" : "document.print", severity: "warning", target, detail: { code, reportedBy: "page" } });
+  if (kind === "capture") await raiseAlert(ctx, "capture_key", personLabel(person), { document: target.label, code }, target);
+  return { ok: true };
+}
+
+/* -------------------------------------------------------------- Questions */
+
+async function questionsOf(ctx: Ctx, where: { person_id?: string }): Promise<RoomQuestion[]> {
+  const rows = await ctx.db.find("messages", where, { orderBy: [["created_at", "desc"]], limit: 300 });
+  const people = new Map((await ctx.db.find("people", { id: { in: [...new Set(rows.map((r) => r.person_id))] } })).map((p) => [p.id, p]));
+  const docs = new Map((await ctx.db.find("documents", { id: { in: [...new Set(rows.map((r) => r.document_id).filter((id): id is string => Boolean(id)))] } })).map((d) => [d.id, d]));
+  return rows.map((r: MessageRow) => {
+    const doc = r.document_id ? docs.get(r.document_id) : undefined;
+    return {
+      id: r.id, personId: r.person_id, personName: people.get(r.person_id)?.name ?? "", personEmail: people.get(r.person_id)?.email ?? "", kind: r.kind as RoomQuestion["kind"], subject: r.subject, body: r.body, documentId: r.document_id,
+      documentName: doc ? `${doc.name}.${doc.ext}` : "", createdAt: r.created_at, status: r.status as RoomQuestion["status"], answer: r.answer, answeredAt: r.answered_at,
+    };
+  });
+}
+
+/** A guest writes to the owner: a question, about a document or not, or a request for more time. */
+export async function askQuestion(ctx: Ctx): Promise<RoomQuestion[]> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  const check = new Check();
+  const kind = check.oneOf(ctx.body, "kind", ["question", "extension"] as const, "question");
+  const subject = check.text(ctx.body, "subject", { max: LIMITS.subject, min: 2, required: true });
+  const body = check.text(ctx.body, "body", { max: LIMITS.body, required: kind === "question", min: kind === "question" ? 2 : 0, lines: true });
+  const documentId = check.text(ctx.body, "documentId", { max: 80 });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  await limit(ctx, "ask", person.id, 10, 86_400);
+  // A question can only be attached to a document its sender may see.
+  const doc = documentId ? await ctx.db.get("documents", { id: documentId }) : null;
+  const attached = doc && visible(doc, license, scope(license, await ctx.db.find("folders"))) ? doc.id : null;
+  const id = randomId("msg");
+  await ctx.db.insert("messages", { id, person_id: person.id, kind, subject, body, document_id: attached, created_at: ctx.iso, status: "open", answer: "", answered_at: null });
+  await logEvent(ctx, { action: "question.asked", target: { type: "question", id, label: subject }, detail: { kind } });
+  const settings = await ctx.settings();
+  if (settings.mail.notifyQuestions) await sendMail(ctx, "owner.question", ctx.config.ownerEmail, settings.mail.ownerLang, { name: person.name || person.email, email: person.email, subject, message: body.slice(0, 800), link: link(ctx.config, "access-questions") });
+  return questionsOf(ctx, { person_id: person.id });
+}
+
+export const listQuestions = (ctx: Ctx) => questionsOf(ctx, {});
+
+export async function answerQuestion(ctx: Ctx): Promise<RoomQuestion[]> {
+  const row = await ctx.db.get("messages", { id: ctx.params.id });
+  if (!row) throw refuse.notFound();
+  const check = new Check();
+  const answer = check.text(ctx.body, "answer", { max: LIMITS.body, min: 1, required: true, lines: true });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  await ctx.db.update("messages", { id: row.id }, { status: "answered", answer, answered_at: ctx.iso });
+  await logEvent(ctx, { action: "question.answered", target: { type: "question", id: row.id, label: row.subject } });
+  const person = await ctx.db.get("people", { id: row.person_id });
+  if (person) await sendMail(ctx, "question.answered", person.email, asLang(person.lang), { name: person.name, subject: row.subject, message: answer, link: link(ctx.config, "signin") });
+  return questionsOf(ctx, {});
+}
+
+export async function closeQuestion(ctx: Ctx): Promise<RoomQuestion[]> {
+  if (!(await ctx.db.update("messages", { id: ctx.params.id, status: "open" }, { status: "closed" }))) throw refuse.conflict();
+  await logEvent(ctx, { action: "question.closed", target: { type: "question", id: ctx.params.id, label: "" } });
+  return questionsOf(ctx, {});
+}
+
+/* ------------------------------------------------------------------ Owner */
+
+/** Brings the room's folders in line with the vault's. A folder that left the vault stays for as long as it holds a document. */
+export async function syncFolders(ctx: Ctx): Promise<{ folders: RoomFolder[] }> {
+  const check = new Check();
+  const seen = new Set<string>();
+  const incoming = check.list(ctx.body, "folders", 1000, (item, i) => {
+    const c = new Check();
+    const id = isRecord(item) && typeof item.id === "string" && ID.test(item.id) ? item.id : "";
+    const parent = isRecord(item) && typeof item.parentId === "string" && ID.test(item.parentId) ? item.parentId : null;
+    if (!id || seen.has(id)) check.fail(`folders.${i}.id`, id ? "duplicate" : "required");
+    seen.add(id);
+    const row: FolderRow = { id, parent_id: parent, name: c.text(item, "name", { max: 160, required: true }), code: c.text(item, "code", { max: 20 }), idx: c.text(item, "index", { max: 4 }), sort: c.int(item, "sort", { min: 0, max: 100_000, fallback: i }) };
+    for (const [name, problem] of Object.entries(c.fields)) check.fail(`folders.${i}.${name}`, problem);
+    return row;
+  });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  const current = new Map((await ctx.db.find("folders")).map((f) => [f.id, f]));
+  for (const row of incoming) {
+    // A parent that is not in the list would leave the folder hanging.
+    const fixed = { ...row, parent_id: row.parent_id && seen.has(row.parent_id) && row.parent_id !== row.id ? row.parent_id : null };
+    if (current.has(row.id)) await ctx.db.update("folders", { id: row.id }, fixed);
+    else await ctx.db.insert("folders", fixed);
+  }
+  const used = new Set((await ctx.db.find("documents")).map((d) => d.folder_id));
+  for (const id of current.keys()) if (!seen.has(id) && !used.has(id)) await ctx.db.remove("folders", { id });
+  return { folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView) };
+}
+
+function readPublish(body: unknown): { value: PublishInput; check: Check } {
+  const check = new Check();
+  const value: PublishInput = {
+    folderId: check.text(body, "folderId", { max: 80, required: true }),
+    name: check.text(body, "name", { max: 200, required: true }),
+    ext: check.text(body, "ext", { max: 10, required: true }).toLowerCase().replace(/[^a-z0-9]/g, ""),
+    kind: check.oneOf(body, "kind", KINDS),
+    mime: check.text(body, "mime", { max: 120 }),
+    size: check.int(body, "size", { min: 1, max: LIMITS.document }),
+    sha256: check.text(body, "sha256", { max: 64, required: true }).toLowerCase(),
+    pages: check.int(body, "pages", { min: 0, max: 100_000, fallback: 0 }),
+    level: check.oneOf(body, "level", [1, 2, 3] as const),
+    protection: check.oneOf(body, "protection", ["standard", "view", "high"] as const),
+  };
+  if (value.sha256 && !/^[0-9a-f]{64}$/.test(value.sha256)) check.fail("sha256", "fingerprint");
+  if (value.mime && !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(value.mime)) check.fail("mime", "type");
+  return { value, check };
+}
+
+/** Publishes a document, or changes how a published one is filed and protected. Its bytes follow in a second request. */
+export async function publishDocument(ctx: Ctx): Promise<{ document: RoomDocument; needsContent: boolean }> {
+  const id = ctx.params.id;
+  if (!ID.test(id)) throw refuse.invalid({ id: "required" });
+  const { value, check } = readPublish(ctx.body);
+  if (check.ok && !(await ctx.db.get("folders", { id: value.folderId }))) check.fail("folderId", "choice");
+  if (!check.ok) throw refuse.invalid(check.fields);
+  const existing = await ctx.db.get("documents", { id });
+  const columns = { folder_id: value.folderId, name: value.name, ext: value.ext, kind: value.kind, mime: value.mime, size: value.size, sha256: value.sha256, pages: value.pages, level: value.level, protection: value.protection, updated_at: ctx.iso };
+  // New bytes are expected whenever the fingerprint is not the one already held.
+  const same = existing?.sha256 === value.sha256 && existing.stored === 1;
+  if (existing) await ctx.db.update("documents", { id }, { ...columns, stored: same ? 1 : 0, ...(same && { updated_at: existing.updated_at }) });
+  else await ctx.db.insert("documents", { id, ...columns, published_at: ctx.iso, stored: 0, opens: 0, last_opened_at: null });
+  await logEvent(ctx, { action: existing ? "document.changed" : "document.published", target: { type: "document", id, label: `${value.name}.${value.ext}` }, detail: { level: value.level, protection: value.protection, newContent: !same } });
+  return { document: documentView((await ctx.db.get("documents", { id }))!), needsContent: !same };
+}
+
+/** Receives a document's bytes. They are checked against the fingerprint announced when it was published; anything else is refused. */
+export async function storeDocument(ctx: Ctx): Promise<{ stored: true }> {
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  const length = Number(ctx.req.headers.get("content-length") ?? "");
+  if (!ctx.req.body || !Number.isFinite(length) || length !== doc.size) throw new HttpError(400, "invalid", "the size does not match what was announced", { fields: { size: "mismatch" } });
+  if (length > LIMITS.document) throw new HttpError(413, "too_large");
+  try {
+    await ctx.deps.blobs.put(blobKey(doc.id), ctx.req.body, { type: doc.mime || "application/octet-stream", sha256: doc.sha256, size: doc.size });
+  } catch {
+    throw new HttpError(400, "invalid", "the content does not match its fingerprint", { fields: { sha256: "mismatch" } });
+  }
+  await ctx.db.update("documents", { id: doc.id }, { stored: 1, updated_at: ctx.iso });
+  return { stored: true };
+}
+
+export async function unpublishDocument(ctx: Ctx): Promise<{ ok: true }> {
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  await ctx.db.remove("documents", { id: doc.id });
+  await ctx.deps.blobs.remove(blobKey(doc.id));
+  await logEvent(ctx, { action: "document.unpublished", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } });
+  return { ok: true };
+}
+
+export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocument[]; folders: RoomFolder[] }> {
+  const rows = await ctx.db.find("documents", {}, { orderBy: [["name", "asc"]] });
+  // Who read what, from the most recent openings.
+  const readers = new Map<string, Set<string>>();
+  for (const e of await ctx.db.find("events", { action: { in: ["document.opened", "document.downloaded"] } }, { orderBy: [["seq", "desc"]], limit: 5000 })) {
+    if (!readers.has(e.target_id)) readers.set(e.target_id, new Set());
+    readers.get(e.target_id)!.add(e.actor_id);
+  }
+  return {
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id)?.size ?? 0 })),
+    folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
+  };
+}

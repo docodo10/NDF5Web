@@ -1,0 +1,239 @@
+/**
+ * What every part of the access server shares: what it is given to work
+ * with, what it knows about the request in hand, how it refuses, how it
+ * writes to the log, how it sends mail and how it counts attempts.
+ */
+import type { AccessSettings, ErrorCode, Lang, MailKind, Severity } from "../access/contract";
+import { parse } from "./check";
+import { hmac, randomId } from "./crypto";
+import type { Db, EventRow, LicenseRow, PersonRow, SessionRow } from "./db";
+import { maskCode, renderMail, type MailData, type Mailer } from "./mail";
+import { mergeSettings } from "./settings";
+
+export interface Config {
+  /** At least 32 characters, known only to the server. Everything hashed or sealed depends on it. */
+  secret: string;
+  ownerEmail: string;
+  /** Where the page lives, for the links written in emails: "https://vault.example.com". */
+  origin: string;
+  /** True when the page is its own server and nothing leaves the browser. */
+  demo: boolean;
+  /** False only on a local test server reached over plain http. */
+  cookieSecure: boolean;
+  /** Accept the session token in a header instead of a cookie. For the demonstration and the tests only. */
+  allowBearer: boolean;
+  /** The owner must add an authenticator app before reaching the console. */
+  requireOwnerTotp: boolean;
+  /** Keep codes readable in the outbox. For the demonstration and the tests only. */
+  exposeMail: boolean;
+}
+
+/** Where published documents are kept. */
+export interface BlobStore {
+  /** Stores the bytes and checks them against their fingerprint; throws when they do not match. */
+  put(key: string, body: ArrayBuffer | ReadableStream<Uint8Array>, meta: { type: string; sha256: string; size: number }): Promise<void>;
+  get(key: string): Promise<{ body: ArrayBuffer | ReadableStream<Uint8Array>; size: number } | null>;
+  remove(key: string): Promise<void>;
+}
+
+/** An AI that answers with data. */
+export interface Llm {
+  /** What the owner is told wrote the advice. */
+  name: string;
+  /** True when it only runs with a person at the screen: then it is never called on its own. */
+  interactive: boolean;
+  json(prompt: string, options: { maxTokens: number }): Promise<unknown>;
+}
+
+export interface Deps {
+  db: Db;
+  blobs: BlobStore;
+  /** Null when no mail service is connected: messages are then only recorded. */
+  mailer: Mailer | null;
+  llm: Llm | null;
+  now: () => number;
+  config: Config;
+  /** Finish this work after the answer has gone. Without it, the work is waited for. */
+  defer?: (work: Promise<unknown>) => void;
+}
+
+/** A refusal: a status, a code the interface knows how to explain, and a note for developers. */
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    public code: ErrorCode,
+    message: string = code,
+    public extra: { fields?: Record<string, string>; retryAfter?: number; attemptsLeft?: number } = {},
+  ) {
+    super(message);
+  }
+}
+
+export const refuse = {
+  invalid: (fields: Record<string, string>) => new HttpError(400, "invalid", "invalid request", { fields }),
+  unauthorized: () => new HttpError(401, "unauthorized"),
+  forbidden: (message = "forbidden") => new HttpError(403, "forbidden", message),
+  notFound: () => new HttpError(404, "not_found"),
+  conflict: (message = "conflict") => new HttpError(409, "conflict", message),
+};
+
+/** Everything known about the request in hand. */
+export interface Ctx {
+  deps: Deps;
+  db: Db;
+  config: Config;
+  /** The moment the request arrived, in milliseconds and as text. */
+  now: number;
+  iso: string;
+  req: Request;
+  url: URL;
+  params: Record<string, string>;
+  body: unknown;
+  ipHash: string;
+  country: string;
+  device: string;
+  settings: () => Promise<AccessSettings>;
+  session: SessionRow | null;
+  person: PersonRow | null;
+  license: LicenseRow | null;
+  /** A cookie to set with the answer. */
+  cookie: string | null;
+}
+
+export const iso = (ms: number) => new Date(ms).toISOString();
+export const addDays = (ms: number, days: number) => ms + days * 86_400_000;
+
+/** "Chrome on Windows", from what the browser says about itself. Never relied on for a decision. */
+export function deviceLabel(userAgent: string | null): string {
+  const ua = userAgent ?? "";
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
+  const system = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
+  return [browser, system].filter(Boolean).join(" · ") || "Unknown device";
+}
+
+export async function loadSettings(db: Db): Promise<AccessSettings> {
+  const row = await db.get("settings", { key: "access" });
+  return mergeSettings(parse<unknown>(row?.value, null));
+}
+
+export async function saveSettings(ctx: Ctx, settings: AccessSettings): Promise<void> {
+  const value = JSON.stringify(settings);
+  if (!(await ctx.db.update("settings", { key: "access" }, { value, updated_at: ctx.iso }))) await ctx.db.insert("settings", { key: "access", value, updated_at: ctx.iso });
+}
+
+/** A small value the server keeps for itself: when it last tidied up, the last digest. */
+export async function readNote<T>(db: Db, key: string, fallback: T): Promise<T> {
+  return parse<T>((await db.get("settings", { key }))?.value, fallback);
+}
+
+export async function writeNote(db: Db, key: string, value: unknown, at: string): Promise<void> {
+  const text = JSON.stringify(value);
+  if (!(await db.update("settings", { key }, { value: text, updated_at: at }))) await db.insert("settings", { key, value: text, updated_at: at });
+}
+
+/* ----------------------------------------------------------------- Limits */
+
+/**
+ * Counts one attempt and refuses once there are too many in the window.
+ * The count is taken in one step in the database, so that attempts made at
+ * the same moment cannot slip through together.
+ */
+export async function limit(ctx: Ctx, name: string, who: string, max: number, windowSeconds: number): Promise<void> {
+  const window = Math.floor(ctx.now / 1000 / windowSeconds);
+  const count = await ctx.db.bump(`rate:${name}:${who}`, window, (window + 2) * windowSeconds);
+  if (count > max) throw new HttpError(429, "rate_limited", `too many attempts: ${name}`, { retryAfter: Math.max(1, (window + 1) * windowSeconds - Math.floor(ctx.now / 1000)) });
+}
+
+/** The next number in a series: R-2026-0001, 0002… */
+export async function nextNumber(ctx: Ctx, series: string): Promise<string> {
+  const year = new Date(ctx.now).getUTCFullYear();
+  const n = await ctx.db.bump(`seq:${series}:${year}`, 0);
+  return `${year}-${String(n).padStart(4, "0")}`;
+}
+
+/** Counts something once per stretch of time, and says how many times that makes in the current stretch. Forgotten afterwards. */
+export function tally(ctx: Pick<Ctx, "db" | "now">, key: string, stretchSeconds: number): Promise<number> {
+  const window = Math.floor(ctx.now / 1000 / stretchSeconds);
+  return ctx.db.bump(key, window, (window + 2) * stretchSeconds);
+}
+
+/** A stand-in for an address or an IP in a counter's name or in the log: the same input always gives the same value, and the value gives nothing back. */
+export const fingerprint = async (config: Config, kind: string, value: string) => (await hmac(config.secret, `${kind}:${value}`)).slice(0, 24);
+
+/* -------------------------------------------------------------------- Log */
+
+export interface EventInput {
+  action: string;
+  severity?: Severity;
+  /** Who did it, when it is not the person signed in. */
+  actor?: { type: EventRow["actor_type"]; id: string; label: string };
+  target?: { type: string; id: string; label: string };
+  detail?: Record<string, string | number | boolean | null>;
+}
+
+const actorOf = (ctx: Ctx): { type: string; id: string; label: string } =>
+  ctx.person && ctx.session ? { type: ctx.session.role, id: ctx.person.id, label: personLabel(ctx.person) } : { type: "anonymous", id: "", label: "" };
+
+export const personLabel = (p: { name: string; email: string }) => (p.name ? `${p.name} <${p.email}>` : p.email);
+
+/** What an entry's seal is computed from: every field that says what happened, and the seal of the entry before. */
+export const sealText = (e: Pick<EventRow, "seq" | "at" | "actor_type" | "actor_id" | "actor" | "action" | "target_type" | "target_id" | "target" | "detail" | "severity" | "prev">) =>
+  [e.seq, e.at, e.actor_type, e.actor_id, e.actor, e.action, e.target_type, e.target_id, e.target, e.detail, e.severity, e.prev].join("\u001f");
+
+/**
+ * Adds an entry to the log. Each entry is sealed with a key the database
+ * does not hold, over its own content and the seal of the entry before it:
+ * an entry changed or removed afterwards breaks the chain, and checking the
+ * chain shows where.
+ */
+export async function logEvent(ctx: Pick<Ctx, "db" | "config" | "iso" | "ipHash" | "country" | "device" | "person" | "session">, input: EventInput): Promise<void> {
+  const actor = input.actor ?? actorOf(ctx as Ctx);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const last = await ctx.db.get("events", {}, { orderBy: [["seq", "desc"]] });
+    const row: EventRow = {
+      seq: (last?.seq ?? 0) + 1,
+      at: ctx.iso,
+      actor_type: actor.type,
+      actor_id: actor.id,
+      actor: actor.label,
+      action: input.action,
+      target_type: input.target?.type ?? "",
+      target_id: input.target?.id ?? "",
+      target: input.target?.label ?? "",
+      detail: JSON.stringify(input.detail ?? {}),
+      severity: input.severity ?? "info",
+      country: ctx.country,
+      device: ctx.device,
+      ip_hash: ctx.ipHash,
+      prev: last?.mac ?? "",
+      mac: "",
+    };
+    row.mac = await hmac(ctx.config.secret, `log:${sealText(row)}`);
+    // Two requests at the same moment both see the same last entry; only one takes the next number, the other tries again.
+    if (await ctx.db.insert("events", row)) return;
+  }
+  throw new HttpError(503, "unavailable", "the log is busy");
+}
+
+/* ------------------------------------------------------------------- Mail */
+
+/** Writes a message, records it, and sends it when a mail service is connected. */
+export async function sendMail(ctx: Pick<Ctx, "db" | "deps" | "config" | "iso" | "settings">, kind: MailKind, to: string, lang: Lang, data: MailData): Promise<void> {
+  if (!to) return;
+  const settings = await ctx.settings();
+  const mail = renderMail(kind, lang, data, settings);
+  const id = randomId("mail");
+  const mailer = ctx.deps.mailer;
+  await ctx.db.insert("mail", { id, at: ctx.iso, to_email: to, kind, lang, subject: mail.subject, body: ctx.config.exposeMail ? mail.text : maskCode(mail.text, data.code), status: mailer ? "queued" : "demo", error: "" });
+  if (!mailer) return;
+  const work = mailer.send({ to, fromName: settings.mail.fromName, replyTo: settings.mail.replyTo, subject: mail.subject, text: mail.text, html: mail.html }).then(
+    () => ctx.db.update("mail", { id }, { status: "sent" }),
+    (e: unknown) => ctx.db.update("mail", { id }, { status: "failed", error: String((e as Error)?.message ?? e).slice(0, 300) }),
+  );
+  // The answer does not wait for the mail service: how long it takes must not tell whether a message was sent.
+  if (ctx.deps.defer) ctx.deps.defer(work);
+  else await work;
+}
+
+/** A link into the page: "https://vault.example.com/#signin". */
+export const link = (config: Config, hash: string) => `${config.origin}/#${hash}`;
