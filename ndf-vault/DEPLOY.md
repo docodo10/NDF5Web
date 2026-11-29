@@ -107,6 +107,9 @@ Dans tous les cas l'IA **conseille et ne décide de rien** : elle n'approuve auc
 
 - personne n'a de mot de passe ; un code à usage unique, lié au navigateur qui l'a demandé, quelques essais, dix minutes ;
 - la réponse à « envoyez-moi un code » est la même que l'adresse ait un accès ou non ;
+- des inconnus ne peuvent ni épuiser l'allocation de courriels (budget quotidien pour les adresses non prouvées), ni empêcher le propriétaire de recevoir son code en en demandant à sa place ;
+- un code d'invitation ne fait jamais rentrer quelqu'un que le propriétaire a refusé, suspendu ou retiré ;
+- remplacer ou retirer l'application d'authentification demande un code de cette application, ou un code de secours ;
 - les codes, les sessions et les clés de licence ne sont stockés que hachés avec un secret que la base ne contient pas ;
 - la session est un cookie illisible par les scripts (`HttpOnly`, `Secure`, `__Host-`) ; elle est vérifiée contre la licence **à chaque requête** et prend fin à l'instant où la licence est suspendue, retirée ou terminée ;
 - chaque document est filtré **sur le serveur** par le niveau et les dossiers de la licence ; un document hors de portée répond exactement comme un document inexistant ;
@@ -119,6 +122,8 @@ Dans tous les cas l'IA **conseille et ne décide de rien** : elle n'approuve auc
 
 - **« Consultation seule » ralentit, n'empêche pas.** Les octets d'un document ouvert arrivent dans le navigateur de l'invité ; une personne déterminée et outillée peut les récupérer, et rien n'empêche de photographier un écran. Le filigrane personnel et le code d'ouverture servent à remonter à l'origine d'une fuite, pas à la rendre impossible.
 - **Les documents publiés sont lisibles par Cloudflare** (chiffrés au repos par Cloudflare, pas de bout en bout). Le Vault personnel du propriétaire, lui, reste chiffré dans son navigateur.
+- **Journal.** Une entrée modifiée, ou retirée au début, à la fin ou en totalité, se voit à la vérification. Quelqu'un qui pourrait à la fois réécrire la base et y remettre une ancienne copie de la « marque de fin » ne serait pas détecté : il faudrait pour cela un témoin hors de la base.
+- **Service de courriel.** L'offre gratuite de Resend est annoncée à 100 courriels par jour. Le Vault garde 40 messages par jour au plus pour des adresses non prouvées ; au-delà, les nouvelles demandes d'accès attendent le lendemain, et les codes des personnes connues continuent de partir.
 - **Pas de CAPTCHA.** Le formulaire de demande est protégé par la confirmation de l'adresse, un champ piège et des limites de fréquence. Cloudflare Turnstile (gratuit) pourra s'y ajouter si des robots insistent.
 - **Listes d'adresses gratuites ou jetables incomplètes** : elles pèsent dans l'importance d'une demande, elles ne sont pas un filtre.
 - **Journal et vie privée** : le journal garde nom et adresse des personnes jusqu'à l'échéance réglée (`Settings` → `Security`) ; effacer une personne retire ses données des autres tables, pas ses entrées de journal.
