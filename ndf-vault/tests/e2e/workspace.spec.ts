@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { dialog, docxFile, go, main, openVault, pngFile, row, rowMenu, textFile, toast, upload } from "./helpers";
+import { dayFromToday, dialog, docxFile, go, main, openVault, pngFile, row, rowMenu, textFile, toast, upload } from "./helpers";
 import { para, zipBuffer } from "../fixtures/office";
 
 type Page = import("@playwright/test").Page;
@@ -9,11 +9,7 @@ const bell = (page: Page) => page.getByRole("button", { name: /^Notifications/ }
 const notices = (page: Page) => page.getByRole("menu", { name: "Notifications" });
 
 /** A calendar date some days from today, as a date input wants it. */
-const day = (offset: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const day = dayFromToday;
 
 async function seeded(page: Page) {
   await openVault(page);

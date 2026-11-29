@@ -232,3 +232,13 @@ export function readZip(zip: Buffer): { name: string; data: Buffer }[] {
   }
   return out;
 }
+
+/**
+ * A calendar date some days from today, "2026-12-11", as the browser under
+ * test sees today: it runs in the time zone set in playwright.config.ts,
+ * which is not always the day this process is in.
+ */
+export function dayFromToday(offset: number): string {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
+}

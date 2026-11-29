@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { dialog, go, main, openVault, pdfFile, row, rowMenu, textFile, toast, upload, type Upload } from "./helpers";
+import { dayFromToday, dialog, go, main, openVault, pdfFile, row, rowMenu, textFile, toast, upload, type Upload } from "./helpers";
 import { docx, para, pptx, xlsx } from "../fixtures/office";
 
 type Page = import("@playwright/test").Page;
@@ -338,9 +338,7 @@ test.describe("nothing is left in French when the interface is in English", () =
     // Information panel, due date, comment.
     await page.getByRole("button", { name: "Actions for Contract.txt" }).click();
     await page.getByRole("menuitem", { name: "Information" }).click();
-    const d = new Date();
-    d.setDate(d.getDate() + 12);
-    await page.fill("#due-date", `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    await page.fill("#due-date", dayFromToday(12));
     await page.fill("#due-label", "Option expires");
     await page.locator("[data-info-panel]").getByRole("button", { name: "Set due date" }).click();
     await expect(page.locator("[data-info-panel] [data-due=soon]")).toHaveText("In 12 days");
