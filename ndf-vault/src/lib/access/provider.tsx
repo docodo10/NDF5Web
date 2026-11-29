@@ -201,6 +201,11 @@ export function DemoAccess({ children, visitor, fallback }: { children: ReactNod
   const hash = useHash();
   const visiting = isVisitorHash(hash);
   const session = useSessionState(backend?.visitor ?? null);
+  // Coming to the visitors' side, the page asks again who is signed in there: the owner may have ended that license from the console in the meantime.
+  const { refresh } = session;
+  useEffect(() => {
+    if (visiting) void refresh();
+  }, [visiting, refresh]);
   const { waiting, recount } = useWaiting(backend?.owner ?? null, !visiting);
   const { published, republished } = usePublished(backend?.owner ?? null, !visiting);
   const value = useMemo<AccessValue | null>(
