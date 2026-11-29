@@ -1,3 +1,4 @@
+import { APPLICANTS, enterAsGuest, publishToRoom, seedApproved, seedRequest } from "./access-helpers";
 import { expect, test } from "@playwright/test";
 import { dayFromToday, dialog, go, main, openVault, pdfFile, row, rowMenu, textFile, toast, upload, type Upload } from "./helpers";
 import { docx, para, pptx, xlsx } from "../fixtures/office";
@@ -465,6 +466,53 @@ test.describe("nothing is left in French when the interface is in English", () =
       // Not Escape: three in a row is the emergency lock of a protected vault.
       await dialog(page).getByRole("button", { name: "Cancel" }).click();
       await expect(dialog(page)).toHaveCount(0);
+    }
+  });
+});
+
+test.describe("the access system, in English", () => {
+  test("nothing is left in French in the console, the entrance or the guest's room", async ({ page }) => {
+    test.setTimeout(120_000);
+    await arrive(page, "folder-start");
+    // A language is offered under its own name, whatever language the page is in.
+    const sweep = async (what: string) => expect((await french(page)).filter((text) => text !== "Français"), what).toEqual([]);
+    await publishToRoom(page, [textFile("Project overview.txt", "Overview for partners.")], { folder: "start" });
+    // What people wrote in French stays in French, and so does mail written to someone who reads French: this scene has only English speakers in it.
+    await seedRequest(page, APPLICANTS.studio);
+    await seedRequest(page, APPLICANTS.press);
+    await seedApproved(page, APPLICANTS.talent, "type_business");
+    await page.evaluate(async () => {
+      const { owner } = window.__ndfDemo;
+      await owner.admin.licenses.issue({ mode: "key", typeId: "type_guest", count: 2, note: "Handed out at the market." });
+      await owner.admin.licenses.issue({ mode: "email", typeId: "type_deal", email: "kai.lund@fjordpictures.test", name: "Kai Lund", company: "Fjord Pictures" });
+    });
+
+    // The console, tab by tab, and each part of the settings.
+    // (The settings are where the owner writes the French of what guests read: French belongs there, and they are left out.)
+    for (const tab of ["", "requests", "licenses", "people", "documents", "questions", "log", "mail"]) {
+      await go(page, tab ? `access-${tab}` : "access");
+      await expect(page.locator("[data-access-console]")).toBeVisible();
+      await page.waitForTimeout(350);
+      await sweep(`console: ${tab || "overview"}`);
+    }
+
+    // The entrance and what it leads to.
+    for (const hash of ["enter", "apply", "signin", "key", "status"]) {
+      await go(page, hash);
+      await page.waitForTimeout(350);
+      await sweep(`entrance: ${hash}`);
+    }
+    await page.locator("#demo-mailbox").click();
+    await sweep("the demonstration's mailbox");
+    await page.keyboard.press("Escape");
+
+    // A guest's room. (The questions a guest wrote are theirs: the one in this scene is in English.)
+    await go(page, "access");
+    await enterAsGuest(page, APPLICANTS.talent.email);
+    for (const hash of ["portal", "portal-license", "portal-questions"]) {
+      await go(page, hash);
+      await page.waitForTimeout(400);
+      await sweep(`room: ${hash}`);
     }
   });
 });
