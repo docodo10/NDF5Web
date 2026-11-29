@@ -5,7 +5,7 @@
  */
 import type { AccessSettings, ErrorCode, Lang, MailKind, Severity } from "../access/contract";
 import { parse } from "./check";
-import { hmac, randomId } from "./crypto";
+import { hmac, randomId, seal, unseal } from "./crypto";
 import { FOREVER, MAX_BOUND, type Db, type EventRow, type LicenseRow, type PersonRow, type SessionRow, type Tables } from "./db";
 import { maskCode, renderMail, type MailData, type Mailer } from "./mail";
 import { mergeSettings } from "./settings";
@@ -111,6 +111,8 @@ export interface Ctx {
   cookie: string | null;
   /** The session token behind that cookie ("" when it is being cleared). Only handed back where a header may carry it. */
   token: string | null;
+  /** A second cookie to set: the one that tells a browser someone signed in from apart from a stranger's. */
+  known?: string | null;
   /** The last entry this request wrote to the log, so that its next one need not ask the database where the chain stands. */
   logTail?: { seq: number; mac: string } | null;
 }
@@ -126,13 +128,29 @@ export function deviceLabel(userAgent: string | null): string {
   return [browser, system].filter(Boolean).join(" · ") || "Unknown device";
 }
 
-export async function loadSettings(db: Db): Promise<AccessSettings> {
-  const row = await db.get("settings", { key: "access" });
-  return mergeSettings(parse<unknown>(row?.value, null));
+const SEALED = "sealed:";
+
+/**
+ * An invitation code lets its holder in, sometimes at once: where the
+ * settings are kept it is sealed with the server's secret, like a license
+ * key is hashed. A copy of the database alone does not hold one readable.
+ */
+async function invitationCodes(settings: unknown, change: (code: string) => Promise<string>): Promise<void> {
+  const list = (settings as { priority?: { invitations?: unknown } } | null)?.priority?.invitations;
+  if (!Array.isArray(list)) return;
+  for (const item of list as { code?: unknown }[]) if (item && typeof item.code === "string") item.code = await change(item.code);
+}
+
+export async function loadSettings(db: Db, secret: string): Promise<AccessSettings> {
+  const stored = parse<unknown>((await db.get("settings", { key: "access" }))?.value, null);
+  await invitationCodes(stored, async (code) => (code.startsWith(SEALED) ? ((await unseal(secret, "invitation", code.slice(SEALED.length))) ?? "") : code));
+  return mergeSettings(stored);
 }
 
 export async function saveSettings(ctx: Ctx, settings: AccessSettings): Promise<void> {
-  const value = JSON.stringify(settings);
+  const kept = JSON.parse(JSON.stringify(settings)) as AccessSettings;
+  await invitationCodes(kept, async (code) => `${SEALED}${await seal(ctx.config.secret, "invitation", code)}`);
+  const value = JSON.stringify(kept);
   if (!(await ctx.db.update("settings", { key: "access" }, { value, updated_at: ctx.iso }))) await ctx.db.insert("settings", { key: "access", value, updated_at: ctx.iso });
 }
 
@@ -194,6 +212,38 @@ export function tally(ctx: Pick<Ctx, "db" | "now">, key: string, stretchSeconds:
   return ctx.db.bump(key, window, (window + 2) * stretchSeconds);
 }
 
+/**
+ * Where a request comes from, as the counters know it. One home or one rented
+ * machine holds a whole IPv6 network (2^64 addresses): counted address by
+ * address, its limits would not exist. It is counted as one.
+ */
+export function originOf(ip: string): string {
+  const address = ip.trim().toLowerCase();
+  const mapped = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(address);
+  if (mapped) return mapped[1];
+  if (!address.includes(":")) return address;
+  const [head, tail = ""] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = address.includes("::") ? [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
+/** An address as the counters know it: what follows a "+" names the same mailbox, and is left out. */
+export const mailboxOf = (email: string) => email.replace(/\+[^@]*(?=@)/, "");
+
+/** How many messages a day may go to addresses nobody has proven theirs. Past it, strangers wait; codes for people the room knows still go out. */
+const UNPROVEN_MAIL_PER_DAY = 40;
+
+/**
+ * Counts one message to an address nobody has proven, and says whether the
+ * day still allows it. The mail service's own allowance is what everyone's
+ * sign-in depends on: strangers must not be able to spend it.
+ */
+export async function unprovenMail(ctx: Pick<Ctx, "db" | "now" | "config">): Promise<boolean> {
+  return (await tally(ctx, "mail:unproven", 86_400)) <= UNPROVEN_MAIL_PER_DAY * (ctx.config.demo ? 20 : 1);
+}
+
 /** A stand-in for an address or an IP in a counter's name or in the log: the same input always gives the same value, and the value gives nothing back. */
 export const fingerprint = async (config: Config, kind: string, value: string) => (await hmac(config.secret, `${kind}:${value}`)).slice(0, 24);
 
@@ -214,8 +264,41 @@ const actorOf = (ctx: Ctx): { type: string; id: string; label: string } =>
 export const personLabel = (p: { name: string; email: string }) => (p.name ? `${p.name} <${p.email}>` : p.email);
 
 /** What an entry's seal is computed from: every field that says what happened, and the seal of the entry before. */
-export const sealText = (e: Pick<EventRow, "seq" | "at" | "actor_type" | "actor_id" | "actor" | "action" | "target_type" | "target_id" | "target" | "detail" | "severity" | "prev">) =>
-  [e.seq, e.at, e.actor_type, e.actor_id, e.actor, e.action, e.target_type, e.target_id, e.target, e.detail, e.severity, e.prev].join("\u001f");
+/** What an entry's seal covers: everything the console shows of it, where it says it came from included, and the seal of the entry before. */
+export const sealText = (e: Pick<EventRow, "seq" | "at" | "actor_type" | "actor_id" | "actor" | "action" | "target_type" | "target_id" | "target" | "detail" | "severity" | "country" | "device" | "ip_hash" | "prev">) =>
+  [e.seq, e.at, e.actor_type, e.actor_id, e.actor, e.action, e.target_type, e.target_id, e.target, e.detail, e.severity, e.country, e.device, e.ip_hash, e.prev].join("\u001f");
+
+/** A mark on the chain (where it starts after a trim, how far it has got), sealed so that it cannot be rewritten by hand. */
+export interface ChainMark {
+  seq: number;
+  mac: string;
+  sig: string;
+}
+
+export const markChain = async (config: Config, kind: "anchor" | "head", seq: number, mac: string): Promise<ChainMark> => ({ seq, mac, sig: await hmac(config.secret, `log-${kind}:${seq}:${mac}`) });
+
+export const readMark = async (ctx: Pick<Ctx, "db" | "config">, kind: "anchor" | "head"): Promise<{ mark: ChainMark | null; forged: boolean }> => {
+  const mark = await readNote<ChainMark | null>(ctx.db, `log_${kind}`, null);
+  if (!mark) return { mark: null, forged: false };
+  const good = typeof mark.seq === "number" && typeof mark.mac === "string" && typeof mark.sig === "string" && mark.sig === (await markChain(ctx.config, kind, mark.seq, mark.mac)).sig;
+  return { mark: good ? mark : null, forged: !good };
+};
+
+/**
+ * Notes how far the chain has got, once per request that wrote to it. An
+ * entry removed from the end then shows: the chain stops short of its mark.
+ * The mark only ever moves forward. (Someone able to rewrite the database
+ * who also puts back an older copy of this mark is beyond what the database
+ * alone can show: that takes a witness outside it.)
+ */
+export async function sealHead(ctx: Pick<Ctx, "db" | "config" | "iso" | "logTail">): Promise<void> {
+  const tail = ctx.logTail;
+  if (!tail) return;
+  const value = JSON.stringify(await markChain(ctx.config, "head", tail.seq, tail.mac));
+  // The note's date column holds the entry's number, so that "only forward" is one conditional statement.
+  const at = String(tail.seq).padStart(15, "0");
+  if (!(await ctx.db.update("settings", { key: "log_head", updated_at: { lt: at } }, { value, updated_at: at }))) await ctx.db.insert("settings", { key: "log_head", value, updated_at: at });
+}
 
 /**
  * Adds an entry to the log. Each entry is sealed with a key the database
@@ -225,7 +308,9 @@ export const sealText = (e: Pick<EventRow, "seq" | "at" | "actor_type" | "actor_
  */
 export async function logEvent(ctx: Pick<Ctx, "db" | "config" | "iso" | "ipHash" | "country" | "device" | "person" | "session" | "logTail">, input: EventInput): Promise<void> {
   const actor = input.actor ?? actorOf(ctx as Ctx);
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 16; attempt++) {
+    // Several requests reaching for the next number at once: each steps aside for a moment that differs, so that they stop colliding.
+    if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, Math.random() * 8 * attempt));
     // A request that has just written an entry knows where the chain stands; if someone else wrote in between, the number is taken and it asks again.
     const last = (attempt === 0 && ctx.logTail) || (await ctx.db.get("events", {}, { orderBy: [["seq", "desc"]] }));
     const row: EventRow = {
@@ -266,7 +351,7 @@ export async function sendMail(ctx: Pick<Ctx, "db" | "deps" | "config" | "iso" |
   const mail = renderMail(kind, lang, data, settings);
   const id = randomId("mail");
   const mailer = ctx.deps.mailer;
-  await ctx.db.insert("mail", { id, at: ctx.iso, to_email: to, kind, lang, subject: mail.subject, body: ctx.config.exposeMail ? mail.text : maskCode(mail.text, data.code), status: mailer ? "queued" : "demo", error: "" });
+  await ctx.db.insert("mail", { id, at: ctx.iso, to_email: to, kind, lang, subject: mail.subject, body: ctx.config.exposeMail ? mail.text : maskCode(mail.text, data.code).replace(/(#status-[A-Za-z0-9_-]+\.)[a-f0-9]{16,}/g, "$1••••••••"), status: mailer ? "queued" : "demo", error: "" });
   if (!mailer) return;
   const work = mailer.send({ to, fromName: settings.mail.fromName, replyTo: settings.mail.replyTo, subject: mail.subject, text: mail.text, html: mail.html }).then(
     () => ctx.db.update("mail", { id }, { status: "sent" }),

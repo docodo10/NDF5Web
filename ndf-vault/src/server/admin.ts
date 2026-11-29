@@ -341,7 +341,7 @@ export async function putSettings(ctx: Ctx): Promise<AccessSettings> {
     if (invitation.autoApproveTypeId && !(await ctx.db.get("license_types", { id: invitation.autoApproveTypeId, archived: 0 }))) check.fail(`priority.invitations.${i}.autoApproveTypeId`, "choice");
   }
   if (!check.ok) throw refuse.invalid(check.fields);
-  const before = await loadSettings(ctx.db);
+  const before = await loadSettings(ctx.db, ctx.config.secret);
   await saveSettings(ctx, settings);
   const changed = (Object.keys(settings) as (keyof AccessSettings)[]).filter((k) => JSON.stringify(settings[k]) !== JSON.stringify(before[k]));
   if (changed.length) await logEvent(ctx, { action: "settings.changed", target: { type: "settings", id: "access", label: changed.join(", ") }, detail: { sections: changed.join(",") } });

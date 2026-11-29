@@ -75,7 +75,7 @@ export async function room(ctx: Ctx): Promise<PortalRoom> {
     folders: folders.filter((f) => shown.has(f.id)).map(folderView),
     documents: documents.map((d) => documentView(d, protectionFor(d, license))),
     fresh: since ? documents.filter((d) => d.updated_at > since).map((d) => d.id) : [],
-    questions: await questionsOf(ctx, { person_id: person.id }),
+    questions: await questionsOf(ctx, { person_id: person.id }, (d) => visible(d, license, open)),
   };
 }
 
@@ -141,7 +141,8 @@ export async function reportSignal(ctx: Ctx): Promise<{ ok: true }> {
   if (!check.ok) throw refuse.invalid(check.fields);
   await limit(ctx, "signal", license.id, 60, 3600);
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
-  if (!doc) throw refuse.notFound();
+  // Nothing can be reported about a document the license does not open: it answers as one that does not exist, and nothing is put on record.
+  if (!doc || !visible(doc, license, scope(license, await ctx.db.find("folders")))) throw refuse.notFound();
   const target = { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` };
   await logEvent(ctx, { action: kind === "capture" ? "document.capture_key" : "document.print", severity: "warning", target, detail: { code, reportedBy: "page" } });
   if (kind === "capture") await raiseAlert(ctx, "capture_key", personLabel(person), { document: target.label, code }, target);
@@ -150,14 +151,16 @@ export async function reportSignal(ctx: Ctx): Promise<{ ok: true }> {
 
 /* -------------------------------------------------------------- Questions */
 
-async function questionsOf(ctx: Ctx, where: { person_id?: string }): Promise<RoomQuestion[]> {
+/** `reach` is for a guest's own list: a document that has since moved out of their license's reach is no longer named. */
+async function questionsOf(ctx: Ctx, where: { person_id?: string }, reach?: (doc: DocumentRow) => boolean): Promise<RoomQuestion[]> {
   const rows = await ctx.db.find("messages", where, { orderBy: [["created_at", "desc"]], limit: 300 });
   const people = new Map((await byIds(ctx.db, "people", rows.map((r) => r.person_id))).map((p) => [p.id, p]));
   const docs = new Map((await byIds(ctx.db, "documents", rows.map((r) => r.document_id))).map((d) => [d.id, d]));
   return rows.map((r: MessageRow) => {
-    const doc = r.document_id ? docs.get(r.document_id) : undefined;
+    const found = r.document_id ? docs.get(r.document_id) : undefined;
+    const doc = found && (!reach || reach(found)) ? found : undefined;
     return {
-      id: r.id, personId: r.person_id, personName: people.get(r.person_id)?.name ?? "", personEmail: people.get(r.person_id)?.email ?? "", kind: r.kind as RoomQuestion["kind"], subject: r.subject, body: r.body, documentId: r.document_id,
+      id: r.id, personId: r.person_id, personName: people.get(r.person_id)?.name ?? "", personEmail: people.get(r.person_id)?.email ?? "", kind: r.kind as RoomQuestion["kind"], subject: r.subject, body: r.body, documentId: reach ? (doc?.id ?? null) : r.document_id,
       documentName: doc ? `${doc.name}.${doc.ext}` : "", createdAt: r.created_at, status: r.status as RoomQuestion["status"], answer: r.answer, answeredAt: r.answered_at,
     };
   });
@@ -182,7 +185,8 @@ export async function askQuestion(ctx: Ctx): Promise<RoomQuestion[]> {
   await logEvent(ctx, { action: "question.asked", target: { type: "question", id, label: subject }, detail: { kind } });
   const settings = await ctx.settings();
   if (settings.mail.notifyQuestions) await sendMail(ctx, "owner.question", ctx.config.ownerEmail, settings.mail.ownerLang, { name: person.name || person.email, email: person.email, subject, message: body.slice(0, 800), link: link(ctx.config, "access-questions") });
-  return questionsOf(ctx, { person_id: person.id });
+  const open = scope(license, await ctx.db.find("folders"));
+  return questionsOf(ctx, { person_id: person.id }, (d) => visible(d, license, open));
 }
 
 export const listQuestions = (ctx: Ctx) => questionsOf(ctx, {});

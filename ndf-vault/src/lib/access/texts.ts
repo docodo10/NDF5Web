@@ -158,6 +158,7 @@ const LOG_ACTIONS: Record<string, string> = localized({
   "person.blocked": ["a bloqué", "blocked"],
   "person.unblocked": ["a débloqué", "unblocked"],
   "person.erased": ["a effacé une personne", "erased a person"],
+  "person.renamed": ["a changé son nom ou sa société", "changed their name or company"],
   "log.checked": ["a vérifié le journal", "checked the log"],
   "log.trimmed": ["Anciennes entrées du journal retirées", "Old log entries removed"],
   "alert.wrong_codes": ["Alerte : codes erronés à répétition pour", "Alert: repeated wrong codes for"],

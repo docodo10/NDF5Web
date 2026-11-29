@@ -40,6 +40,9 @@ createServer(async (req, res) => {
       const response = await server.handle(new Request(url, { method: req.method, headers, body: hasBody ? await body(req) : undefined }));
       const out = {};
       response.headers.forEach((value, name) => (out[name] = value));
+      // Several cookies are several headers, not one with commas in it.
+      const cookies = response.headers.getSetCookie();
+      if (cookies.length) out["set-cookie"] = cookies;
       res.writeHead(response.status, out).end(Buffer.from(await response.arrayBuffer()));
       return;
     }

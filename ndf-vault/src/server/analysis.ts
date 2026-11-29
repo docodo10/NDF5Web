@@ -12,7 +12,7 @@
  */
 import type { Assessment, Digest, Insight } from "../access/contract";
 import { asLang, cleanText, isRecord, parse } from "./check";
-import { HttpError, logEvent, readNote, refuse, writeNote, type Ctx } from "./core";
+import { HttpError, logEvent, readNote, refuse, sealHead, tally, writeNote, type Ctx } from "./core";
 import type { ApplicationRow } from "./db";
 import { pick } from "./lang";
 import { listTypes } from "./licenses";
@@ -22,7 +22,7 @@ const words = (value: unknown, max: number) => (typeof value === "string" ? clea
 const list = (value: unknown, count: number, max: number) => (Array.isArray(value) ? value.map((v) => words(v, max)).filter(Boolean).slice(0, count) : []);
 
 /** Text an applicant wrote, made safe to quote: the markers that fence it cannot appear inside it. */
-const fenced = (value: unknown) => JSON.stringify(value, null, 1).replace(/<<<|>>>/g, "");
+const fenced = (value: unknown) => JSON.stringify(value, null, 1).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
 
 const strings = { type: "array", items: { type: "string" } };
 
@@ -42,6 +42,8 @@ const ASSESSMENT_SCHEMA = {
 };
 
 const DIGEST_SCHEMA = { type: "object", properties: { text: { type: "string" }, actions: strings }, required: ["text", "actions"], additionalProperties: false };
+
+const UNATTENDED_READINGS_PER_DAY = 30;
 
 function requireLlm(ctx: Ctx) {
   const llm = ctx.deps.llm;
@@ -97,14 +99,13 @@ export async function assessApplication(ctx: Ctx, row: ApplicationRow): Promise<
     reasons: list(raw.reasons, 4, 200),
     suggestedTypeId: typeof raw.suggestedTypeId === "string" && types.some((t) => t.id === raw.suggestedTypeId) ? raw.suggestedTypeId : null,
   };
-  const patch: Partial<ApplicationRow> = { assessment: JSON.stringify(assessment) };
-  // The owner's own figure is never overwritten, and a low-confidence reading moves the score half as far.
+  await ctx.db.update("applications", { id: row.id }, { assessment: JSON.stringify(assessment) });
+  // The owner's own figure is never overwritten, even one set while the AI was reading; and a low-confidence reading moves the score half as far.
   if (row.priority_source !== "owner") {
     const weight = assessment.confidence === "low" ? settings.ai.weight / 2 : settings.ai.weight;
-    patch.priority = blend(row.rules_priority, priority, weight, parse<string[]>(row.flags, []));
-    patch.priority_source = patch.priority !== row.rules_priority ? "ai" : "rules";
+    const moved = blend(row.rules_priority, priority, weight, parse<string[]>(row.flags, []));
+    await ctx.db.update("applications", { id: row.id, priority_source: { ne: "owner" } }, { priority: moved, priority_source: moved !== row.rules_priority ? "ai" : "rules" });
   }
-  await ctx.db.update("applications", { id: row.id }, patch);
   await logEvent(ctx, { action: "application.assessed", actor: ctx.person ? undefined : { type: "system", id: "", label: llm.name }, target: { type: "application", id: row.id, label: row.reference }, detail: { model: llm.name, priority, confidence: assessment.confidence } });
   return assessment;
 }
@@ -115,8 +116,12 @@ export function assessLater(ctx: Ctx, applicationId: string): void {
   if (!llm || llm.interactive) return;
   const work = (async () => {
     if (!(await ctx.settings()).ai.assess) return;
+    // Readings nobody asked for are kept to a number a day: each one costs something, and confirming requests is open to anyone. Past it, a reading waits for the owner's click.
+    if ((await tally(ctx, "ai:unattended", 86_400)) > UNATTENDED_READINGS_PER_DAY) return;
     const row = await ctx.db.get("applications", { id: applicationId });
     if (row && row.status === "pending") await assessApplication(ctx, row).catch(() => undefined);
+    // This runs after the answer has gone: what it wrote to the log is marked here.
+    await sealHead(ctx).catch(() => undefined);
   })();
   if (ctx.deps.defer) ctx.deps.defer(work);
   // Without a way to finish after answering, the reading is left for the owner to ask for: the applicant is not kept waiting on it.

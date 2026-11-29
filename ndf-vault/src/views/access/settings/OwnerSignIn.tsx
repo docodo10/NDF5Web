@@ -9,8 +9,8 @@ import clsx from "clsx";
 import { Download, ExternalLink, MonitorSmartphone } from "lucide-react";
 import { useState } from "react";
 import type { Device, OwnerSecurity } from "@/access/contract";
-import { Badge, Banner, Confirm, CopyButton, FieldError, Loading, LoadState } from "@/components/access/kit";
-import { INPUT, ModalShell } from "@/components/dialog-kit";
+import { Badge, Banner, Confirm, CopyButton, ErrorNote, FieldError, Loading, LoadState } from "@/components/access/kit";
+import { Field, INPUT, ModalShell } from "@/components/dialog-kit";
 import { Button } from "@/components/ui";
 import { useAct, useLoad, useOwnerApi } from "@/lib/access/provider";
 import { errorText, formatInstant, fromNow } from "@/lib/access/texts";
@@ -242,10 +242,47 @@ function AppCode({ id, value, onChange, focused }: { id: string; value: string; 
  * first code to prove it was taken down right, then the recovery codes,
  * shown this once.
  */
-function SetupDialog({ replacing, onClose, onEnabled, onDone }: { replacing: boolean; onClose: () => void; onEnabled: () => void; onDone: () => void }) {
+function SetupDialog(props: { replacing: boolean; onClose: () => void; onEnabled: () => void; onDone: () => void }) {
   const api = useOwnerApi();
-  // Asking for the key is what starts the setup; it is asked once, when the dialog opens.
-  const setup = useLoad(() => api.auth.totpSetup(), []);
+  const [current, setCurrent] = useState("");
+  const [started, setStarted] = useState<{ secret: string; uri: string } | null>(null);
+  const prove = useAct();
+  // Adding a first app needs nothing more than the open session. Replacing one takes a code from the app in force: a session left open on a desk must not be enough to take the second step over.
+  if (!props.replacing || started) return <SetupSteps {...props} started={started} />;
+  const begin = async () => {
+    if (current.trim().length < APP_DIGITS || prove.busy) return;
+    const key = await prove.run(() => api.auth.totpSetup(current));
+    if (!key) return setCurrent("");
+    setStarted(key);
+  };
+  return (
+    <ModalShell
+      title={t("Refaire l’installation de l’application", "Set the authenticator app up again")}
+      description={t("D’abord, un code de l’application actuelle : c’est ce qui prouve que c’est bien vous qui la remplacez.", "First, a code from the current app: it is what proves that you are the one replacing it.")}
+      onClose={props.onClose}
+      onSubmit={() => void begin()}
+      width={440}
+      footer={
+        <>
+          <Button onClick={props.onClose}>{t("Annuler", "Cancel")}</Button>
+          <Button type="submit" variant="primary" id="owner-app-prove" disabled={current.trim().length < APP_DIGITS || prove.busy}>
+            {prove.busy ? t("Vérification…", "Checking…") : t("Continuer", "Continue")}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t("Code de l’application actuelle", "Code from the current app")} hint={t("Vous n’avez plus l’application ? Un de vos codes de secours fait l’affaire : il sera utilisé.", "You no longer have the app? One of your recovery codes will do: it will be used up.")}>
+        <input id="owner-app-current" data-autofocus value={current} onChange={(e) => setCurrent(e.target.value.slice(0, 24))} autoComplete="one-time-code" spellCheck={false} className={clsx(INPUT, "font-mono tracking-[0.08em]")} />
+      </Field>
+      <ErrorNote error={prove.error} />
+    </ModalShell>
+  );
+}
+
+function SetupSteps({ replacing, onClose, onEnabled, onDone, started }: { replacing: boolean; onClose: () => void; onEnabled: () => void; onDone: () => void; started: { secret: string; uri: string } | null }) {
+  const api = useOwnerApi();
+  // Asking for the key is what starts the setup; it is asked once, when the dialog opens (or was, with the current app's code, when one is being replaced).
+  const setup = useLoad(async () => started ?? (await api.auth.totpSetup()), []);
   const [code, setCode] = useState("");
   const [codes, setCodes] = useState<string[] | null>(null);
   const [kept, setKept] = useState(false);
@@ -382,8 +419,8 @@ function RemoveDialog({ onClose, onRemoved }: { onClose: () => void; onRemoved: 
   const [code, setCode] = useState("");
   const act = useAct();
   const remove = async () => {
-    if (code.length !== APP_DIGITS || act.busy) return;
-    const next = await act.run(() => api.admin.security.totpDisable(code));
+    if (code.trim().length < APP_DIGITS || act.busy) return;
+    const next = await act.run(() => api.admin.security.totpDisable(code.trim()));
     if (next) onRemoved(next);
     else setCode("");
   };
@@ -395,7 +432,7 @@ function RemoveDialog({ onClose, onRemoved }: { onClose: () => void; onRemoved: 
       footer={
         <>
           <Button onClick={onClose}>{t("Annuler", "Cancel")}</Button>
-          <Button type="submit" variant="primary" id="owner-app-remove" disabled={code.length !== APP_DIGITS || act.busy} className="!bg-red-600 hover:!bg-red-700">
+          <Button type="submit" variant="primary" id="owner-app-remove" disabled={code.trim().length < APP_DIGITS || act.busy} className="!bg-red-600 hover:!bg-red-700">
             {t("Retirer l’application", "Remove the app")}
           </Button>
         </>
@@ -406,7 +443,8 @@ function RemoveDialog({ onClose, onRemoved }: { onClose: () => void; onRemoved: 
         <p className="font-medium text-ink">{t("Pour confirmer, tapez le code que l’application affiche en ce moment.", "To confirm, type the code the app shows right now.")}</p>
       </div>
       <div className="mt-3">
-        <AppCode id="owner-remove-code" value={code} onChange={(next) => (act.clear(), setCode(next))} focused />
+        {/* A code from the app, or a recovery code when the phone is gone: both are taken here. */}
+        <input id="owner-remove-code" data-autofocus value={code} onChange={(e) => (act.clear(), setCode(e.target.value.slice(0, 24)))} autoComplete="one-time-code" spellCheck={false} aria-label={t("Code de l’application, ou code de secours", "Code from the app, or a recovery code")} placeholder={t("Code de l’application, ou code de secours", "Code from the app, or a recovery code")} className={clsx(INPUT, "font-mono tracking-[0.04em] placeholder:font-sans placeholder:tracking-normal")} />
       </div>
       <FieldError>{act.error?.code === "code_wrong" ? t("Ce code n’est pas accepté. Un code ne sert qu’une fois : si vous venez de l’utiliser, attendez le suivant.", "That code is not accepted. A code works once only: if you just used this one, wait for the next.") : errorText(act.error)}</FieldError>
       <p className="mt-3 text-[12px] leading-[17px] text-neutral-500">

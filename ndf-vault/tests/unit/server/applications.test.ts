@@ -327,7 +327,7 @@ describe("deciding", () => {
     const license = (await w.call<{ license: Record<string, unknown> }>("GET", `/api/admin/licenses/${approved.body.licenseId}`, undefined, { token })).body.license;
     expect(license).toMatchObject({ number: "NDF5-L-2026-0001", email: FORM.email, holderName: "Jane Doe", level: 2, status: "issued", requireNda: true, durationDays: 30, starts: "activation", applicationId: id });
     const mail = await w.lastMail(FORM.email, "apply.approved");
-    expect(mail?.body).toContain("“Welcome aboard.”");
+    expect(mail?.body).toContain("> Welcome aboard.");
     expect(mail?.body).toContain("License: Business (NDF5-L-2026-0001)");
     expect(mail?.body).toContain("Access for 30 days from your first sign-in.");
     expect(mail?.body).toContain("https://vault.test/#signin");
@@ -381,7 +381,7 @@ describe("deciding", () => {
     const token = await w.owner();
     await w.call("POST", `/api/admin/applications/${told.id}/decline`, { message: "Not at this stage.", tell: true }, { token });
     await w.call("POST", `/api/admin/applications/${silent.id}/decline`, { tell: false }, { token });
-    expect((await w.lastMail("a@studio.test", "apply.declined"))?.body).toContain("“Not at this stage.”");
+    expect((await w.lastMail("a@studio.test", "apply.declined"))?.body).toContain("> Not at this stage.");
     expect(await w.mailCount("b@studio.test", "apply.declined")).toBe(0);
     expect((await queue(w)).decided.map((a) => a.status)).toEqual(["declined", "declined"]);
   });
@@ -393,13 +393,13 @@ describe("deciding", () => {
     const asked = await w.call<Application>("POST", `/api/admin/applications/${id}/ask`, { message: "Which project are you financing?" }, { token });
     expect(asked.body).toMatchObject({ status: "info_requested", thread: [{ from: "owner", text: "Which project are you financing?" }] });
     const mail = await w.lastMail(FORM.email, "apply.info");
-    expect(mail?.body).toContain("“Which project are you financing?”");
+    expect(mail?.body).toContain("> Which project are you financing?");
     expect(mail?.body).toContain(`https://vault.test/#status-${status}`);
     expect((await w.call("POST", "/api/apply/reply", { token: status, text: "" })).status).toBe(400);
     const replied = await w.call<{ status: string; thread: unknown[] }>("POST", "/api/apply/reply", { token: status, text: "The first feature film." });
     expect(replied.body).toMatchObject({ status: "pending" });
     expect(replied.body.thread).toHaveLength(2);
-    expect((await w.lastMail(OWNER, "owner.reply"))?.body).toContain("“The first feature film.”");
+    expect((await w.lastMail(OWNER, "owner.reply"))?.body).toContain("> The first feature film.");
     // There is nothing left to answer.
     expect((await w.call("POST", "/api/apply/reply", { token: status, text: "And another thing" })).status).toBe(409);
     expect((await queue(w)).queue[0].thread.map((m) => m.from)).toEqual(["owner", "applicant"]);

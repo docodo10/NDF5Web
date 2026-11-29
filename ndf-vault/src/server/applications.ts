@@ -9,8 +9,8 @@
  */
 import type { AccessSettings, Application, ApplicationStatusView, ApplyInput, Assessment, Challenge, LicenseTerms, LicenseTiming, ScorePart, ThreadMessage } from "../access/contract";
 import { LIMITS } from "../access/contract";
-import { asLang, Check, isRecord, parse } from "./check";
-import { byIds, fingerprint, HttpError, limit, link, logEvent, nextNumber, personLabel, refuse, sendMail, type Ctx } from "./core";
+import { asLang, Check, isRecord, parse, personName } from "./check";
+import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, nextNumber, personLabel, refuse, sendMail, unprovenMail, type Ctx } from "./core";
 import { hmac, randomId, sameText } from "./crypto";
 import type { ApplicationRow, ChallengeRow } from "./db";
 import { pick } from "./lang";
@@ -81,7 +81,7 @@ function readApply(input: unknown, settings: AccessSettings): { value: ApplyInpu
   const rule = (name: keyof typeof fields) => fields[name];
   const value: ApplyInput = {
     email: check.email(input, "email"),
-    name: check.text(input, "name", { max: LIMITS.name, min: 2, required: true }),
+    name: personName(check.text(input, "name", { max: LIMITS.name, min: 2, required: true })),
     company: rule("company") === "hidden" ? "" : check.text(input, "company", { max: LIMITS.company, required: rule("company") === "required" }),
     title: rule("title") === "hidden" ? "" : check.text(input, "title", { max: LIMITS.title, required: rule("title") === "required" }),
     category: "",
@@ -118,12 +118,14 @@ export async function submitApplication(ctx: Ctx): Promise<Challenge> {
   await limit(ctx, "apply-ip", ctx.ipHash, 6, 3600);
   const { value, check } = readApply(ctx.body, settings);
   if (!check.ok) throw refuse.invalid(check.fields);
-  await limit(ctx, "apply-email", await fingerprint(ctx.config, "email", value.email), 4, 86_400);
+  await limit(ctx, "apply-email", await fingerprint(ctx.config, "email", mailboxOf(value.email)), 4, 86_400);
 
   // A field no person sees was filled in, or the form came back faster than anyone types: a robot.
   if (value.website || value.elapsedMs < 1500) return decoy(ctx, value.email, value.lang);
   const person = await ctx.db.get("people", { email: value.email });
   if (person?.blocked) return decoy(ctx, value.email, value.lang);
+  // Mail to addresses nobody has proven is kept to a daily budget, so that strangers cannot spend what everyone's sign-in depends on.
+  if (!person && !(await unprovenMail(ctx))) throw new HttpError(429, "rate_limited", "too many requests today", { retryAfter: 3600 });
 
   // An earlier attempt that was never confirmed is replaced by this one.
   await ctx.db.remove("applications", { email: value.email, status: "unverified" });
@@ -131,16 +133,17 @@ export async function submitApplication(ctx: Ctx): Promise<Challenge> {
   const score = scoreApplication({ ...value, previous: 0, declinedBefore: 0 }, settings);
   await ctx.db.insert("applications", {
     id, reference: "", email: value.email, person_id: person?.id ?? null, name: value.name, company: value.company, title: value.title, category: value.category, message: value.message, referral: value.referral,
-    invitation: score.invitation ? score.invitation.label || score.invitation.code : "", answers: JSON.stringify(value.answers), lang: value.lang, status: "unverified", priority: score.priority, rules_priority: score.priority, priority_source: "rules",
+    invitation: score.invitation ? score.invitation.label || `${score.invitation.code.slice(0, 1)}•••` : "", answers: JSON.stringify(value.answers), lang: value.lang, status: "unverified", priority: score.priority, rules_priority: score.priority, priority_source: "rules",
     score: JSON.stringify(score.parts), flags: JSON.stringify(score.flags), assessment: null, thread: "[]", created_at: ctx.iso, verified_at: null, decided_at: null, decision: null, note: "", license_id: null,
     country: ctx.country, ip_hash: ctx.ipHash, device: ctx.device,
   });
-  return startChallenge(ctx, "apply", value.email, value.lang, { applicationId: id, invitationCode: value.invitationCode }, { kind: "code.apply", data: { name: value.name } });
+  // What is kept of the code typed is which invitation it was, never the code: that is as good as a key.
+  return startChallenge(ctx, "apply", value.email, value.lang, { applicationId: id, invitationId: score.invitation?.id ?? "", invitationTyped: Boolean(value.invitationCode.trim()) }, { kind: "code.apply" });
 }
 
 /** The address is proven: the request enters the queue, and the owner is told. */
 export async function confirmApplication(ctx: Ctx, challenge: ChallengeRow): Promise<{ token: string; status: ApplicationStatusView }> {
-  const payload = parse<{ applicationId?: string; invitationCode?: string }>(challenge.payload, {});
+  const payload = parse<{ applicationId?: string; invitationId?: string; invitationTyped?: boolean }>(challenge.payload, {});
   let row = payload.applicationId ? await ctx.db.get("applications", { id: payload.applicationId }) : null;
   if (!row || row.status !== "unverified" || row.email !== challenge.email) throw new HttpError(400, "code_expired");
   const settings = await ctx.settings();
@@ -148,8 +151,10 @@ export async function confirmApplication(ctx: Ctx, challenge: ChallengeRow): Pro
   const applicant = { type: "applicant" as const, id: person.id, label: personLabel(person) };
 
   const earlier = (await ctx.db.find("applications", { email: row.email })).filter((a) => a.id !== row!.id && a.status !== "unverified");
+  // The invitation is found again by what it is, as the settings stand now; a code typed that matched none still counts as a wrong one.
+  const invited = settings.priority.invitations.find((i) => i.active && i.id === payload.invitationId);
   const score = scoreApplication(
-    { email: row.email, category: row.category, company: row.company, title: row.title, message: row.message, referral: row.referral, invitationCode: payload.invitationCode ?? "", previous: earlier.length, declinedBefore: earlier.filter((a) => a.status === "declined").length },
+    { email: row.email, category: row.category, company: row.company, title: row.title, message: row.message, referral: row.referral, invitationCode: invited?.code ?? (payload.invitationTyped ? "?" : ""), previous: earlier.length, declinedBefore: earlier.filter((a) => a.status === "declined").length },
     settings,
   );
   const fresh = { priority: score.priority, rules_priority: score.priority, priority_source: "rules", score: JSON.stringify(score.parts), flags: JSON.stringify(score.flags), person_id: person.id };
@@ -172,8 +177,10 @@ export async function confirmApplication(ctx: Ctx, challenge: ChallengeRow): Pro
 
   // A code the owner handed out can open the door at once.
   const auto = score.invitation?.autoApproveTypeId ? await typeById(ctx, score.invitation.autoApproveTypeId) : null;
-  if (auto && !auto.archived && !score.flags.includes("blocked_domain")) {
-    await decide(ctx, row, { typeId: auto.id, terms: auto, timing: auto, message: "" }, { type: "system", id: "", label: score.invitation!.label || score.invitation!.code });
+  // A code never undoes a decision: someone the owner refused, or whose license the owner withdrew or suspended, waits for the owner like anyone else.
+  const turnedAway = earlier.some((a) => a.status === "declined") || (await ctx.db.count("licenses", { email: row.email, status: { in: ["revoked", "suspended"] } })) > 0;
+  if (auto && !auto.archived && !score.flags.includes("blocked_domain") && !turnedAway) {
+    await decide(ctx, row, { typeId: auto.id, terms: auto, timing: auto, message: "" }, { type: "system", id: "", label: score.invitation!.label || "invitation" });
     row = (await ctx.db.get("applications", { id: row.id }))!;
   } else {
     await sendMail(ctx, "apply.received", row.email, asLang(row.lang), { name: row.name, reference, link: link(ctx.config, `status-${token}`) });

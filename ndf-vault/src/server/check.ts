@@ -128,6 +128,9 @@ export function cleanText(raw: string, lines = false): string {
   return out.trim();
 }
 
+/** A person's name as it is kept: the log writes people as "Name <address>", so a name carries no angle bracket of its own. */
+export const personName = (name: string) => name.replace(/[<>]/g, "").trim();
+
 /** An address in the one form it is stored and compared in; null when it is not an address. */
 export function normalizeEmail(raw: string): string | null {
   const email = raw.normalize("NFC").trim().toLowerCase();
@@ -137,6 +140,8 @@ export function normalizeEmail(raw: string): string | null {
   const local = email.slice(0, at);
   const domain = email.slice(at + 1);
   if (local.length > 64 || local.startsWith(".") || local.endsWith(".") || local.includes("..")) return null;
+  // Plain characters only: nothing invisible, nothing that reads one way and is another.
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return null;
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(domain)) return null;
   return email;
 }

@@ -192,7 +192,7 @@ describe("changing a license", () => {
     const token = await w.owner();
     const suspended = await w.call<License>("POST", `/api/admin/licenses/${id}/suspend`, { reason: "Under review", notify: true, tellReason: true }, { token });
     expect(suspended.body).toMatchObject({ status: "suspended", reason: "Under review", devices: 0 });
-    expect((await w.lastMail(GUEST, "license.suspended"))?.body).toContain("“Under review”");
+    expect((await w.lastMail(GUEST, "license.suspended"))?.body).toContain("> Under review");
     expect((await w.call("GET", "/api/portal/room", undefined, { token: guest.token })).status).toBe(401);
     const start = await w.call<{ challengeId: string }>("POST", "/api/auth/start", { email: GUEST });
     expect((await w.call("POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: "000000" })).body).toMatchObject({ error: "code_wrong" });
@@ -246,7 +246,7 @@ describe("issuing without a request", () => {
     expect(reply.body.licenses[0]).toMatchObject({ email: "agent@agency.test", holderName: "Sam Agent", level: 2, status: "issued", byKey: false });
     const mail = await w.lastMail("agent@agency.test", "license.issued");
     expect(mail?.subject).toBe("Un accès à NDF Vault vous a été accordé");
-    expect(mail?.body).toContain("« As discussed. »");
+    expect(mail?.body).toContain("> As discussed.");
     expect(mail?.body).toContain("Licence : Affaires");
     const { me } = await w.signIn("agent@agency.test");
     expect(me).toMatchObject({ role: "guest", stage: "agreements", license: { level: 2 } });

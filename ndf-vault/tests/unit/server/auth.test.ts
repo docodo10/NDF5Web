@@ -86,8 +86,11 @@ describe("the gates every request goes through", () => {
     expect((await w.call("GET", "/api/public")).headers.get("cache-control")).toBe("no-store");
     const start = await w.call<{ challengeId: string }>("POST", "/api/auth/start", { email: OWNER });
     const verify = await w.call("POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await w.code(OWNER) });
-    const cookie = verify.headers.get("set-cookie") ?? "";
+    const [cookie, known] = verify.headers.getSetCookie();
     expect(cookie).toMatch(/^__Host-ndfv=[a-z0-9]{40,}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+    // A second one tells this browser apart from a stranger's the next time a code is asked for. It opens nothing, and scripts cannot read it either.
+    expect(known).toMatch(/^__Host-ndfv-known=[a-f0-9]{24}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+    expect((await w.call("GET", "/api/admin/overview", undefined, { token: null, headers: { cookie: known.split(";")[0] } })).status).toBe(401);
   });
 
   it("reads the session from the cookie, and from a header only where that is allowed", async () => {
@@ -123,8 +126,19 @@ describe("signing in with a code", () => {
   });
 
   it("tells an address that it has no access at most once a day, and not at all when the owner turned that off", async () => {
+    // Off unless the owner asks for it: it is mail to addresses nobody has proven.
+    const silent = await world();
+    await silent.call("POST", "/api/auth/start", { email: "nobody@x.test" });
+    expect(await silent.mailCount("nobody@x.test")).toBe(0);
+
     const w = await world();
+    const on = (await w.call<Record<string, Record<string, unknown>>>("GET", "/api/admin/settings", undefined, { token: await w.owner() })).body;
+    on.security.tellUnknown = true;
+    expect((await w.call("PUT", "/api/admin/settings", on, { token: await w.owner() })).status).toBe(200);
     for (let i = 0; i < 3; i++) await w.call("POST", "/api/auth/start", { email: "nobody@x.test" }, { ip: `10.0.0.${i}` });
+    // Another spelling of the same mailbox is the same mailbox.
+    await w.call("POST", "/api/auth/start", { email: "nobody+again@x.test" }, { ip: "10.0.0.9" });
+    expect(await w.mailCount("nobody+again@x.test")).toBe(0);
     expect(await w.mailCount("nobody@x.test", "signin.none")).toBe(1);
     expect((await w.lastMail("nobody@x.test"))?.body).toContain("https://vault.test/#apply");
     w.advance(DAY + MINUTE);

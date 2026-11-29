@@ -12,8 +12,8 @@
  */
 import type { Challenge, ErrorBody, Me, PublicInfo, VerifyResult } from "../access/contract";
 import { CSRF_HEADER, LIMITS } from "../access/contract";
-import { asLang, Check, isRecord, normalizeEmail, parse } from "./check";
-import { deviceLabel, fingerprint, HttpError, iso, limit, loadSettings, logEvent, personLabel, readNote, refuse, sendMail, tally, writeNote, link, type Ctx, type Deps } from "./core";
+import { asLang, Check, isRecord, normalizeEmail, parse, personName } from "./check";
+import { deviceLabel, fingerprint, HttpError, iso, limit, loadSettings, logEvent, mailboxOf, originOf, personLabel, readNote, refuse, sealHead, sendMail, tally, unprovenMail, writeNote, link, type Ctx, type Deps } from "./core";
 import * as admin from "./admin";
 import { assessNow } from "./analysis";
 import * as applications from "./applications";
@@ -82,10 +82,12 @@ route("POST", "/api/auth/start", "public", async (ctx): Promise<Challenge> => {
   const email = check.email(ctx.body, "email");
   if (!check.ok) throw refuse.invalid(check.fields);
   const lang = asLang(body(ctx).lang);
-  const address = await fingerprint(ctx.config, "email", email);
+  const address = await fingerprint(ctx.config, "email", mailboxOf(email));
   // An address can only be sent so many codes: someone asking for them in order to guess is slowed to a crawl, by the hour and by the day.
-  await limit(ctx, "signin-email", address, 6, 3600);
-  await limit(ctx, "signin-email-day", address, 20, 86_400);
+  // A browser that has signed in with the address before has a count of its own: strangers asking in someone's name cannot use up that person's.
+  const returning = (await auth.knownBrowser(ctx, email)) ? "known" : "email";
+  await limit(ctx, `signin-${returning}`, address, 6, 3600);
+  await limit(ctx, `signin-${returning}-day`, address, 20, 86_400);
 
   if (email === ctx.config.ownerEmail) return auth.startChallenge(ctx, "signin", email, lang, { role: "owner" }, { kind: "code.signin" });
   const person = await auth.findPerson(ctx, email);
@@ -94,7 +96,7 @@ route("POST", "/api/auth/start", "public", async (ctx): Promise<Challenge> => {
 
   // Nothing opens for this address. The form answers as it always does; the address itself is told, once a day at most.
   const settings = await ctx.settings();
-  if (settings.security.tellUnknown && !person?.blocked && (await tally(ctx, `none:${await fingerprint(ctx.config, "email", email)}`, 86_400)) === 1) {
+  if (settings.security.tellUnknown && !person?.blocked && (await tally(ctx, `none:${address}`, 86_400)) === 1 && (await unprovenMail(ctx))) {
     await sendMail(ctx, "signin.none", email, lang, { link: link(ctx.config, "apply") });
   }
   return auth.startChallenge(ctx, "signin", email, lang, { decoy: true }, null);
@@ -107,14 +109,18 @@ route("POST", "/api/auth/redeem", "public", async (ctx): Promise<Challenge> => {
   await limit(ctx, "redeem-ip", ctx.ipHash, 10, 3600);
   const check = new Check();
   const email = check.email(ctx.body, "email");
-  const name = check.text(ctx.body, "name", { max: LIMITS.name, min: 2, required: true });
+  const name = personName(check.text(ctx.body, "name", { max: LIMITS.name, min: 2, required: true }));
   const company = check.text(ctx.body, "company", { max: LIMITS.company });
   const key = check.text(ctx.body, "key", { max: 60, required: true });
   if (!check.ok) throw refuse.invalid(check.fields);
   const license = await licenses.licenseForKey(ctx, key);
   const person = await auth.findPerson(ctx, email);
   if (!license || person?.blocked || email === ctx.config.ownerEmail) throw new HttpError(400, "key_invalid");
-  return auth.startChallenge(ctx, "redeem", email, asLang(body(ctx).lang), { licenseId: license.id, name, company }, { kind: "code.redeem", data: { name } });
+  // A key is not used up by asking: without this, one key would let its holder write to any address, as often as they liked.
+  await limit(ctx, "redeem-email", await fingerprint(ctx.config, "email", mailboxOf(email)), 4, 86_400);
+  if (!person && !(await unprovenMail(ctx))) throw new HttpError(429, "rate_limited", "too many requests today", { retryAfter: 3600 });
+  // The address is not proven yet: the message carries nothing its sender typed.
+  return auth.startChallenge(ctx, "redeem", email, asLang(body(ctx).lang), { licenseId: license.id, name, company }, { kind: "code.redeem" });
 });
 
 /** Gives the code. What happens next depends on what the code was for. */
@@ -205,9 +211,12 @@ route("GET", "/api/portal/devices", "guest", (ctx) => auth.devices(ctx, { licens
 route("POST", "/api/portal/devices/end", "guest", async (ctx) => ({ ended: await auth.endDevice(ctx, { license_id: ctx.license!.id }, text(ctx, "deviceId")) }));
 route("POST", "/api/portal/profile", "guest-entering", async (ctx): Promise<{ me: Me }> => {
   const check = new Check();
-  const patch = { name: check.text(ctx.body, "name", { max: LIMITS.name, min: 2, required: true }), company: check.text(ctx.body, "company", { max: LIMITS.company }), lang: asLang(body(ctx).lang) };
-  if (!check.ok) throw refuse.invalid(check.fields);
-  await ctx.db.update("people", { id: ctx.person!.id }, patch);
+  const patch = { name: personName(check.text(ctx.body, "name", { max: LIMITS.name, min: 2, required: true })), company: check.text(ctx.body, "company", { max: LIMITS.company }), lang: asLang(body(ctx).lang) };
+  if (!check.ok || patch.name.length < 2) throw refuse.invalid({ ...check.fields, ...(patch.name.length < 2 && { name: "required" }) });
+  const before = ctx.person!;
+  await ctx.db.update("people", { id: before.id }, patch);
+  // Who someone says they are is on record when it changes, under the name they had.
+  if (before.name !== patch.name || before.company !== patch.company) await logEvent(ctx, { action: "person.renamed", target: { type: "person", id: before.id, label: before.email }, detail: { from: before.name, to: patch.name, company: patch.company } });
   ctx.person = { ...ctx.person!, ...patch };
   return { me: await auth.me(ctx) };
 });
@@ -335,9 +344,10 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache
 /** The header that carries the session token where a cookie cannot: the demonstration inside the page, and the tests. */
 export const SESSION_HEADER = "x-ndf-session";
 
-function answer(status: number, value: unknown, set: { cookie: string | null; token: string | null } | null): Response {
+function answer(status: number, value: unknown, set: { cookie: string | null; token: string | null; known?: string | null } | null): Response {
   const headers = new Headers(JSON_HEADERS);
   if (set?.cookie) headers.append("set-cookie", set.cookie);
+  if (set?.known) headers.append("set-cookie", set.known);
   if (set?.token !== null && set?.token !== undefined) headers.set(SESSION_HEADER, set.token);
   return new Response(JSON.stringify(value), { status, headers });
 }
@@ -358,10 +368,10 @@ async function context(deps: Deps, req: Request, url: URL, params: Record<string
   return {
     deps, db: deps.db, config: deps.config, now, iso: iso(now), req, url, params, body: null,
     // The address the request came from is only ever kept as a stand-in.
-    ipHash: await fingerprint(deps.config, "ip", req.headers.get("cf-connecting-ip") ?? "local"),
+    ipHash: await fingerprint(deps.config, "ip", originOf(req.headers.get("cf-connecting-ip") ?? "local")),
     country: (req.headers.get("cf-ipcountry") ?? "").slice(0, 2).toUpperCase().replace(/[^A-Z]/g, ""),
     device: deviceLabel(req.headers.get("user-agent")),
-    settings: () => (settings ??= loadSettings(deps.db)),
+    settings: () => (settings ??= loadSettings(deps.db, deps.config.secret)),
     session: null, person: null, license: null, cookie: null, token: null,
   };
 }
@@ -433,7 +443,8 @@ export function createApp(deps: Deps): App {
           break;
         }
       }
-      let set: { cookie: string | null; token: string | null } | null = null;
+      let set: { cookie: string | null; token: string | null; known?: string | null } | null = null;
+      let ctx: Ctx | null = null;
       try {
         if (!found) throw pathKnown ? new HttpError(405, "invalid", "method not allowed") : refuse.notFound();
         const changes = req.method !== "GET" && req.method !== "HEAD";
@@ -443,7 +454,7 @@ export function createApp(deps: Deps): App {
           const origin = req.headers.get("origin");
           if (origin && deps.config.origin && origin !== deps.config.origin) throw refuse.forbidden("wrong origin");
         }
-        const ctx = await context(deps, req, url, found.params);
+        ctx = await context(deps, req, url, found.params);
         if (changes && !found.route.raw) ctx.body = await readJson(req);
         if (found.route.guard !== "public") await auth.authenticate(ctx);
         guard(ctx, found.route.guard);
@@ -451,7 +462,7 @@ export function createApp(deps: Deps): App {
         if (found.route.guard === "guest" && (await auth.pendingAgreements(ctx, ctx.person!, ctx.license!)).length) throw refuse.forbidden("agreements pending");
         const result = await found.route.run(ctx);
         // The token only travels in a header where the server was set up to accept it that way.
-        set = { cookie: ctx.cookie, token: deps.config.allowBearer ? ctx.token : null };
+        set = { cookie: ctx.cookie, token: deps.config.allowBearer ? ctx.token : null, known: ctx.known };
         if (result instanceof Response) return result;
         return answer(200, result ?? { ok: true }, set);
       } catch (e) {
@@ -464,15 +475,28 @@ export function createApp(deps: Deps): App {
         // What went wrong inside stays inside: the caller learns only that something did.
         console.error("access server:", e);
         return answer(500, { error: "server", message: "something went wrong" } satisfies ErrorBody, null);
+      } finally {
+        // Whatever the request wrote to the log, refused or not, the mark of how far the log has got follows.
+        if (ctx?.logTail) await sealHead(ctx).catch(() => undefined);
       }
     },
 
     async tick() {
-      return tick(await system());
+      const ctx = await system();
+      try {
+        return await tick(ctx);
+      } finally {
+        await sealHead(ctx).catch(() => undefined);
+      }
     },
 
     async sweep() {
-      await sweep(await system());
+      const ctx = await system();
+      try {
+        await sweep(ctx);
+      } finally {
+        await sealHead(ctx).catch(() => undefined);
+      }
     },
 
     async demoOwnerToken() {

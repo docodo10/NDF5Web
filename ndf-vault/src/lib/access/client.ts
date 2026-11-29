@@ -108,7 +108,8 @@ export function createClient(send: Send) {
       verify: (challengeId: string, code: string) => post<VerifyResult>("/api/auth/verify", { challengeId, code }),
       /** The owner's second step: a code from the authenticator app, or a recovery code. */
       totp: async (code: string) => (await post<{ me: Me }>("/api/auth/totp", { code })).me,
-      totpSetup: () => post<{ secret: string; uri: string }>("/api/auth/totp/setup"),
+      /** Starts adding an authenticator app. Replacing one already in force takes a code from it: `current`. */
+      totpSetup: (current?: string) => post<{ secret: string; uri: string }>("/api/auth/totp/setup", current ? { current } : {}),
       totpEnable: (code: string) => post<{ recoveryCodes: string[]; me: Me }>("/api/auth/totp/enable", { code }),
       signOut: () => post<{ ok: true }>("/api/auth/signout"),
     },

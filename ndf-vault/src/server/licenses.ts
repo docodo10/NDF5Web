@@ -311,7 +311,8 @@ export async function extendLicense(ctx: Ctx): Promise<License> {
   // More days for a license not yet used: it will simply last longer once it starts.
   else if (waiting) patch = { duration_days: (row.duration_days ?? 0) + Number(body.days), activate_by: null, status };
   else patch = { expires_at: expires, activate_by: null, status, reminded: "[]" };
-  await ctx.db.update("licenses", { id: row.id }, patch);
+  // Written only if the license is still as it was read: one withdrawn in the meantime stays withdrawn.
+  if (!(await ctx.db.update("licenses", { id: row.id, status: row.status }, patch))) throw refuse.conflict("the license changed in the meantime");
   await logEvent(ctx, { action: "license.extended", target: { type: "license", id: row.id, label: row.number }, detail: { until: "expires_at" in patch ? (patch.expires_at ?? null) : null, days: patch.duration_days ?? null } });
   if (notify && row.email && row.activated_at) await sendMail(ctx, "license.extended", row.email, await langOf(ctx, row), { name: row.holder_name, until: patch.expires_at ?? "", link: link(ctx.config, "signin") });
   return (await getLicense(ctx, row.id)).license;

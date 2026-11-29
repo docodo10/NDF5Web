@@ -16,10 +16,10 @@
  *   request, and ended the moment the license is.
  */
 import type { Agreement, Challenge, Device, Lang, LicenseStatus, LicenseView, Me, MailKind, OwnerSecurity } from "../access/contract";
-import { parse } from "./check";
+import { isRecord, parse } from "./check";
 import { addDays, fingerprint, HttpError, iso, limit, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
 import { hmac, normalizeRecoveryCode, otpauthUri, randomDigits, randomId, randomRecoveryCode, randomToken, sameText, seal, totpSecret, totpVerify, unseal } from "./crypto";
-import type { ChallengeRow, LicenseRow, PersonRow, SessionRow } from "./db";
+import type { ChallengeRow, LicenseRow, OwnerAuthRow, PersonRow, SessionRow } from "./db";
 import type { MailData } from "./mail";
 import { SAMPLE_VERSION } from "./settings";
 
@@ -159,14 +159,40 @@ const ALERTS: Record<string, { fr: string; en: string }> = {
   ended_license: { fr: "Tentative d’accès avec une licence terminée", en: "Access attempted with an ended license" },
 };
 
+/** Wrong second-step codes the owner's account takes in a day before it stops listening until the next. */
+const TOTP_WRONG_PER_DAY = 10;
+
 /* --------------------------------------------------------------- Sessions */
 
-function readToken(ctx: Ctx): string | null {
-  const name = cookieName(ctx);
+function readCookie(ctx: Pick<Ctx, "req">, name: string): string | null {
   for (const part of (ctx.req.headers.get("cookie") ?? "").split(";")) {
     const at = part.indexOf("=");
     if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
   }
+  return null;
+}
+
+const knownName = (ctx: Pick<Ctx, "config">) => `${cookieName(ctx)}-known`;
+
+/**
+ * Whether this browser has signed in with this address before. It opens
+ * nothing: it only decides which count a request for a code falls under, so
+ * that strangers asking for codes in someone's name cannot use up that
+ * person's own.
+ */
+export async function knownBrowser(ctx: Ctx, email: string): Promise<boolean> {
+  const mark = readCookie(ctx, knownName(ctx));
+  if (mark && sameText(mark, await fingerprint(ctx.config, "known", email))) return true;
+  const token = readCookie(ctx, cookieName(ctx));
+  if (!token) return false;
+  const session = await ctx.db.get("sessions", { id: await sessionId(ctx, token) });
+  const person = session ? await ctx.db.get("people", { id: session.person_id }) : null;
+  return person?.email === email;
+}
+
+function readToken(ctx: Ctx): string | null {
+  const fromCookie = readCookie(ctx, cookieName(ctx));
+  if (fromCookie) return fromCookie;
   if (ctx.config.allowBearer) {
     const header = ctx.req.headers.get("authorization") ?? "";
     if (header.startsWith("Bearer ")) return header.slice(7).trim();
@@ -201,7 +227,17 @@ export async function createSession(ctx: Ctx, person: PersonRow, role: "owner" |
     id: await sessionId(ctx, token), person_id: person.id, role, license_id: license?.id ?? null, stage, created_at: ctx.iso, last_seen_at: ctx.iso, expires_at: iso(expires),
     idle_minutes: role === "owner" ? settings.security.ownerIdleMinutes : (license?.idle_minutes ?? 60), revoked_at: null, ip_hash: ctx.ipHash, country: ctx.country, device: ctx.device,
   });
+  if (license) {
+    // Sign-ins confirmed at the same moment each saw room for one more. Counted again now that this one is written, the same ones lose whoever does the counting.
+    const id = await sessionId(ctx, token);
+    const open = (await ctx.db.find("sessions", { license_id: license.id, revoked_at: null }, { orderBy: [["created_at", "asc"], ["id", "asc"]] })).filter((s) => alive(s, ctx));
+    const newestLose = settings.licenses.onDeviceLimit === "refuse";
+    const losers = newestLose ? open.slice(license.max_devices) : open.slice(0, Math.max(0, open.length - license.max_devices));
+    for (const s of losers) await ctx.db.update("sessions", { id: s.id }, { revoked_at: ctx.iso });
+    if (losers.some((s) => s.id === id)) throw new HttpError(403, "device_limit");
+  }
   ctx.cookie = cookie(ctx, token, (expires - ctx.now) / 1000);
+  ctx.known = `${knownName(ctx)}=${await fingerprint(ctx.config, "known", person.email)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${400 * 86_400}${ctx.config.cookieSecure ? "; Secure" : ""}`;
   ctx.token = token;
   return token;
 }
@@ -320,10 +356,36 @@ export async function ownerStage(ctx: Ctx, personId: string): Promise<"ready" | 
 }
 
 /** Starts adding an authenticator app: a new secret, not in force until a code from the app proves it was read correctly. */
+/**
+ * Proves the second step with a code from the app in force, or with a
+ * recovery code, which is used up. For what changes the second step itself:
+ * an open session is not enough for that.
+ */
+async function proveSecondStep(ctx: Ctx, row: OwnerAuthRow, code: string): Promise<void> {
+  const secret = await unseal(ctx.config.secret, "totp", row.secret);
+  const counter = secret && code ? await totpVerify(secret, code, ctx.now, row.last_counter) : null;
+  if (counter !== null) {
+    if (!(await ctx.db.update("owner_auth", { person_id: row.person_id, last_counter: { lt: counter } }, { last_counter: counter }))) throw new HttpError(400, "code_wrong");
+    return;
+  }
+  const stored = parse<{ codes: string[]; next?: string }>(row.recovery, { codes: [] });
+  const hash = await hmac(ctx.config.secret, `recovery:${normalizeRecoveryCode(code)}`);
+  const at = code ? stored.codes.findIndex((c) => sameText(c, hash)) : -1;
+  if (at < 0) throw new HttpError(400, "code_wrong");
+  stored.codes.splice(at, 1);
+  if (!(await ctx.db.update("owner_auth", { person_id: row.person_id, recovery: row.recovery }, { recovery: JSON.stringify(stored) }))) throw new HttpError(400, "code_wrong");
+  await logEvent(ctx, { action: "auth.recovery_code_used", severity: "warning", detail: { left: stored.codes.length } });
+}
+
 export async function totpSetup(ctx: Ctx): Promise<{ secret: string; uri: string }> {
   const person = ctx.person!;
   const current = await ctx.db.get("owner_auth", { person_id: person.id });
   if (current?.enabled_at && ctx.session?.stage !== "ready") throw refuse.forbidden();
+  if (current?.enabled_at) {
+    // Replacing an app in force takes a code from that app: an open session alone must not be able to take the second step over.
+    await limit(ctx, "totp", person.id, 8, 900);
+    await proveSecondStep(ctx, current, isRecord(ctx.body) && typeof ctx.body.current === "string" ? ctx.body.current : "");
+  }
   const secret = totpSecret();
   const sealed = await seal(ctx.config.secret, "totp", secret);
   // An app already in force keeps working until the new one is confirmed: the new secret waits beside it.
@@ -351,7 +413,9 @@ export async function totpEnable(ctx: Ctx, code: string): Promise<string[]> {
   await ctx.db.update("owner_auth", { person_id: person.id }, { secret: sealed!, enabled_at: ctx.iso, last_counter: counter, recovery: JSON.stringify({ codes: hashes }) });
   await ctx.db.update("sessions", { id: ctx.session!.id }, { stage: "ready" });
   ctx.session = { ...ctx.session!, stage: "ready" };
-  await logEvent(ctx, { action: "auth.totp_enabled", severity: "notice" });
+  // A new app means every other device signs in again, with it.
+  if (row.enabled_at) await endSessions(ctx, { person_id: person.id }, ctx.session.id);
+  await logEvent(ctx, { action: "auth.totp_enabled", severity: "notice", detail: { replaced: Boolean(row.enabled_at) } });
   return codes;
 }
 
@@ -360,11 +424,22 @@ export async function totpCheck(ctx: Ctx, code: string): Promise<void> {
   const person = ctx.person!;
   const row = await ctx.db.get("owner_auth", { person_id: person.id });
   if (!row?.enabled_at) throw refuse.conflict("not set up");
+  // Wrong codes are counted for the owner by the day, whatever session they come from: someone who reads the owner's mail cannot buy five more guesses with each new emailed code.
+  const day = Math.floor(ctx.now / 86_400_000);
+  const wrongKey = `totp-wrong:${person.id}`;
+  if (((await ctx.db.get("counters", { key: wrongKey, window: day }))?.count ?? 0) >= TOTP_WRONG_PER_DAY) {
+    await ctx.db.update("sessions", { id: ctx.session!.id }, { revoked_at: ctx.iso });
+    throw new HttpError(429, "rate_limited", "too many wrong codes today", { retryAfter: (day + 1) * 86_400 - Math.floor(ctx.now / 1000) });
+  }
+  const wrong = async () => {
+    // The owner is told at the third wrong code of a day, once: a person mistypes once or twice, not more.
+    if ((await ctx.db.bump(wrongKey, day, (day + 2) * 86_400)) === 3) await raiseAlert(ctx, "totp_wrong", person.email, { tries: 3 });
+  };
   // A few tries, then the half-open session is closed: the emailed code has to be earned again.
   const tries = await ctx.db.bump(`totp:${ctx.session!.id}`, 0, Math.floor(ctx.now / 1000) + 7 * 86_400);
   if (tries > 5) {
+    // (The owner was already told, at the third wrong code of the day.)
     await ctx.db.update("sessions", { id: ctx.session!.id }, { revoked_at: ctx.iso });
-    await raiseAlert(ctx, "totp_wrong", person.email, { tries });
     throw refuse.unauthorized();
   }
   const secret = await unseal(ctx.config.secret, "totp", row.secret);
@@ -378,6 +453,7 @@ export async function totpCheck(ctx: Ctx, code: string): Promise<void> {
     const hash = await hmac(ctx.config.secret, `recovery:${normalizeRecoveryCode(code)}`);
     const at = stored.codes.findIndex((c) => sameText(c, hash));
     if (at < 0) {
+      await wrong();
       await logEvent(ctx, { action: "auth.totp_wrong", severity: "warning" });
       throw new HttpError(400, "code_wrong", "wrong code", { attemptsLeft: Math.max(0, 5 - tries) });
     }
@@ -397,9 +473,8 @@ export async function totpDisable(ctx: Ctx, code: string): Promise<void> {
   await limit(ctx, "totp", person.id, 8, 900);
   const row = await ctx.db.get("owner_auth", { person_id: person.id });
   if (!row?.enabled_at) throw refuse.conflict("not set up");
-  const secret = await unseal(ctx.config.secret, "totp", row.secret);
-  const counter = secret ? await totpVerify(secret, code, ctx.now, row.last_counter) : null;
-  if (counter === null) throw new HttpError(400, "code_wrong");
+  // A recovery code works here too: it is what is left to an owner whose phone is gone.
+  await proveSecondStep(ctx, row, code);
   await ctx.db.remove("owner_auth", { person_id: person.id });
   await endSessions(ctx, { person_id: person.id }, ctx.session!.id);
   await logEvent(ctx, { action: "auth.totp_disabled", severity: "warning" });

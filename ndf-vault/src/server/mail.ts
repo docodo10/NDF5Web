@@ -67,7 +67,8 @@ function write(kind: MailKind, lang: Lang, d: MailData): Parts {
   if (d.until) access.push(L(`Accès jusqu’au ${formatDay(d.until, lang)}.`, `Access until ${formatDay(d.until, lang)}.`));
   else if (d.days) access.push(L(`Accès pendant ${d.days} jours à compter de votre première connexion.`, `Access for ${d.days} days from your first sign-in.`));
   if (d.email) access.push(L(`Connectez-vous avec cette adresse : ${d.email}`, `Sign in with this address: ${d.email}`));
-  const said = d.message ? [L(`« ${d.message} »`, `“${d.message}”`)] : [];
+  // Words someone else wrote are marked line by line, as a quoted reply is: they cannot pass for the room's own lines.
+  const said = d.message ? [d.message.split("\n").map((line) => `> ${line}`).join("\n")] : [];
   const code = d.code ? [d.code] : [];
   const valid = L(`Il est valable ${d.minutes ?? 10} minutes, et seulement dans le navigateur où vous l’avez demandé.`, `It is valid for ${d.minutes ?? 10} minutes, and only in the browser where you asked for it.`);
   const ignore = L("Si vous n’avez rien demandé, ignorez ce message : personne ne peut entrer sans ce code.", "If you did not ask for it, ignore this message: nobody can get in without this code.");

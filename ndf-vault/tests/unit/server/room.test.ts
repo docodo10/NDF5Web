@@ -249,12 +249,12 @@ describe("questions", () => {
     expect(asked.body[0]).toMatchObject({ subject: "About the budget", status: "open", documentName: "Budget summary.txt" });
     const mail = await w.lastMail(OWNER, "owner.question");
     expect(mail?.subject).toBe("Question from Guest 1: About the budget");
-    expect(mail?.body).toContain("“Is the contingency included?”");
+    expect(mail?.body).toContain("> Is the contingency included?");
     const owner = await w.owner();
     const list = (await w.call<RoomQuestion[]>("GET", "/api/admin/questions", undefined, { token: owner })).body;
     expect(list[0]).toMatchObject({ personEmail: GUEST, personName: "Guest 1" });
     await w.call("POST", `/api/admin/questions/${list[0].id}/answer`, { answer: "Yes, at ten percent." }, { token: owner });
-    expect((await w.lastMail(GUEST, "question.answered"))?.body).toContain("“Yes, at ten percent.”");
+    expect((await w.lastMail(GUEST, "question.answered"))?.body).toContain("> Yes, at ten percent.");
     expect((await roomOf(w, token)).questions[0]).toMatchObject({ status: "answered", answer: "Yes, at ten percent." });
   });
 

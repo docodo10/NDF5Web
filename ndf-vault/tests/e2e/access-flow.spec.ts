@@ -129,10 +129,11 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   /* ---- The guest is out at once ---- */
   await go(page, "portal");
   await expect(page.locator("#signin-email")).toBeVisible();
+  const codesSent = () => page.evaluate(async (to) => (await window.__ndfDemo.owner.admin.mail.list()).filter((m) => m.to === to && m.kind === "code.signin").length, GUEST.email);
+  const before = await codesSent();
   await page.fill("#signin-email", GUEST.email);
   await page.locator("#signin-send").click();
-  // The answer is the same as for anyone: a code is "sent", but none is, and the message says why.
+  // The page answers as it does for anyone, so that it cannot be used to learn who has access: but no code goes out.
   await expect(page.locator("[data-signin-step=code]")).toBeVisible();
-  const last = await page.evaluate(async (to) => (await window.__ndfDemo.owner.admin.mail.list()).find((m) => m.to === to)?.kind, GUEST.email);
-  expect(last).not.toBe("code.signin");
+  expect(await codesSent()).toBe(before);
 });

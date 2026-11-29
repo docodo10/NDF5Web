@@ -93,7 +93,7 @@ export function defaultSettings(): AccessSettings {
       digest: "weekly",
       ownerLang: "en",
     },
-    security: { codeDigits: 8, codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: true, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0 },
+    security: { codeDigits: 8, codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: false, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0 },
     ai: { assess: true, weight: 30 },
   };
 }

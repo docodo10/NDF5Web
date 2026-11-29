@@ -3,7 +3,7 @@
  */
 import type { LogEntry } from "../access/contract";
 import { Check, isRecord, parse } from "./check";
-import { logEvent, readNote, sealText, writeNote, type Ctx } from "./core";
+import { logEvent, markChain, readMark, sealText, writeNote, type Ctx } from "./core";
 import { hmac, sameText } from "./crypto";
 import type { EventRow } from "./db";
 
@@ -20,7 +20,7 @@ export const LOG_GROUPS: Record<string, string[]> = {
   documents: ["document.published", "document.changed", "document.unpublished", "document.opened", "document.downloaded", "document.refused", "document.download_refused", "document.capture_key", "document.print", "folders.synced"],
   questions: ["question.asked", "question.answered", "question.closed"],
   alerts: ["alert.wrong_codes", "alert.many_opens", "alert.new_country", "alert.capture_key", "alert.totp_wrong", "alert.ended_license"],
-  admin: ["settings.changed", "person.blocked", "person.unblocked", "person.erased", "person.noted", "log.checked", "log.trimmed", "mail.failed"],
+  admin: ["settings.changed", "person.blocked", "person.unblocked", "person.erased", "person.noted", "person.renamed", "log.checked", "log.trimmed", "mail.failed"],
 };
 
 /** One page of the log, newest first. */
@@ -50,21 +50,36 @@ export async function verifyLog(ctx: Ctx): Promise<{ ok: boolean; checked: numbe
   const after = isRecord(ctx.body) && ctx.body.after !== undefined ? check.int(ctx.body, "after", { min: 0, max: Number.MAX_SAFE_INTEGER }) : 0;
   const rows = await ctx.db.find("events", { seq: { gt: after } }, { orderBy: [["seq", "asc"]], limit: STRETCH + 1 });
   const page = rows.slice(0, STRETCH);
-  // Where the stretch starts from: the entry before it, or, at the very start, what was noted when old entries were removed.
-  const anchor = await readNote<{ seq: number; mac: string } | null>(ctx.db, "log_anchor", null);
+  const broken = async (at: number, checked: number) => {
+    await logEvent(ctx, { action: "log.checked", severity: "alert", detail: { ok: false, brokenAt: at } });
+    return { ok: false, checked, next: null, brokenAt: at };
+  };
+  // Where the stretch starts from: the entry before it, or, at the very start, what was noted when old entries were removed. Without such a note the log starts at its first entry.
+  const { mark: anchor, forged: anchorForged } = await readMark(ctx, "anchor");
+  if (anchorForged) return broken(page[0]?.seq ?? 0, 0);
   let prev = after > 0 ? ((await ctx.db.get("events", { seq: after }))?.mac ?? null) : (anchor?.mac ?? "");
-  let expected = after > 0 ? after + 1 : anchor ? anchor.seq + 1 : (page[0]?.seq ?? 1);
+  let expected = after > 0 ? after + 1 : anchor ? anchor.seq + 1 : 1;
   for (const row of page) {
     const good = prev !== null && row.seq === expected && row.prev === prev && sameText(await hmac(ctx.config.secret, `log:${sealText(row)}`), row.mac);
-    if (!good) {
-      await logEvent(ctx, { action: "log.checked", severity: "alert", detail: { ok: false, brokenAt: row.seq } });
-      return { ok: false, checked: page.indexOf(row), next: null, brokenAt: row.seq };
-    }
+    if (!good) return broken(row.seq, page.indexOf(row));
     prev = row.mac;
     expected = row.seq + 1;
   }
   const next = rows.length > STRETCH ? page[page.length - 1].seq : null;
-  if (next === null) await logEvent(ctx, { action: "log.checked", detail: { ok: true, upTo: page[page.length - 1]?.seq ?? after } });
+  if (next === null) {
+    // The end of the chain is set against the mark of how far it had got: entries removed from the end, or all of them, leave it short.
+    const { mark: head, forged } = await readMark(ctx, "head");
+    const last = page[page.length - 1] ?? (after > 0 ? await ctx.db.get("events", { seq: after }) : null);
+    const reached = last?.seq ?? anchor?.seq ?? 0;
+    if (forged) return broken(reached, page.length);
+    if (head) {
+      if (reached < head.seq) return broken(head.seq, page.length);
+      const marked = reached === head.seq ? (last?.mac ?? anchor?.mac) : (await ctx.db.get("events", { seq: head.seq }))?.mac;
+      // A mark older than the log's start was passed by a trim, which keeps its own.
+      if (marked !== head.mac && !(anchor && head.seq <= anchor.seq)) return broken(head.seq, page.length);
+    } else if (reached > 0) return broken(reached, page.length);
+    await logEvent(ctx, { action: "log.checked", detail: { ok: true, upTo: reached } });
+  }
   return { ok: true, checked: page.length, next, brokenAt: null };
 }
 
@@ -74,7 +89,7 @@ export async function trimLog(ctx: Ctx, keepDays: number): Promise<void> {
   const cutoff = new Date(ctx.now - keepDays * 86_400_000).toISOString();
   const last = await ctx.db.get("events", { at: { lt: cutoff } }, { orderBy: [["seq", "desc"]] });
   if (!last) return;
-  await writeNote(ctx.db, "log_anchor", { seq: last.seq, mac: last.mac }, ctx.iso);
+  await writeNote(ctx.db, "log_anchor", await markChain(ctx.config, "anchor", last.seq, last.mac), ctx.iso);
   const removed = await ctx.db.remove("events", { seq: { lte: last.seq } });
   await logEvent(ctx, { action: "log.trimmed", actor: { type: "system", id: "", label: "" }, detail: { removed, keepDays } });
 }
