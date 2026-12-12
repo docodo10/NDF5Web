@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { totpAt, totpCounter } from "../../src/server/crypto";
 import { pdfFile, row, textFile, toast } from "./helpers";
@@ -43,6 +44,13 @@ test.describe("what the server tells the browser", () => {
     const html = await response.text();
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/);
     expect(html).not.toMatch(/<style/);
+    // And each file is named with its fingerprint: the browser refuses one that was altered on the way or swapped on the server.
+    for (const [, path, seal] of html.matchAll(/(?:src|href)="(\/app\.[^"]+)" integrity="(sha384-[^"]+)"/g)) {
+      const bytes = await (await request.get(`${SERVER}${path}`)).body();
+      expect(`sha384-${createHash("sha384").update(bytes).digest("base64")}`, path).toBe(seal);
+    }
+    expect([...html.matchAll(/integrity="sha384-/g)]).toHaveLength(2);
+    expect(response.headers()["cross-origin-resource-policy"]).toBe("same-origin");
 
     await openServer(page);
     await expect(page.locator("#vault-root")).not.toBeEmpty();

@@ -108,6 +108,10 @@ export const PAGE_HEADERS: Record<string, string> = {
   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "cross-origin-opener-policy": "same-origin",
+  // Nothing of this site is for another site to load, and no plug-in policy file opens it to one.
+  "cross-origin-resource-policy": "same-origin",
+  "x-permitted-cross-domain-policies": "none",
+  "origin-agent-cluster": "?1",
 };
 
 export default {

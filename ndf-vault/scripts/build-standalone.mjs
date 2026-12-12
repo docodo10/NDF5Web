@@ -49,9 +49,11 @@ if (hosted) {
   writeFileSync(resolve(site, cssName), styles);
   copyFileSync(resolve(root, "src/app/fonts/geist-latin-wght-normal.woff2"), resolve(site, "geist.woff2"));
   // No script and no style inside the page itself: the server tells the browser to run nothing that is.
+  // Each file is named with its fingerprint: a file altered on the way, or swapped on the server, is one the browser refuses to run.
+  const seal = (content) => `sha384-${createHash("sha384").update(content).digest("base64")}`;
   writeFileSync(
     resolve(site, "index.html"),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NDF Vault</title><link rel="stylesheet" href="/${cssName}"></head><body><div id="vault-root"></div><script src="/${jsName}" defer></script></body></html>\n`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NDF Vault</title><link rel="stylesheet" href="/${cssName}" integrity="${seal(styles)}"></head><body><div id="vault-root"></div><script src="/${jsName}" integrity="${seal(script)}" defer></script></body></html>\n`,
   );
   console.log(`worker/public/index.html  (${jsName} ${(script.length / 1024).toFixed(0)} KB, ${cssName} ${(styles.length / 1024).toFixed(0)} KB)`);
   process.exit(0);
