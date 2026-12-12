@@ -357,3 +357,83 @@ test.describe("from a request to an open document", () => {
     await guestContext.close();
   });
 });
+
+test.describe("through the screens, on a real server", () => {
+  test("the owner signs in for the first time, sets up the second step, and comes back with it; a guest comes in beside", async ({ page, request, browser }) => {
+    test.setTimeout(120_000);
+    await openServer(page, "", { lang: "en" });
+    // Nobody is anyone yet: the page is the entrance, in its brand, not the vault.
+    await expect(page.locator("[data-entrance-brand]")).toBeVisible();
+    await page.locator("#enter-signin").click();
+    await page.fill("#signin-email", OWNER);
+    await page.locator("#signin-send").click();
+    await expect(page.locator("[data-signin-step=code]")).toBeVisible();
+    // On a real server nothing says where the code can be read: it went out by email.
+    await expect(page.locator("#demo-mailbox")).toHaveCount(0);
+    await page.fill("#signin-code", await mailedCode(request, OWNER));
+    await page.locator("#signin-code-submit").click();
+
+    // First time: the mailbox alone does not open the room. The authenticator app is set up on the spot.
+    await expect(page.locator("[data-owner-step=totp-enroll]")).toBeVisible();
+    await expect(page.locator("#vault-main")).toHaveCount(0);
+    const secret = ((await page.locator("[data-totp-secret]").textContent()) ?? "").replace(/\s/g, "");
+    expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+    await page.fill("#signin-totp-new", "000000");
+    await page.locator("#signin-totp-enable").click();
+    await expect(page.getByText(/not right|not accepted/i).first()).toBeVisible();
+    await page.fill("#signin-totp-new", await totpAt(secret, totpCounter(Date.now())));
+    await page.locator("#signin-totp-enable").click();
+    // The recovery codes are shown once, and the way on stays shut until the owner says they are kept.
+    await expect(page.locator("[data-owner-step=recovery-codes]")).toBeVisible();
+    await expect(page.locator("#signin-codes-continue")).toBeDisabled();
+    await page.locator("#signin-codes-saved").check();
+    await page.locator("#signin-codes-continue").click();
+    await expect(page.locator("#vault-main")).toBeVisible();
+    await page.evaluate(() => void (window.location.hash = "#access"));
+    await expect(page.locator("[data-access-console]")).toBeVisible();
+    // The list of what to do before going live knows the second step is done, and that this is a real server.
+    await expect(page.locator("[data-readiness]")).toContainText("Your sign-in has a second step");
+    await expect(page.locator("[data-readiness]")).not.toContainText("No server is connected");
+
+    // The owner lets someone in, from the console's own dialog.
+    await page.evaluate(() => void (window.location.hash = "#access-licenses"));
+    await page.getByRole("button", { name: "Issue a license" }).click();
+    const issue = page.getByRole("dialog");
+    await issue.locator("#issue-email").fill(GUEST.email);
+    await issue.locator("button[type=submit]").click();
+    await expect(issue).toBeHidden();
+    await expect(page.locator("[data-access-console]")).toContainText(GUEST.email);
+
+    // The guest, in a browser of their own, through the same entrance.
+    const guestContext = await browser.newContext();
+    const guest = await guestContext.newPage();
+    await openServer(guest, "signin", { lang: "en" });
+    await guest.fill("#signin-email", GUEST.email);
+    await guest.locator("#signin-send").click();
+    await guest.fill("#signin-code", await mailedCode(request, GUEST.email));
+    await guest.locator("#signin-code-submit").click();
+    await guest.locator("#agree-terms").check();
+    await guest.locator("#agree-continue").click();
+    await expect(guest.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+    // A guest's page holds nothing of the owner's vault.
+    await expect(guest.locator("#vault-main")).toHaveCount(0);
+    await guest.evaluate(() => void (window.location.hash = "#access"));
+    await expect(guest.locator("[data-access-console]")).toHaveCount(0);
+
+    // The owner signs out, and comes back: the code by email, then the app.
+    await page.getByRole("button", { name: /Admin|Account|owner/i }).last().click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+    await expect(page.locator("#vault-main")).toHaveCount(0);
+    const { now } = await advance(request, 31_000);
+    await page.evaluate(() => void (window.location.hash = "#signin"));
+    await page.fill("#signin-email", OWNER);
+    await page.locator("#signin-send").click();
+    await page.fill("#signin-code", await mailedCode(request, OWNER));
+    await page.locator("#signin-code-submit").click();
+    await expect(page.locator("[data-owner-step=totp]")).toBeVisible();
+    await page.fill("#signin-totp", await totpAt(secret, totpCounter(Date.parse(now))));
+    await page.locator("#signin-totp-submit").click();
+    await expect(page.locator("#vault-main")).toBeVisible();
+    await guestContext.close();
+  });
+});
