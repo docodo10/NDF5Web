@@ -1,6 +1,7 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
+import { INPUT } from "@/components/dialog-kit";
 import type { AccessSettings } from "@/access/contract";
 import { t } from "@/lib/i18n";
 import { Aside, Box, Field, fieldId, Group, Jump, Line, NumberField, Panel, RadioList, Switch, Unit } from "./parts";
@@ -22,10 +23,112 @@ export const SecuritySection = memo(function SecuritySection({ value, onChange, 
       </Line>
     );
   };
+  const toggle = (key: "lockdown" | "bindSession" | "notifyNewDevice" | "blockTor", label: string, hint: string) => {
+    const path = `security.${key}`;
+    return (
+      <Line path={path} htmlFor={fieldId(path)} label={label} hint={hint}>
+        <Switch id={fieldId(path)} on={value[key]} onChange={(on) => set(key, on)} label={label} />
+      </Line>
+    );
+  };
+  // The list of countries is typed as text, "CA, US"; what is kept is the two-letter codes found in it.
+  const [typed, setTyped] = useState(() => value.countries.join(", "));
+  const typeCountries = (text: string) => {
+    setTyped(text);
+    set("countries", [...new Set(text.toUpperCase().split(/[^A-Z]+/).filter((code) => code.length === 2))]);
+  };
   const tell = t("Prévenir une adresse sans accès", "Tell an address it has no access");
   const keepAll = value.keepLogDays === 0;
   return (
     <Group id="security" title={t("Sécurité", "Security")} lead={t("Comment on entre, combien de temps on reste connecté, et ce qui vous est signalé.", "How people get in, how long they stay signed in, and what is brought to your attention.")}>
+      <Panel
+        title={t("Fermer la salle", "Closing the room")}
+        description={t("Le bouton d’urgence : si quelque chose vous inquiète, fermez d’abord, regardez ensuite.", "The emergency switch: if something worries you, close first, look afterwards.")}
+      >
+        <Box>
+          {toggle(
+            "lockdown",
+            t("Salle fermée", "Room closed"),
+            t(
+              "Activé : plus aucun invité n’entre ni ne reste, aucune demande et aucune clé n’est acceptée. Vous seul pouvez vous connecter. Rien n’est retiré à personne : en rouvrant, chacun retrouve son accès.",
+              "On: no guest gets in or stays in, and no request or key is taken. Only you can sign in. Nothing is taken from anyone: when you open again, everyone has their access back.",
+            ),
+          )}
+        </Box>
+      </Panel>
+
+      <Panel
+        title={t("Protection des accès", "Protecting access")}
+        description={t("Ce qui rend un accès volé ou prêté plus difficile à utiliser, et plus vite remarqué.", "What makes a stolen or lent access harder to use, and sooner noticed.")}
+      >
+        <Box>
+          {toggle(
+            "bindSession",
+            t("Lier chaque session à son navigateur", "Tie each session to its browser"),
+            t(
+              "Une session utilisée depuis un autre navigateur que celui qui l’a ouverte est coupée, et vous êtes alerté : c’est le signe d’une session copiée.",
+              "A session used from a browser other than the one that opened it is ended, and you are alerted: it is the sign of a copied session.",
+            ),
+          )}
+          {toggle(
+            "notifyNewDevice",
+            t("Prévenir d’une connexion depuis un nouveau navigateur", "Tell of a sign-in from a new browser"),
+            t(
+              "La personne reçoit un courriel quand son accès sert depuis un navigateur qui ne s’y était jamais connecté. Vous aussi, pour le vôtre.",
+              "The person is emailed when their access is used from a browser that had not signed in with it before. So are you, for yours.",
+            ),
+          )}
+          {number("maxOpensPerDay", 0, 100000, t("Documents par jour, par licence", "Documents a day, per license"), t("Au-delà, plus rien ne s’ouvre jusqu’au lendemain et vous êtes alerté. 0 : aucune limite.", "Past it, nothing more opens until the next day and you are alerted. 0: no limit."), t("documents", "documents"), 5)}
+        </Box>
+      </Panel>
+
+      <Panel
+        title={t("D’où viennent les invités", "Where guests come from")}
+        description={t(
+          "Le pays est celui du réseau par lequel la personne arrive. Un réseau privé (VPN) peut en afficher un autre : c’est un obstacle de plus, pas une preuve. Vous n’y êtes jamais soumis vous-même.",
+          "The country is that of the network the person comes through. A private network (VPN) can show another one: this is one more obstacle, not proof. You are never held to it yourself.",
+        )}
+      >
+        <Box className="!py-2.5">
+          <Field path="security.countryMode">
+            <RadioList
+              name={fieldId("security.countryMode")}
+              label={t("Pays acceptés", "Countries accepted")}
+              value={value.countryMode}
+              onChange={(next) => set("countryMode", next as Security["countryMode"])}
+              options={[
+                { id: "any", label: t("Tous les pays", "Any country"), hint: t("Aucune restriction.", "No restriction.") },
+                { id: "allow", label: t("Seulement les pays listés", "Only the countries listed"), hint: t("Un invité dont le pays n’est pas connu est refusé.", "A guest whose country is not known is refused.") },
+                { id: "block", label: t("Tous, sauf les pays listés", "All but the countries listed"), hint: t("Les autres entrent comme d’habitude.", "The others come in as usual.") },
+              ]}
+            />
+            {value.countryMode !== "any" && (
+              <div className="pb-1.5 pl-[26px]">
+                <input
+                  id={fieldId("security.countries")}
+                  value={typed}
+                  onChange={(e) => typeCountries(e.target.value)}
+                  placeholder="CA, US, FR"
+                  spellCheck={false}
+                  aria-label={t("Codes de pays à deux lettres, séparés par des virgules", "Two-letter country codes, separated by commas")}
+                  className={`${INPUT} max-w-[420px] font-mono uppercase tracking-[0.06em]`}
+                />
+                <p data-countries-kept className="mt-1.5 text-[12px] leading-[17px] text-neutral-500">
+                  {value.countries.length
+                    ? t(`Retenus : ${value.countries.join(", ")}`, `Kept: ${value.countries.join(", ")}`)
+                    : value.countryMode === "allow"
+                      ? t("Aucun pays retenu : avec cette règle, aucun invité ne pourrait entrer.", "No country kept: with this rule, no guest could come in.")
+                      : t("Codes à deux lettres : CA pour le Canada, US pour les États-Unis, FR pour la France.", "Two-letter codes: CA for Canada, US for the United States, FR for France.")}
+                </p>
+              </div>
+            )}
+          </Field>
+        </Box>
+        <Box>
+          {toggle("blockTor", t("Refuser le réseau Tor", "Refuse the Tor network"), t("Tor cache d’où vient une personne. Activé : un invité qui arrive par là n’entre pas.", "Tor hides where a person comes from. On: a guest who arrives through it does not get in."))}
+        </Box>
+      </Panel>
+
       <Panel
         title={t("Codes envoyés par courriel", "Codes sent by email")}
         description={t("Personne n’a de mot de passe ici : on prouve qu’une adresse est la sienne en tapant le code qui y est envoyé.", "Nobody has a password here: a person proves an address is theirs by typing the code sent to it.")}

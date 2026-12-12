@@ -45,17 +45,24 @@ export function Entrance({ info, go }: { info: PublicInfo; go: (route: VisitorRo
     <VisitorPage title={say(info.title)} lead={say(info.intro) || undefined}>
       <ul data-ways className="space-y-2.5" aria-label={t("Façons d’entrer", "Ways in")}>
         <Way id="enter-signin" icon={LogIn} title={t("Se connecter", "Sign in")} hint={t("J’ai déjà un accès. Sans mot de passe : un code à usage unique confirme mon adresse courriel.", "I already have access. No password: a one-time code confirms my email address.")} onClick={() => go({ view: "signin" })} />
-        {info.applyOpen && (
+        {info.applyOpen && !info.locked && (
           <Way id="enter-apply" icon={FilePen} title={t("Demander un accès", "Request access")} hint={t("Je me présente et je dis ce que j’aimerais consulter. Le propriétaire de l’espace décide.", "I say who I am and what I would like to see. The owner of the room decides.")} onClick={() => go({ view: "apply" })} />
         )}
-        {info.keysEnabled && (
+        {info.keysEnabled && !info.locked && (
           <Way id="enter-key" icon={KeyRound} title={t("Utiliser une clé de licence", "Use a license key")} hint={t("On m’a remis une clé qui commence par NDF5.", "I was given a key that starts with NDF5.")} onClick={() => go({ view: "key" })} />
         )}
         {following && (
           <Way id="enter-status" icon={ClipboardList} title={t("Suivre ma demande", "Follow my request")} hint={t("Voir où en est la demande envoyée depuis cet appareil.", "See where the request sent from this device stands.")} onClick={() => go({ view: "status", token: "" })} />
         )}
       </ul>
-      {!info.applyOpen && (
+      {info.locked && (
+        <div className="mt-4" data-room-locked>
+          <Banner tone="warn" title={t("L’espace est fermé pour le moment", "The room is closed for the moment")}>
+            {t("Son propriétaire l’a fermé temporairement. Les accès n’ont pas été retirés : ils fonctionneront de nouveau à la réouverture.", "Its owner has closed it for now. Access has not been taken away: it will work again when the room reopens.")}
+          </Banner>
+        </div>
+      )}
+      {!info.applyOpen && !info.locked && (
         <div className="mt-4" data-apply-closed>
           <Banner>{closedNote || t("Les demandes d’accès sont fermées pour le moment.", "Requests for access are closed for the moment.")}</Banner>
         </div>

@@ -4,12 +4,12 @@
  * The access console: who is asking to come in, who may, what they opened,
  * and how all of that is set up. One page, one tab per subject.
  */
-import { Eye } from "lucide-react";
+import { DoorClosed, DoorOpen, Eye } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { AccessTab } from "@/access/contract";
-import { Banner } from "@/components/access/kit";
+import { Banner, Confirm } from "@/components/access/kit";
 import { Button, PageHeader, SegmentedTabs, type TabItem } from "@/components/ui";
-import { useAccess } from "@/lib/access/provider";
+import { useAccess, useAct, useLoad, useOwnerApi } from "@/lib/access/provider";
 import { t } from "@/lib/i18n";
 import { useVault } from "@/lib/store";
 import { DocumentsTab } from "./DocumentsTab";
@@ -44,9 +44,35 @@ function tabs(waiting: number): TabItem<AccessTab>[] {
   ];
 }
 
+/**
+ * The emergency switch, within reach from every part of the console: closing
+ * the room puts every guest out at once and takes nothing from anyone;
+ * opening it again gives everyone their access back.
+ */
+function useRoomSwitch(tab: AccessTab) {
+  const api = useOwnerApi();
+  const { notify } = useVault();
+  // Asked again on each move within the console: the switch also lives in the settings.
+  const info = useLoad(() => api.pub.info(), [tab]);
+  const act = useAct();
+  const [asking, setAsking] = useState(false);
+  const set = async (locked: boolean) => {
+    const done = await act.run(async () => {
+      const settings = await api.admin.settings.get();
+      return api.admin.settings.put({ ...settings, security: { ...settings.security, lockdown: locked } });
+    });
+    if (!done) return;
+    setAsking(false);
+    await info.reload();
+    notify(locked ? t("La salle est fermée", "The room is closed") : t("La salle est rouverte", "The room is open again"));
+  };
+  return { locked: info.data?.locked ?? false, known: Boolean(info.data), asking, setAsking, set, act };
+}
+
 export function AccessView({ tab }: { tab: AccessTab }) {
   const { navigate } = useVault();
   const { mode, waiting, recount } = useAccess();
+  const room = useRoomSwitch(tab);
   // Opening the console, or moving within it, is when the count of waiting requests should be right.
   useEffect(() => recount(), [recount, tab]);
   const [focusId, setFocusId] = useState("");
@@ -65,13 +91,44 @@ export function AccessView({ tab }: { tab: AccessTab }) {
         title={t("Accès", "Access")}
         description={t("Qui demande à entrer, qui le peut, et ce qui a été consulté.", "Who is asking to come in, who may, and what was opened.")}
         actions={
-          mode === "demo" ? (
-            <Button icon={Eye} onClick={() => void (window.location.hash = "#enter")}>
-              {t("Voir l’entrée des visiteurs", "See the visitors’ entrance")}
-            </Button>
-          ) : undefined
+          <>
+            {room.known && !room.locked && (
+              <Button icon={DoorClosed} id="room-close" onClick={() => room.setAsking(true)}>
+                {t("Fermer la salle", "Close the room")}
+              </Button>
+            )}
+            {mode === "demo" && (
+              <Button icon={Eye} onClick={() => void (window.location.hash = "#enter")}>
+                {t("Voir l’entrée des visiteurs", "See the visitors’ entrance")}
+              </Button>
+            )}
+          </>
         }
       />
+      {room.locked && (
+        <div className="mt-5" data-room-locked>
+          <Banner
+            tone="error"
+            role="status"
+            title={t("La salle est fermée", "The room is closed")}
+            action={
+              <Button size="sm" icon={DoorOpen} id="room-open" disabled={room.act.busy} onClick={() => void room.set(false)}>
+                {t("Rouvrir la salle", "Open the room again")}
+              </Button>
+            }
+          >
+            {t("Aucun invité ne peut entrer ni rester, et aucune demande n’est acceptée. Vous seul pouvez vous connecter. Les licences sont intactes.", "No guest can come in or stay, and no request is taken. Only you can sign in. Licenses are untouched.")}
+          </Banner>
+        </div>
+      )}
+      {room.asking && (
+        <Confirm title={t("Fermer la salle maintenant ?", "Close the room now?")} confirmLabel={t("Fermer la salle", "Close the room")} danger busy={room.act.busy} error={room.act.error} onConfirm={() => void room.set(true)} onClose={() => room.setAsking(false)}>
+          {t(
+            "Tous les invités sont mis dehors à l’instant, et plus personne d’autre que vous ne peut entrer. Rien n’est retiré à qui que ce soit : en rouvrant, chacun retrouve son accès.",
+            "Every guest is put out at once, and nobody but you can come in. Nothing is taken from anyone: when you open again, everyone has their access back.",
+          )}
+        </Confirm>
+      )}
       {mode === "demo" && (
         <div className="mt-5" data-demo-notice>
           <Banner tone="warn" title={t("Démonstration : aucun serveur n’est connecté", "Demonstration: no server is connected")}>

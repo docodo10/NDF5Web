@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { APPLICANTS, seedConsole, seedRequest } from "./access-helpers";
+import { APPLICANTS, enterAsGuest, seedApproved, seedConsole, seedRequest } from "./access-helpers";
 import { dialog, go, main, openVault, pdfFile, row, sidebar, textFile, toast, upload } from "./helpers";
 
 test.describe("the access console", () => {
@@ -109,5 +109,36 @@ test.describe("publishing to the room", () => {
     await expect(page.getByRole("dialog", { name: "Publier dans la salle" })).toContainText("Mandat.txt");
     await page.getByRole("dialog", { name: "Publier dans la salle" }).locator("button[type=submit]").click();
     await expect(toast(page)).toContainText("1 document publié dans la salle");
+  });
+});
+
+test.describe("closing the room", () => {
+  test("from the console, puts guests out at once, shows it at the entrance, and opening again gives access back", async ({ page }) => {
+    await openVault(page, "access", { lang: "en" });
+    await seedApproved(page, APPLICANTS.talent, "type_business");
+    await enterAsGuest(page, APPLICANTS.talent.email);
+    await go(page, "portal");
+    await expect(page.getByRole("heading", { name: /^Welcome, Noor Haddad/ })).toBeVisible();
+
+    await go(page, "access");
+    await page.locator("#room-close").click();
+    await page.getByRole("dialog", { name: "Close the room now?" }).locator("button[type=submit]").click();
+    await expect(page.locator("[data-access-console] [data-room-locked]")).toContainText("The room is closed");
+    await expect(page.locator("#room-close")).toHaveCount(0);
+
+    // The guest who was in is out, and the entrance says why without offering what is closed.
+    await go(page, "portal");
+    await expect(page.locator("#signin-email")).toBeVisible();
+    await go(page, "enter");
+    await expect(page.locator("[data-room-locked]")).toContainText("The room is closed for the moment");
+    await expect(page.locator("#enter-apply")).toHaveCount(0);
+    await expect(page.locator("#enter-signin")).toBeVisible();
+
+    // Open again: the same guest, without signing in again.
+    await go(page, "access");
+    await page.locator("#room-open").click();
+    await expect(page.locator("[data-access-console] [data-room-locked]")).toHaveCount(0);
+    await go(page, "portal");
+    await expect(page.getByRole("heading", { name: /^Welcome, Noor Haddad/ })).toBeVisible();
   });
 });
