@@ -196,17 +196,33 @@ export function renderMail(kind: MailKind, lang: Lang, data: MailData, settings:
   if (signature) blocks.push(signature);
   const text = blocks.filter(Boolean).join("\n\n");
 
+  // The same message for a mail program that shows more than text: the room's dark ground and gold line above, the words on white below.
+  // Everything written by a person is escaped; nothing here is taken from an address outside this server.
   const paragraph = (line: string) => `<p style="margin:0 0 16px">${escapeHtml(line).replace(/\n/g, "<br>")}</p>`;
+  // Words quoted from someone else stand apart, as they do in the text, where each of their lines starts with "> ".
+  const quoted = (line: string) =>
+    `<div style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #C5A065;background:#FAF7F2;color:#3f3f46;border-radius:0 8px 8px 0">${escapeHtml(line.split("\n").map((l) => l.replace(/^> ?/, "")).join("\n")).replace(/\n/g, "<br>")}</div>`;
+  const isQuote = (line: string) => line.split("\n").every((l) => l.startsWith(">"));
   const html =
-    `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:22px;color:#0a0a0a;max-width:520px">` +
+    `<div style="margin:0;padding:24px 12px;background:#F4F4F5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">` +
+    `<div style="max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #E4E4E7;background:#ffffff">` +
+    `<div style="background:#0B0806;padding:18px 28px;border-bottom:2px solid #C5A065"><span style="color:#E11D2E;font-weight:800;font-size:15px;letter-spacing:0.02em">NDF5</span><span style="color:#6b6257;padding:0 10px">|</span><span style="color:#ffffff;font-weight:600;font-size:12px;letter-spacing:0.2em">VAULT</span></div>` +
+    `<div style="padding:28px;font-size:15px;line-height:23px;color:#0a0a0a">` +
     [greeting, intro].filter(Boolean).map(paragraph).join("") +
     parts.lines
       .filter(Boolean)
-      .map((line) => (data.code && line === data.code ? `<p style="margin:0 0 16px;font-size:28px;letter-spacing:6px;font-weight:600;font-family:ui-monospace,monospace">${escapeHtml(line)}</p>` : paragraph(line)))
+      .map((line) =>
+        data.code && line === data.code
+          ? `<p style="margin:4px 0 20px;padding:16px 12px;text-align:center;background:#FAF7F2;border:1px solid #EADFCB;border-radius:10px;font-size:30px;letter-spacing:8px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0B0806">${escapeHtml(line)}</p>`
+          : isQuote(line)
+            ? quoted(line)
+            : paragraph(line),
+      )
       .join("") +
-    (link ? `<p style="margin:0 0 16px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:500">${escapeHtml(parts.action ?? "")}</a></p>` : "") +
-    (signature ? `<p style="margin:24px 0 0;color:#737373">${escapeHtml(signature).replace(/\n/g, "<br>")}</p>` : "") +
-    `</div>`;
+    (link ? `<p style="margin:8px 0 4px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#0B0806;color:#E8D5B0;text-decoration:none;padding:12px 20px;border-radius:9px;font-weight:600;font-size:14px">${escapeHtml(parts.action ?? "")}</a></p>` : "") +
+    `</div>` +
+    (signature ? `<div style="padding:16px 28px 22px;border-top:1px solid #F0F0F2;font-size:12.5px;line-height:19px;color:#71717a">${escapeHtml(signature).replace(/\n/g, "<br>")}</div>` : "") +
+    `</div></div>`;
   return { subject: subject.replace(/[\r\n]+/g, " ").slice(0, 200), text, html };
 }
 

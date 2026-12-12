@@ -199,6 +199,22 @@ describe("settings", () => {
     expect(fr.text).toContain("Se connecter : https://vault.test/#signin");
   });
 
+  it("dresses a message for mail programs that show more than text, without saying anything the text does not", () => {
+    const code = renderMail("code.signin", "en", { code: "12345678", minutes: 10 }, defaultSettings());
+    // The code stands alone, large, once.
+    expect(code.html.match(/12345678/g)).toHaveLength(1);
+    expect(code.html).toMatch(/letter-spacing:8px[^>]*>12345678</);
+    expect(code.html).toContain("#0B0806");
+    const told = renderMail("apply.declined", "en", { name: "Jane Doe", message: "Not at this stage.\nPerhaps next year. <b>bold</b>" }, defaultSettings());
+    // Words quoted from the owner are set apart in a block of their own: no "> " left showing, and nothing they hold becomes markup.
+    expect(told.text).toContain("> Not at this stage.\n> Perhaps next year. <b>bold</b>");
+    expect(told.html).toContain("border-left:3px solid #C5A065");
+    expect(told.html).toContain("Not at this stage.<br>Perhaps next year. &lt;b&gt;bold&lt;/b&gt;");
+    expect(told.html).not.toContain("&gt; Not at this stage");
+    // Every word of the text is in the dressed version too.
+    for (const line of told.text.split("\n").filter((l) => l && !l.startsWith(">"))) expect(told.html.replace(/&#39;|&rsquo;/g, "’")).toContain(line.replace(/&/g, "&amp;"));
+  });
+
   it("never lets what someone typed become markup in a message", () => {
     const html = renderMail("owner.application", "en", { name: `<img src=x onerror=alert(1)>`, email: "a@x.test", reference: "R-1", priority: 50, message: `"><script>alert(1)</script>`, link: `https://vault.test/#x"onmouseover="alert(1)` }, defaultSettings()).html;
     expect(html).not.toMatch(/<img|<script|"onmouseover/);
