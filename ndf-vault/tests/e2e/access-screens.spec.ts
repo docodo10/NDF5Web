@@ -155,7 +155,8 @@ test.describe("the settings", () => {
     await expect(digits).toHaveValue("8");
     await digits.fill("6");
     await page.locator("#settings-save").click();
-    await expect(page.locator("#settings-save")).toBeDisabled();
+    // Once saved there is nothing left to save: the bar that offered it goes away.
+    await expect(page.locator("#settings-save")).toHaveCount(0);
     await page.waitForTimeout(700);
     await page.reload();
     await expect(page.locator("#vault-main")).toBeVisible();
