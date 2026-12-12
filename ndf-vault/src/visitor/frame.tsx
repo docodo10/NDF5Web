@@ -6,7 +6,7 @@
  * confirm something was done.
  */
 import clsx from "clsx";
-import { Check } from "lucide-react";
+import { Check, Hourglass, ScrollText, UserCheck } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { VaultLockup } from "@/components/brand/Brand";
@@ -116,17 +116,48 @@ type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
  * to do. `wide` is for a card that holds a form with several fields.
  */
 export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, back }: { icon?: IconType; title: string; lead?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; back?: { label: string; onClick: () => void } }) {
+  // What the room is, said once beside every screen of the entrance: three things that are true of it, not a promise.
+  const assurances: [IconType, string, string][] = [
+    [UserCheck, t("Sur invitation", "By invitation"), t("Chaque accès est accordé par le propriétaire, personne par personne.", "Each access is granted by the owner, person by person.")],
+    [Hourglass, t("Pour un temps donné", "For a set time"), t("Une licence dit jusqu’où elle va, et jusqu’à quand.", "A license says how far it goes, and until when.")],
+    [ScrollText, t("Tout est consigné", "Everything is on record"), t("Chaque document ouvert est inscrit au journal, au nom de la personne qui l’ouvre.", "Each document opened is written to the log, under the name of whoever opens it.")],
+  ];
   return (
-    <div className="relative flex min-h-full flex-col items-center bg-subtle px-4 py-10">
-      {/* Whoever cannot read the page must be able to change its language before anything else. */}
-      <LanguageSwitch className="absolute right-4 top-4" />
-      <div className="my-auto flex w-full flex-col items-center">
-        <div className="mb-8">
-          <VaultLockup />
+    <div className="relative flex min-h-full flex-col bg-subtle lg:flex-row">
+      {/* The brand's own ground, as on the site: dark, with its warm gold. Beside the form on a wide screen, a band above it on a narrow one. */}
+      <aside data-entrance-brand className="relative shrink-0 overflow-hidden bg-[#0B0806] text-white lg:flex lg:w-[42%] lg:max-w-[560px] lg:flex-col lg:justify-between">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgba(197,160,101,0.20)_0%,rgba(197,160,101,0.05)_45%,transparent_72%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/60 to-transparent lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-auto lg:w-px lg:bg-gradient-to-b" />
+        <div className="relative flex items-center justify-between px-5 py-4 lg:px-12 lg:pt-12">
+          <VaultLockup onDark />
+          {/* Whoever cannot read the page must be able to change its language before anything else. */}
+          <LanguageSwitch className="lg:hidden" />
         </div>
-        <main id="visitor-main" className={clsx("w-full rounded-2xl border border-line bg-white p-6 shadow-menu sm:p-7", wide ? "max-w-[560px]" : "max-w-[420px]")}>
+        <div className="relative hidden px-12 lg:block">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C5A065]">NDF5 Productions</p>
+          <p className="mt-4 max-w-[400px] text-[32px] font-light leading-[1.18] tracking-[-0.025em] text-white">{t("Salle de documents confidentielle", "Confidential document room")}</p>
+          <ul className="mt-10 max-w-[380px] space-y-6">
+            {assurances.map(([Mark, name, says]) => (
+              <li key={name} className="flex gap-4">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#C5A065]/35 text-[#C5A065]">
+                  <Mark className="size-4" strokeWidth={1.5} />
+                </span>
+                <span>
+                  <span className="block text-[13.5px] font-medium text-white">{name}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-[19px] text-white/60">{says}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="relative hidden px-12 pb-10 text-[11.5px] tracking-[0.02em] text-white/40 lg:block">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
+      </aside>
+      <div className="relative flex min-h-0 flex-1 flex-col items-center px-4 py-8 lg:overflow-y-auto lg:py-12">
+        <LanguageSwitch className="absolute right-5 top-5 max-lg:hidden" />
+      <div className="my-auto flex w-full flex-col items-center">
+        <main id="visitor-main" className={clsx("w-full rounded-2xl border border-line bg-white p-6 shadow-menu sm:p-8", wide ? "max-w-[560px]" : "max-w-[440px]")}>
           {Icon && (
-            <span className="flex size-11 items-center justify-center rounded-xl bg-ink text-white">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-[#0B0806] text-[#C5A065]">
               <Icon className="size-5" strokeWidth={1.75} />
             </span>
           )}
@@ -144,7 +175,8 @@ export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, b
             {footer}
           </div>
         )}
-        <p className="mt-8 text-[11.5px] text-neutral-400">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
+        <p className="mt-8 text-[11.5px] text-neutral-400 lg:hidden">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
+      </div>
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
-import { Pin, PinOff, Plus } from "lucide-react";
+import { ChevronRight, Pin, PinOff, Plus } from "lucide-react";
 import { CloudArrowUpIcon, CompassIcon, FolderIcon, KanbanIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useAccess } from "@/lib/access/provider";
 import { useVault } from "@/lib/store";
 import { activeFiles, byCreatedDesc, byModifiedDesc } from "@/lib/selectors";
 import { formatSize } from "@/lib/format";
@@ -48,6 +49,9 @@ function ActionCard({ icon: Icon, label, hint, onClick }: { icon: PhosphorIcon; 
 }
 
 export function Home() {
+  const { waiting, recount } = useAccess();
+  // Coming home is when the count of what is waiting should be right.
+  useEffect(() => recount(), [recount]);
   const v = useVault();
   const active = useMemo(() => activeFiles(v.files), [v.files]);
   const [scope, setScope] = useState<Scope>("recent");
@@ -86,6 +90,24 @@ export function Home() {
         description={t("The New Drago Family — gestion des documents et de la production", "The New Drago Family — document and production management")}
         actions={<SampleNotice />}
       />
+
+      {/* What is waiting on the owner comes first: someone asked to come in, and only the owner can answer. */}
+      {waiting > 0 && (
+        <button
+          type="button"
+          data-home-waiting
+          onClick={() => v.navigate({ view: "access", tab: "requests" })}
+          className="mb-5 flex w-full items-center gap-4 rounded-2xl border border-line bg-white px-5 py-4 text-left shadow-xs transition-colors duration-150 hover:bg-subtle"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-[15px] font-semibold tabular-nums text-white">{waiting}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-ink">{t(waiting > 1 ? "Demandes d’accès en attente de votre décision" : "Demande d’accès en attente de votre décision", waiting === 1 ? "Request for access waiting for your decision" : "Requests for access waiting for your decision")}</span>
+            <span className="mt-0.5 block text-[12.5px] text-neutral-500">{t("Les plus importantes d’abord. Approuver, refuser ou poser une question prend un clic.", "The most important first. Approving, declining or asking a question takes one click.")}</span>
+          </span>
+          <span className="shrink-0 text-[13px] font-medium text-ink">{t("Voir les demandes", "Review")}</span>
+          <ChevronRight className="size-4 shrink-0 text-neutral-400" strokeWidth={1.75} />
+        </button>
+      )}
 
       <section aria-label={t("Actions rapides", "Quick actions")} data-tour="actions" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <ActionCard icon={CloudArrowUpIcon} label={t("Téléverser", "Upload")} hint="PDF, Office, images" onClick={() => v.openDialog({ type: "upload", folderId: null })} />

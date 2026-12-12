@@ -19,12 +19,13 @@ export function Ndf5Logo({ className, title = "NDF5 Productions" }: { className?
 }
 
 /** Sidebar lockup: red NDF5 mark + VAULT wordmark. */
-export function VaultLockup() {
+/** `onDark` is for a dark ground: the word and the rule between turn light. */
+export function VaultLockup({ onDark }: { onDark?: boolean } = {}) {
   return (
     <span className="flex items-center gap-2.5">
       <Ndf5Mark className="h-[18px] w-auto text-brand" />
-      <span className="h-4 w-px bg-neutral-300" aria-hidden />
-      <span className="text-[13px] font-semibold tracking-[0.18em] text-ink">VAULT</span>
+      <span className={onDark ? "h-4 w-px bg-white/25" : "h-4 w-px bg-neutral-300"} aria-hidden />
+      <span className={onDark ? "text-[13px] font-semibold tracking-[0.18em] text-white" : "text-[13px] font-semibold tracking-[0.18em] text-ink"}>VAULT</span>
     </span>
   );
 }

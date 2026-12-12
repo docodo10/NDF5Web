@@ -76,10 +76,12 @@ export function TopBar({ me, section, go, onSignOut }: { me: Me; section: Sectio
   );
   const icon = "size-4 text-neutral-500";
   return (
-    <header data-portal-bar className="shrink-0 border-b border-line bg-white">
+    <header data-portal-bar className="relative shrink-0 bg-[#0B0806]">
+      {/* The same ground as the entrance, and its line of gold: the room is one place, from the door in. */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/60 to-transparent" />
       <div className={clsx(PAGE, "flex h-14 items-center gap-2")}>
         <button type="button" onClick={() => go(HOME)} aria-label={t("NDF Vault — Accueil", "NDF Vault — Home")} className="-ml-1.5 flex h-9 items-center rounded-md px-1.5">
-          <VaultLockup />
+          <VaultLockup onDark />
         </button>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <LanguageSwitch className="!h-9" />
@@ -89,13 +91,13 @@ export function TopBar({ me, section, go, onSignOut }: { me: Me; section: Sectio
                 type="button"
                 data-account-menu
                 aria-label={t(`Menu du compte : ${name}`, `Account menu: ${name}`)}
-                className="flex h-9 items-center gap-2 rounded-lg pl-1 pr-1.5 transition-colors duration-150 hover:bg-fill data-[state=open]:bg-fill"
+                className="flex h-9 items-center gap-2 rounded-lg pl-1 pr-1.5 transition-colors duration-150 hover:bg-white/10 data-[state=open]:bg-white/10"
               >
-                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-[10.5px] font-semibold tracking-wide text-white">
+                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#C5A065]/50 bg-white/5 text-[10.5px] font-semibold tracking-wide text-[#E8D5B0]">
                   {initials(name)}
                 </span>
-                <span className="max-w-[180px] truncate text-[13px] font-medium text-ink max-sm:hidden">{name}</span>
-                <ChevronDown className="size-4 shrink-0 text-neutral-500" strokeWidth={1.75} />
+                <span className="max-w-[180px] truncate text-[13px] font-medium text-white max-sm:hidden">{name}</span>
+                <ChevronDown className="size-4 shrink-0 text-white/60" strokeWidth={1.75} />
               </button>
             </Dropdown.Trigger>
             <Dropdown.Portal>

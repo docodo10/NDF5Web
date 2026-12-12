@@ -10,6 +10,10 @@ test.describe("the access console", () => {
     await expect(page.locator("[data-waiting-badge]")).toHaveCount(0);
     await seedRequest(page, APPLICANTS.studio);
     await seedRequest(page, APPLICANTS.press);
+    // The vault's home page puts what is waiting on the owner first, one click from the queue.
+    await go(page, "files");
+    await go(page, "home");
+    await expect(page.locator("[data-home-waiting]")).toContainText("Requests for access waiting for your decision");
     await entry.click();
     await expect(page).toHaveURL(/#access$/);
     await expect(main(page).getByRole("heading", { level: 1 })).toHaveText("Access");
