@@ -186,7 +186,7 @@ describe("opening a document", () => {
     const { w, token } = await setUp();
     await publish(w, "open");
     // What a browser sends when the address is typed, followed from elsewhere, or put in an image or a frame: no header of ours.
-    const direct = await w.app.handle(new Request("https://vault.test/api/portal/documents/open/content", { headers: { authorization: `Bearer ${token}` } }));
+    const direct = await w.app.handle(new Request("https://vault.test/api/portal/documents/open/content", { headers: { authorization: `Bearer ${token}`, "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/130.0" } }));
     expect(direct.status).toBe(403);
     expect(await direct.text()).not.toContain("content of open");
     expect(await w.db.count("events", { action: "document.opened" })).toBe(0);

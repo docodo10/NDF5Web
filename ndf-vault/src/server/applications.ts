@@ -10,7 +10,7 @@
 import type { AccessSettings, Application, ApplicationStatusView, ApplyInput, Assessment, Challenge, LicenseTerms, LicenseTiming, ScorePart, ThreadMessage } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse, personName } from "./check";
-import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, nextNumber, personLabel, refuse, sendMail, unprovenMail, type Ctx } from "./core";
+import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, nextNumber, personLabel, placeAllowed, refuse, sendMail, unprovenMail, type Ctx } from "./core";
 import { hmac, randomId, sameText } from "./crypto";
 import type { ApplicationRow, ChallengeRow } from "./db";
 import { pick } from "./lang";
@@ -114,7 +114,7 @@ const decoy = (ctx: Ctx, email: string, lang: ApplyInput["lang"]): Promise<Chall
 
 export async function submitApplication(ctx: Ctx): Promise<Challenge> {
   const settings = await ctx.settings();
-  if (!settings.entrance.applyOpen) throw new HttpError(403, "closed");
+  if (!settings.entrance.applyOpen || settings.security.lockdown || !placeAllowed(ctx, settings.security)) throw new HttpError(403, "closed");
   await limit(ctx, "apply-ip", ctx.ipHash, 6, 3600);
   const { value, check } = readApply(ctx.body, settings);
   if (!check.ok) throw refuse.invalid(check.fields);

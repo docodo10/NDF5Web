@@ -10,10 +10,11 @@
  * is the caller who the route requires. Only then does the route's own code
  * run.
  */
-import type { Challenge, ErrorBody, Me, PublicInfo, VerifyResult } from "../access/contract";
+import type { Challenge, ErrorBody, Lang, Me, PublicInfo, VerifyResult } from "../access/contract";
+import type { PersonRow } from "./db";
 import { CSRF_HEADER, LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, normalizeEmail, parse, personName } from "./check";
-import { deviceLabel, fingerprint, HttpError, iso, limit, loadSettings, logEvent, mailboxOf, originOf, personLabel, readNote, refuse, sealHead, sendMail, tally, unprovenMail, writeNote, link, type Ctx, type Deps } from "./core";
+import { deviceLabel, fingerprint, HttpError, iso, limit, loadSettings, logEvent, mailboxOf, originOf, personLabel, placeAllowed, readNote, refuse, sealHead, sendMail, tally, unprovenMail, writeNote, link, type Ctx, type Deps } from "./core";
 import * as admin from "./admin";
 import { assessNow } from "./analysis";
 import * as applications from "./applications";
@@ -58,7 +59,7 @@ const text = (ctx: Ctx, field: string) => (typeof body(ctx)[field] === "string" 
 route("GET", "/api/public", "public", async (ctx): Promise<PublicInfo> => {
   const s = await ctx.settings();
   return {
-    service: "ndf-vault", demo: ctx.config.demo, title: s.entrance.title, intro: s.entrance.intro, applyOpen: s.entrance.applyOpen, closedNote: s.entrance.closedNote, keysEnabled: s.entrance.keysEnabled,
+    service: "ndf-vault", demo: ctx.config.demo, title: s.entrance.title, intro: s.entrance.intro, applyOpen: s.entrance.applyOpen, closedNote: s.entrance.closedNote, keysEnabled: s.entrance.keysEnabled, locked: s.security.lockdown,
     form: { fields: s.form.fields, categories: s.form.categories.map((c) => ({ ...c, points: 0 })), questions: s.form.questions, invitation: s.priority.invitations.some((i) => i.active) },
   };
 });
@@ -90,12 +91,14 @@ route("POST", "/api/auth/start", "public", async (ctx): Promise<Challenge> => {
   await limit(ctx, `signin-${returning}-day`, address, 20, 86_400);
 
   if (email === ctx.config.ownerEmail) return auth.startChallenge(ctx, "signin", email, lang, { role: "owner" }, { kind: "code.signin" });
+  const settings = await ctx.settings();
+  // The room is closed, or guests are not taken from where this request comes from: the form answers as it always does, and no code goes out.
+  if (settings.security.lockdown || !placeAllowed(ctx, settings.security)) return auth.startChallenge(ctx, "signin", email, lang, { decoy: true }, null);
   const person = await auth.findPerson(ctx, email);
   const license = person?.blocked ? null : await auth.bestLicense(ctx, email, person?.id ?? null);
   if (license) return auth.startChallenge(ctx, "signin", email, person ? asLang(person.lang) : lang, { role: "guest" }, { kind: "code.signin", data: { name: person?.name || license.holder_name } });
 
   // Nothing opens for this address. The form answers as it always does; the address itself is told, once a day at most.
-  const settings = await ctx.settings();
   if (settings.security.tellUnknown && !person?.blocked && (await tally(ctx, `none:${address}`, 86_400)) === 1 && (await unprovenMail(ctx))) {
     await sendMail(ctx, "signin.none", email, lang, { link: link(ctx.config, "apply") });
   }
@@ -105,7 +108,7 @@ route("POST", "/api/auth/start", "public", async (ctx): Promise<Challenge> => {
 /** Starts using a license key: the key is checked, then the address is proven with a code, as for any sign-in. */
 route("POST", "/api/auth/redeem", "public", async (ctx): Promise<Challenge> => {
   const settings = await ctx.settings();
-  if (!settings.entrance.keysEnabled) throw new HttpError(403, "closed");
+  if (!settings.entrance.keysEnabled || settings.security.lockdown || !placeAllowed(ctx, settings.security)) throw new HttpError(403, "closed");
   await limit(ctx, "redeem-ip", ctx.ipHash, 10, 3600);
   const check = new Check();
   const email = check.email(ctx.body, "email");
@@ -123,6 +126,20 @@ route("POST", "/api/auth/redeem", "public", async (ctx): Promise<Challenge> => {
   return auth.startChallenge(ctx, "redeem", email, asLang(body(ctx).lang), { licenseId: license.id, name, company }, { kind: "code.redeem" });
 });
 
+/**
+ * Tells a person that their access was just used from a browser that had not
+ * signed in with it before. Someone who reads another's mail can get a code:
+ * this is how the person finds out. Not for a first sign-in, which is new by
+ * definition, nor where there are no cookies to know a browser by.
+ */
+async function newBrowserNotice(ctx: Ctx, person: PersonRow, lang: Lang): Promise<void> {
+  if (ctx.config.allowBearer || !person.last_seen_at) return;
+  if (!(await ctx.settings()).security.notifyNewDevice || (await auth.knownBrowser(ctx, person.email))) return;
+  const where = [ctx.device, ctx.country].filter(Boolean).join(" · ");
+  await sendMail(ctx, "signin.new_device", person.email, lang, { name: person.name, lines: where ? [where] : [] });
+  await logEvent(ctx, { action: "auth.new_browser", severity: "notice", actor: { type: person.email === ctx.config.ownerEmail ? "owner" : "guest", id: person.id, label: personLabel(person) }, detail: { device: ctx.device, country: ctx.country } });
+}
+
 /** Gives the code. What happens next depends on what the code was for. */
 route("POST", "/api/auth/verify", "public", async (ctx): Promise<VerifyResult> => {
   const challenge = await auth.redeemChallenge(ctx, text(ctx, "challengeId"), text(ctx, "code"));
@@ -133,6 +150,7 @@ route("POST", "/api/auth/verify", "public", async (ctx): Promise<VerifyResult> =
   if (challenge.purpose === "signin" && payload.role === "owner" && challenge.email === ctx.config.ownerEmail) {
     const person = await auth.upsertPerson(ctx, challenge.email, { lang }, "owner");
     const stage = await auth.ownerStage(ctx, person.id);
+    await newBrowserNotice(ctx, person, lang);
     await auth.createSession(ctx, person, "owner", null, stage);
     ctx.person = person;
     ctx.session = await sessionJustCreated(ctx, person.id);
@@ -158,6 +176,7 @@ route("POST", "/api/auth/verify", "public", async (ctx): Promise<VerifyResult> =
   if (!person || person.blocked || !license) throw new HttpError(403, "license_invalid");
   license = await auth.activateLicense(ctx, license, person);
   if (auth.effectiveStatus(license, ctx.iso) !== "active") throw new HttpError(403, "license_invalid");
+  await newBrowserNotice(ctx, person, asLang(person.lang));
   await auth.createSession(ctx, person, "guest", license, "ready");
   // What "new since your last visit" is measured from moves forward at each sign-in.
   await ctx.db.update("people", { id: person.id }, { seen_before_at: person.last_seen_at, last_seen_at: ctx.iso });
@@ -370,6 +389,8 @@ async function context(deps: Deps, req: Request, url: URL, params: Record<string
     // The address the request came from is only ever kept as a stand-in.
     ipHash: await fingerprint(deps.config, "ip", originOf(req.headers.get("cf-connecting-ip") ?? "local")),
     country: (req.headers.get("cf-ipcountry") ?? "").slice(0, 2).toUpperCase().replace(/[^A-Z]/g, ""),
+    // The network in front of the server names the Tor network as a country of its own.
+    tor: (req.headers.get("cf-ipcountry") ?? "").toUpperCase() === "T1",
     device: deviceLabel(req.headers.get("user-agent")),
     settings: () => (settings ??= loadSettings(deps.db, deps.config.secret)),
     session: null, person: null, license: null, cookie: null, token: null,

@@ -99,6 +99,7 @@ export const MAIL_KIND: Record<MailKind, string> = localized({
   "license.extended": ["Licence prolongée", "License extended"],
   "question.answered": ["Réponse à une question", "Answer to a question"],
   "signin.none": ["Aucun accès pour cette adresse", "No access for this address"],
+  "signin.new_device": ["Connexion depuis un nouveau navigateur", "Sign-in from a new browser"],
   "owner.application": ["Nouvelle demande (au propriétaire)", "New request (to the owner)"],
   "owner.reply": ["Réponse d’un demandeur (au propriétaire)", "Applicant’s answer (to the owner)"],
   "owner.question": ["Question d’un invité (au propriétaire)", "Guest’s question (to the owner)"],

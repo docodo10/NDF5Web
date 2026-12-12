@@ -17,7 +17,7 @@
  */
 import type { Agreement, Challenge, Device, Lang, LicenseStatus, LicenseView, Me, MailKind, OwnerSecurity } from "../access/contract";
 import { isRecord, parse } from "./check";
-import { addDays, fingerprint, HttpError, iso, limit, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
+import { addDays, fingerprint, HttpError, iso, limit, logEvent, personLabel, placeAllowed, refuse, sendMail, tally, type Ctx } from "./core";
 import { hmac, normalizeRecoveryCode, otpauthUri, randomDigits, randomId, randomRecoveryCode, randomToken, sameText, seal, totpSecret, totpVerify, unseal } from "./crypto";
 import type { ChallengeRow, LicenseRow, OwnerAuthRow, PersonRow, SessionRow } from "./db";
 import type { MailData } from "./mail";
@@ -157,6 +157,8 @@ const ALERTS: Record<string, { fr: string; en: string }> = {
   capture_key: { fr: "Touche de capture d’écran pendant une consultation", en: "Screen-capture key during a consultation" },
   totp_wrong: { fr: "Codes d’authentification erronés pour le propriétaire", en: "Wrong authenticator codes for the owner" },
   ended_license: { fr: "Tentative d’accès avec une licence terminée", en: "Access attempted with an ended license" },
+  session_moved: { fr: "Session utilisée depuis un autre navigateur que celui qui l’a ouverte", en: "Session used from a browser other than the one that opened it" },
+  open_cap: { fr: "Limite quotidienne de documents atteinte", en: "Daily limit of documents reached" },
 };
 
 /** Wrong second-step codes the owner's account takes in a day before it stops listening until the next. */
@@ -250,11 +252,20 @@ export async function authenticate(ctx: Ctx): Promise<void> {
   if (!session || !alive(session, ctx)) return;
   const person = await ctx.db.get("people", { id: session.person_id });
   if (!person || person.blocked) return;
+  const { security } = await ctx.settings();
+  // A session is used from the kind of browser it was opened in. From another, it has most likely been copied: it ends there, and the owner is told.
+  if (security.bindSession && session.device && ctx.device && session.device !== ctx.device) {
+    await ctx.db.update("sessions", { id: session.id, revoked_at: null }, { revoked_at: ctx.iso });
+    await raiseAlert(ctx, "session_moved", personLabel(person), { opened: session.device, used: ctx.device, country: ctx.country }, { type: "person", id: person.id, label: personLabel(person) });
+    return;
+  }
   let license: LicenseRow | null = null;
   if (session.role === "owner") {
     // Whoever owns the room is whoever the configuration names. A change there ends the old owner's sessions.
     if (person.email !== ctx.config.ownerEmail) return;
   } else {
+    // While the room is closed, or from a place guests are not taken from, a guest's session opens nothing. It is not ended: it works again when the room does.
+    if (security.lockdown || !placeAllowed(ctx, security)) return;
     license = session.license_id ? await ctx.db.get("licenses", { id: session.license_id }) : null;
     if (!license || effectiveStatus(license, ctx.iso) !== "active") {
       if (license) await noteEndedLicense(ctx, person, license);

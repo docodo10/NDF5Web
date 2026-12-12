@@ -97,6 +97,15 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
   await limit(ctx, "open", license.id, 600, 3600);
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
   const target = doc ? { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } : undefined;
+  // The owner's own ceiling on what one license opens in a day: past it nothing more opens until tomorrow, however valid the license.
+  const cap = (await ctx.settings()).security.maxOpensPerDay;
+  if (cap > 0) {
+    const today = await tally(ctx, `opens-day:${license.id}`, 86_400);
+    if (today > cap) {
+      if (today === cap + 1) await raiseAlert(ctx, "open_cap", personLabel(person), { limit: cap, license: license.number }, { type: "license", id: license.id, label: license.number });
+      throw new HttpError(429, "rate_limited", "the day's limit of documents is reached", { retryAfter: 86_400 - (Math.floor(ctx.now / 1000) % 86_400) });
+    }
+  }
   if (!doc || !visible(doc, license, scope(license, await ctx.db.find("folders")))) {
     if (doc) await logEvent(ctx, { action: "document.refused", severity: "notice", target, detail: { level: doc.level, licenseLevel: license.level } });
     throw refuse.notFound();

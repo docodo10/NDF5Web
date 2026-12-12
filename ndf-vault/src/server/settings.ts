@@ -14,7 +14,7 @@ export const SAMPLE_VERSION = "sample";
 
 export const MAIL_KINDS: MailKind[] = [
   "code.signin", "code.apply", "code.redeem", "apply.received", "apply.approved", "apply.declined", "apply.info", "license.issued", "license.expiring", "license.expired", "license.suspended", "license.revoked", "license.extended",
-  "question.answered", "signin.none", "owner.application", "owner.reply", "owner.question", "owner.alert", "owner.digest",
+  "question.answered", "signin.none", "signin.new_device", "owner.application", "owner.reply", "owner.question", "owner.alert", "owner.digest",
 ];
 
 /** The messages whose subject and opening the owner may rewrite: the ones guests receive. */
@@ -93,7 +93,7 @@ export function defaultSettings(): AccessSettings {
       digest: "weekly",
       ownerLang: "en",
     },
-    security: { codeDigits: 8, codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: false, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0 },
+    security: { codeDigits: 8, codeMinutes: 10, codeAttempts: 5, guestSessionDays: 7, ownerSessionHours: 12, ownerIdleMinutes: 30, tellUnknown: false, alertOpensPerHour: 40, alertWrongCodes: 5, keepLogDays: 0, lockdown: false, notifyNewDevice: true, bindSession: true, countryMode: "any", countries: [], blockTor: false, maxOpensPerDay: 0 },
     ai: { assess: true, weight: 30 },
   };
 }
@@ -267,6 +267,14 @@ export function readSettings(input: unknown): { settings: AccessSettings; check:
     alertOpensPerHour: c.int(s, "alertOpensPerHour", { min: 5, max: 1000, fallback: d.security.alertOpensPerHour }),
     alertWrongCodes: c.int(s, "alertWrongCodes", { min: 3, max: 50, fallback: d.security.alertWrongCodes }),
     keepLogDays: c.int(s, "keepLogDays", { min: 0, max: 3650, fallback: d.security.keepLogDays }),
+    lockdown: c.bool(s, "lockdown", d.security.lockdown),
+    notifyNewDevice: c.bool(s, "notifyNewDevice", d.security.notifyNewDevice),
+    bindSession: c.bool(s, "bindSession", d.security.bindSession),
+    countryMode: c.oneOf(s, "countryMode", ["any", "allow", "block"] as const, d.security.countryMode),
+    // Two letters each, as the network names countries; anything else is dropped rather than kept to match nothing.
+    countries: [...new Set((isRecord(s) && Array.isArray(s.countries) ? s.countries : []).filter((x): x is string => typeof x === "string").map((x) => x.trim().toUpperCase()).filter((x) => /^[A-Z]{2}$/.test(x)))].slice(0, 250),
+    blockTor: c.bool(s, "blockTor", d.security.blockTor),
+    maxOpensPerDay: c.int(s, "maxOpensPerDay", { min: 0, max: 100_000, fallback: d.security.maxOpensPerDay }),
   }));
 
   const ai = check.inside(input, "ai", (s, c) => ({ assess: c.bool(s, "assess", d.ai.assess), weight: c.int(s, "weight", { min: 0, max: 50, fallback: d.ai.weight }) }));

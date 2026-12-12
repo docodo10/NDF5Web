@@ -122,6 +122,12 @@ function write(kind: MailKind, lang: Lang, d: MailData): Parts {
       };
     case "question.answered":
       return { subject: L("Une réponse à votre question", "An answer to your question"), intro: L(`Voici la réponse à votre question « ${d.subject} » :`, `Here is the answer to your question “${d.subject}”:`), lines: said, action: L("Ouvrir NDF Vault", "Open NDF Vault") };
+    case "signin.new_device":
+      return {
+        subject: L("Nouvelle connexion à votre accès NDF Vault", "New sign-in to your NDF Vault access"),
+        intro: L("Votre accès à NDF Vault vient d’être utilisé depuis un navigateur qui ne s’y était jamais connecté.", "Your access to NDF Vault was just used from a browser that had not signed in with it before."),
+        lines: [...(d.lines ?? []), L("Si c’était vous, il n’y a rien à faire. Sinon, répondez à ce message sans attendre : l’accès pourra être coupé.", "If this was you, there is nothing to do. If it was not, reply to this message right away: the access can be cut.")],
+      };
     case "signin.none":
       return {
         subject: L("Aucun accès à NDF Vault pour cette adresse", "No access to NDF Vault for this address"),

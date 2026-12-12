@@ -111,6 +111,8 @@ export interface Ctx {
   cookie: string | null;
   /** The session token behind that cookie ("" when it is being cleared). Only handed back where a header may carry it. */
   token: string | null;
+  /** True when the request came through the Tor network, as the network in front of the server reports it. */
+  tor?: boolean;
   /** A second cookie to set: the one that tells a browser someone signed in from apart from a stranger's. */
   known?: string | null;
   /** The last entry this request wrote to the log, so that its next one need not ask the database where the chain stands. */
@@ -231,6 +233,18 @@ export function originOf(ip: string): string {
 
 /** An address as the counters know it: what follows a "+" names the same mailbox, and is left out. */
 export const mailboxOf = (email: string) => email.replace(/\+[^@]*(?=@)/, "");
+
+/**
+ * Whether the owner's rules let a guest come from where this request comes
+ * from. Where the country is not known, a list of countries allowed refuses
+ * and a list of countries refused lets through. The owner is never asked.
+ */
+export function placeAllowed(ctx: Pick<Ctx, "country" | "tor">, security: AccessSettings["security"]): boolean {
+  if (security.blockTor && ctx.tor) return false;
+  if (security.countryMode === "allow") return security.countries.includes(ctx.country);
+  if (security.countryMode === "block") return !security.countries.includes(ctx.country);
+  return true;
+}
 
 /** How many messages a day may go to addresses nobody has proven theirs. Past it, strangers wait; codes for people the room knows still go out. */
 const UNPROVEN_MAIL_PER_DAY = 40;

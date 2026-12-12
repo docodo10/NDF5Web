@@ -309,6 +309,7 @@ export type MailKind =
   | "license.extended"
   | "question.answered"
   | "signin.none"
+  | "signin.new_device"
   | "owner.application"
   | "owner.reply"
   | "owner.question"
@@ -379,6 +380,24 @@ export interface AccessSettings {
     alertWrongCodes: number;
     /** How many days the log keeps its entries; 0 keeps them all. */
     keepLogDays: number;
+    /**
+     * The room is closed, at once: no guest gets in or stays in, no request and
+     * no key is taken. The owner still signs in. Guests' licenses are left as
+     * they are: opening the room again lets them back.
+     */
+    lockdown: boolean;
+    /** Tell a person by email when their access is used from a browser that has not signed in with it before. */
+    notifyNewDevice: boolean;
+    /** A session only works from the kind of browser it was opened in: used from another, it is ended and the owner is alerted. */
+    bindSession: boolean;
+    /** Where guests may come from: anywhere, only the countries listed, or anywhere but the countries listed. The owner is never held to this. */
+    countryMode: "any" | "allow" | "block";
+    /** Two-letter country codes, "CA", "US"… */
+    countries: string[];
+    /** Refuse guests who come through the Tor network. */
+    blockTor: boolean;
+    /** Documents one license may open in a day; 0 for no limit. Past it, nothing more opens until the next day, and the owner is alerted. */
+    maxOpensPerDay: number;
   };
   ai: {
     /** Let the AI read each new request and advise. */
@@ -658,6 +677,8 @@ export interface PublicInfo {
   closedNote: Bi;
   keysEnabled: boolean;
   form: ApplyForm;
+  /** True while the owner has closed the room: nobody but the owner gets in for now. */
+  locked: boolean;
 }
 
 export interface Challenge {
