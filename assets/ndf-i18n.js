@@ -122,7 +122,41 @@
     });
   }
 
+  // Lines made of items separated by " · " (data-ndf-items): each item is kept whole, so a line
+  // only breaks between items; on phones each item gets its own line (styles in ndf-trademark.css).
+  function itemize(el) {
+    if (el.querySelector(".ndf-item")) return;
+    var parts = el.innerHTML.trim().split(/\s+·\s+/);
+    if (parts.length < 2) return;
+    el.innerHTML = parts.map(function (t, i) {
+      return '<span class="ndf-item">' + t.trim() + (i < parts.length - 1 ? '<span class="ndf-sep">\u00a0·</span>' : '') + '</span>';
+    }).join(" ");
+  }
+  // Paragraphs marked data-ndf-sentences: each sentence starts on its own line.
+  function sentences(el) {
+    if (el.querySelector(".ndf-sentence")) return;
+    var t = el.innerHTML.trim();
+    var parts = t.replace(/([.!?])\s+(?=[A-ZÀ-ÖØ-Þ¿¡])/g, "$1\u0001").replace(/。/g, "。\u0001")
+      .split("\u0001").filter(function (x) { return x.trim(); });
+    if (parts.length < 2) return;
+    el.innerHTML = parts.map(function (x) { return '<span class="ndf-sentence">' + x.trim() + '</span>'; }).join(" ");
+  }
+  function itemizeAll() {
+    document.querySelectorAll("[data-ndf-sentences]").forEach(function (el) {
+      sentences(el);
+      if (el.__ndfSent || !window.MutationObserver) return;
+      el.__ndfSent = true;
+      new MutationObserver(function () { sentences(el); }).observe(el, { childList: true });
+    });
+    document.querySelectorAll("[data-ndf-items]").forEach(function (el) {
+      itemize(el);
+      if (el.__ndfItems || !window.MutationObserver) return;
+      el.__ndfItems = true;
+      new MutationObserver(function () { itemize(el); }).observe(el, { childList: true });
+    });
+  }
+
   // Never leave text hidden: reveal after the page has applied its language, or after 1.5 s at most.
-  document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { applyCommon(); window.NDF_I18N.ready(); }, 0); });
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { applyCommon(); itemizeAll(); window.NDF_I18N.ready(); }, 0); });
   setTimeout(window.NDF_I18N.ready, 1500);
 })();

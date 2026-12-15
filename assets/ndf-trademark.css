@@ -147,3 +147,15 @@ html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", mon
 .ndf-path-l2-kicker { font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(244, 239, 231, .6); margin-bottom: .8rem; }
 .ndf-path-l2-link { display: inline-block; padding: .7rem 1.4rem; background: #c7a267; color: #0b0806; font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
 .ndf-path-l2-link:hover { background: #f4efe7; }
+
+/* Home hero: balanced lines for the logline; the format and status lines break only between items,
+   and on phones each item gets its own line */
+[data-i18n="hero_logline"] { text-wrap: balance; }
+[data-ndf-items] { text-wrap: balance; }
+[data-ndf-items] .ndf-item { white-space: nowrap; }
+@media (max-width: 767px) {
+  [data-ndf-items] .ndf-item { display: block; white-space: normal; text-wrap: balance; }
+  [data-ndf-items] .ndf-item + .ndf-item { margin-top: .35em; }
+  [data-ndf-items] .ndf-sep { display: none; }
+}
+[data-ndf-sentences] .ndf-sentence { display: block; text-wrap: balance; }
