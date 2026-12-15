@@ -67,12 +67,14 @@
     host.className += " ndf-paths";
     var row = el("div", "ndf-paths-row");
     row.appendChild(el("span", "ndf-paths-label", t("path_bar_label")));
+    var choices = el("div", "ndf-paths-choices");
+    row.appendChild(choices);
     ORDER.forEach(function (p) {
       var b = el("button", "ndf-paths-btn" + (p === active ? " is-active" : ""), t("path_" + p));
       b.type = "button";
       b.setAttribute("aria-pressed", p === active ? "true" : "false");
       b.addEventListener("click", function () { set(p === active ? null : p); renderBar(); markSections(); });
-      row.appendChild(b);
+      choices.appendChild(b);
     });
     host.appendChild(row);
     if (!active) return;

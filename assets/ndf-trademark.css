@@ -160,3 +160,22 @@ html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", mon
   [data-ndf-items] .ndf-sep { display: none; }
 }
 [data-ndf-sentences] .ndf-sentence { display: block; text-wrap: balance; }
+
+/* Home hero, simplified (Dec. 15): gold for small labels, paper white for text, red only in the title.
+   Path choices are plain text links instead of boxes. */
+.ndf-balance { text-wrap: balance; }
+#ndf-paths .ndf-paths { gap: 1rem; }
+#ndf-paths .ndf-paths-row { flex-direction: column; gap: .8rem; }
+#ndf-paths .ndf-paths-label { color: #c7a267; letter-spacing: .3em; }
+#ndf-paths .ndf-paths-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.6rem; }
+#ndf-paths .ndf-paths-btn {
+  border: 0; background: none; padding: .2rem 0; color: rgba(244, 239, 231, .8);
+  border-bottom: 1px solid rgba(244, 239, 231, .25); letter-spacing: .14em;
+}
+#ndf-paths .ndf-paths-btn:hover, #ndf-paths .ndf-paths-btn:focus-visible { background: none; color: #c7a267; border-bottom-color: #c7a267; }
+#ndf-paths .ndf-paths-btn.is-active { background: none; color: #c7a267; border-bottom-color: #c7a267; }
+#ndf-paths .ndf-paths-clear { border: 0; background: none; padding: .2rem 0; color: rgba(244, 239, 231, .55); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  #ndf-paths .ndf-paths-choices { flex-direction: column; align-items: center; gap: .75rem; }
+}
+html[lang^="ja"] #ndf-paths .ndf-paths-btn { letter-spacing: .06em; }
