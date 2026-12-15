@@ -39,6 +39,7 @@
 <head>
   <meta name="ndf-route-locale" content="en">
   <script src="assets/ndf-i18n.js"></script>
+  <script src="assets/ndf-paths.js" defer></script>
   <link rel="canonical" href="https://www.ndf5.com/">
   <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/">
   <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/index.fr.html">
@@ -434,6 +435,19 @@
         Franchise Saga <br>
       </p>
 
+      <!-- Format, logline and status (text in i18n/<lang>.js) -->
+      <p class="reveal delay-500 text-xs md:text-sm font-mono uppercase tracking-[0.2em] text-ndf-gold/90 max-w-3xl mb-6" data-i18n="hero_format">
+        A crime-family saga · Five two-part films + five series seasons · Story years 2005–2009 and 2044
+      </p>
+      <p class="reveal delay-500 text-base md:text-lg text-ndf-paper/90 max-w-2xl font-light leading-relaxed mb-6" data-i18n="hero_logline">
+        In 2005 California, Don Domenico Drago rules the wealthiest criminal family ever.
+      </p>
+      <p class="reveal delay-700 text-[11px] md:text-xs font-mono uppercase tracking-[0.2em] text-white/60 mb-10" data-i18n="hero_status">
+        In development and pre-packaging · Production Blitz 1 targeted for 2029 · Montréal, Canada
+      </p>
+      <!-- Reader paths (assets/ndf-paths.js) -->
+      <div id="ndf-paths" class="reveal delay-700 w-full max-w-4xl mb-12"></div>
+
       <!-- “Press” strip (placeholder logos as text) I could add media articles link at the end of the 4 lines before span -->
       <div
         class="reveal delay-700 flex flex-wrap justify-center gap-8 md:gap-16 items-center opacity-40 mb-16 grayscale text-ndf-paper">
@@ -455,8 +469,8 @@
         <!-- Key logline (translated by i18n key "logline") -->
         <h2 class="reveal text-3xl md:text-5xl lg:text-6xl font-serif font-medium tracking-tight leading-tight mb-12"
           data-i18n="logline">
-          "Across five annual chapters set in the 2000s, a lavish criminal dynasty tests the limits of conscience and
-          ambition."
+          Across five annual chapters set in the 2000s, a lavish criminal dynasty tests the limits of conscience and
+          ambition.
         </h2>
 
         <p class="reveal delay-100 text-lg md:text-xl text-ndf-deep font-light leading-relaxed max-w-2xl mb-12 balance"
@@ -486,10 +500,19 @@
           <span class="ndf-mark" lang="en">The Hyperbolic <span class="ndf-mark-tail">Society<sup class="ndf-mark-symbol">™</sup></span></span> defines our world today. NDF traces its birth from 2005, when accelerating technology, global finance, consumer markets and an increasingly permissive society began pushing ambition, power and wealth beyond traditional limits.
         </p>
        
-        <p class="reveal delay-100 text-lg md:text-xl text-ndf-deep font-light leading-relaxed max-w-2xl mb-12 balance"
-          data-i18n="saga_subtitle3">
-          An original standalone IP conceived as a large-scale, multi-platform crime saga.
-        </p>
+        <!-- What is already written (text in i18n/<lang>.js) -->
+        <div class="reveal delay-100 w-full max-w-2xl mb-12 text-left border border-ndf-deep/15 bg-white/60 px-6 py-5">
+          <p class="text-xs font-mono uppercase tracking-[0.25em] text-ndf-gold mb-3" data-i18n="written_title">What is already written</p>
+          <ul class="space-y-1.5 text-sm md:text-base text-ndf-deep/90 leading-relaxed list-disc pl-5">
+            <li data-i18n="written_1">Novel manuscript, story year 2005</li>
+            <li data-i18n="written_2">Feature screenplays, story years 2005 and 2006 (Parts 1 and 2)</li>
+            <li data-i18n="written_3">Season 1 episode scripts</li>
+            <li data-i18n="written_4">Character bible and five-year storyline</li>
+            <li data-i18n="written_5">Production schedule and financial model for Production Blitz 1</li>
+            <li data-i18n="written_6">U.S. Copyright Office registrations (2025)</li>
+          </ul>
+          <a href="#contact" class="mt-4 inline-block text-xs font-mono uppercase tracking-widest text-ndf-deep hover:text-ndf-gold" data-i18n="written_cta">Available under NDA → Request access</a>
+        </div>
         
         <!-- Saga CTA (same style as Business) -->
         <div class="mt-3 mb-10">
@@ -679,11 +702,6 @@
           data-i18n="characters_title">
           Key Characters
         </span>
-
-        <h2 class="reveal text-3xl md:text-5xl lg:text-6xl font-serif italic font-medium tracking-tight leading-tight"
-          data-i18n="characters_subtitle">
-          Choose Your Favorite Character.<br> Will You Win or Lose?
-        </h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-12 lg:gap-8 lg:max-w-6xl lg:mx-auto">
@@ -1155,6 +1173,65 @@
           Learn More
         </button>
       </div>
+    </div>
+  </section>
+
+  <!-- WHAT EACH PARTY BRINGS (text in i18n/<lang>.js; amounts stay under NDA) -->
+  <section id="parties" class="bg-ndf-deep text-ndf-paper py-24 md:py-32 px-6 md:px-12 border-t border-white/5 scroll-mt-24">
+    <div class="container mx-auto max-w-6xl">
+      <div class="reveal text-center mb-12">
+        <p class="text-2xl font-mono font-bold tracking-widest uppercase text-ndf-gold mb-6" data-i18n="parties_kicker">Transparency</p>
+        <h2 class="font-serif text-3xl md:text-5xl leading-tight" data-i18n="parties_title">What each party brings</h2>
+        <p class="mt-5 max-w-3xl mx-auto text-base md:text-lg text-ndf-paper/80 leading-relaxed" data-i18n="parties_intro">Every party makes an effort. Here, for everyone, is what each one brings, accepts, and shares in.</p>
+      </div>
+      <div class="reveal delay-100">
+        <div class="hidden md:grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-6 pb-3 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
+          <p data-i18n="parties_col_party">Party</p><p data-i18n="parties_col_brings">Brings</p><p data-i18n="parties_col_accepts">Accepts</p><p data-i18n="parties_col_shares">Shares in</p>
+        </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_studio_name">Studio</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_studio_brings">Equity anchor, production oversight, theatrical distribution and marketing</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_studio_accepts">Commits to two story years at once, with the next blitz as a planned continuation; the IP stays with its owner</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_studio_shares">Distribution fees, non-streaming revenues, a share of IP fees</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_streamer_name">Streamer</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_streamer_brings">A license for the films and seasons; the contract backs the production financing</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_streamer_accepts">Commits to six titles at once instead of one at a time</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_streamer_shares">Streaming rights to a five-year franchise with annual releases</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_usprod_name">U.S. producer</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_usprod_brings">Packaging, casting, U.S. and international units; leads the US-Global tandem</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_usprod_accepts">Reduced fees, with the difference counted toward participation</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_usprod_shares">Producer fees and profit participation</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_caprod_name">Canadian producer</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_caprod_brings">Montréal production, incentives, local crews, lender reporting</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_caprod_accepts">Same terms as the U.S. producer</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_caprod_shares">Producer fees and profit participation</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_cast_name">Cast</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_cast_brings">Performances over one concentrated year per blitz; key roles across the saga, with an exit option</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_cast_accepts">Reasonable upfront fees</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_cast_shares">Meaningful performance and profit participation</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_directors_name">Directors, showrunners, TV directors</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_directors_brings">Creative leadership of the two tandems</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_directors_accepts">Same model as the cast</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_directors_shares">Same model as the cast</span></p>
+          </div>
+          <div class="grid md:grid-cols-[1.1fr_1.6fr_1.6fr_1.4fr] gap-2 md:gap-6 py-5 border-t border-white/10">
+            <p class="font-serif text-lg text-ndf-gold" data-i18n="parties_ndf5_name">NDF5 and the creator</p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_brings">Brings</span><span data-i18n="parties_ndf5_brings">The IP, novel, screenplays, episode scripts, bibles, financial model, and packaging work</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_accepts">Accepts</span><span data-i18n="parties_ndf5_accepts">Development contributed in kind; a modest producer fee</span></p>
+            <p class="text-sm text-ndf-paper/85 leading-relaxed"><span class="md:hidden font-mono text-[10px] uppercase tracking-widest text-white/50 block" data-i18n="parties_col_shares">Shares in</span><span data-i18n="parties_ndf5_shares">IP economics and profit participation</span></p>
+          </div>
+      </div>
+      <p class="reveal mt-8 text-center text-sm text-white/60 font-mono uppercase tracking-widest" data-i18n="parties_note">Amounts and terms are shared under NDA.</p>
     </div>
   </section>
 
@@ -1686,6 +1763,7 @@
     function openCtaPortal(key) {
       const cfg = CTA_PORTALS[key];
       if (!cfg) return;
+      if (window.NDF_PATHS && window.NDF_PATHS.active()) { window.location.href = withLang(cfg.href); return; }
 
       const lang = getSiteLang();
       const isFR = (lang || "").toLowerCase().startsWith("fr");

@@ -118,3 +118,29 @@ html[lang^="ja"] .italic, html[lang^="ja"] em, html[lang^="ja"] i { font-style: 
 html[lang^="ja"] .uppercase { letter-spacing: .08em; }
 html[lang^="ja"] .ndf-mark { font-family: "Playfair Display", "Noto Serif JP", serif; }
 html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", monospace; }
+
+/* ---- Reader paths (assets/ndf-paths.js) ---- */
+.ndf-paths { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+.ndf-paths-row, .ndf-paths-routewrap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .6rem; }
+.ndf-paths-label { font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(244, 239, 231, .65); }
+.ndf-paths-btn, .ndf-paths-clear {
+  font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: .45rem .8rem; border: 1px solid rgba(199, 162, 103, .55); color: #f4efe7; background: rgba(255, 255, 255, .04);
+  transition: background .2s, color .2s;
+}
+.ndf-paths-btn:hover, .ndf-paths-btn:focus-visible { background: rgba(199, 162, 103, .2); outline: none; }
+.ndf-paths-btn.is-active { background: #c7a267; color: #0b0806; border-color: #c7a267; }
+.ndf-paths-clear { border-color: rgba(244, 239, 231, .3); color: rgba(244, 239, 231, .75); }
+.ndf-paths-route { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .9rem; margin: 0; padding: 0; list-style: none; }
+.ndf-paths-route a { color: #c7a267; font-size: .82rem; text-decoration: none; border-bottom: 1px solid rgba(199, 162, 103, .4); }
+.ndf-paths-route a:hover { color: #f4efe7; }
+.ndf-path-mark {
+  display: table; margin: 0 auto 1.5rem; padding: .3rem .75rem; border: 1px solid #c7a267; color: #c7a267;
+  font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+}
+.ndf-path-next { display: table; margin: 2.5rem auto 0; text-decoration: none; }
+.ndf-path-next:hover { background: #c7a267; color: #0b0806; }
+.ndf-path-l2 { padding: 2.5rem 1.5rem; text-align: center; background: #0b0806; color: #f4efe7; border-top: 1px solid rgba(199, 162, 103, .35); }
+.ndf-path-l2-kicker { font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(244, 239, 231, .6); margin-bottom: .8rem; }
+.ndf-path-l2-link { display: inline-block; padding: .7rem 1.4rem; background: #c7a267; color: #0b0806; font-family: "JetBrains Mono", "Noto Sans JP", monospace; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.ndf-path-l2-link:hover { background: #f4efe7; }
