@@ -67,3 +67,54 @@ html[lang^="fr"] .ndf-locale-fr {
 }
 
 
+
+/* ---- Languages (assets/ndf-i18n.js) ---- */
+html.ndf-i18n-pending body [data-i18n] { visibility: hidden; }
+
+.ndf-lang-menu {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  min-width: 10.5rem;
+  padding: .35rem;
+  background: rgba(11, 8, 6, .96);
+  border: 1px solid rgba(199, 162, 103, .45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  font-family: Manrope, "Noto Sans JP", sans-serif;
+}
+.ndf-lang-menu a {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .55rem .8rem;
+  color: #f4efe7;
+  font-size: .82rem;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+.ndf-lang-menu a:hover,
+.ndf-lang-menu a:focus { background: rgba(199, 162, 103, .18); outline: none; }
+.ndf-lang-menu a[aria-current="true"] { color: #c7a267; font-weight: 600; }
+.ndf-lang-menu-note { color: rgba(244, 239, 231, .55); font-size: .7rem; }
+
+.ndf-lang-note {
+  position: relative;
+  z-index: 60;
+  padding: .6rem 1rem;
+  background: #0b0806;
+  color: #f4efe7;
+  font-family: Manrope, "Noto Sans JP", sans-serif;
+  font-size: .85rem;
+  text-align: center;
+}
+.ndf-lang-note a { color: #c7a267; text-decoration: underline; }
+
+/* Japanese: Noto fonts, no synthetic italics, gentler tracking on uppercase labels */
+html[lang^="ja"] body { font-family: "Noto Sans JP", Manrope, sans-serif; line-break: strict; }
+html[lang^="ja"] .font-serif,
+html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3 { font-family: "Noto Serif JP", "Playfair Display", serif; }
+html[lang^="ja"] .italic, html[lang^="ja"] em, html[lang^="ja"] i { font-style: normal; }
+html[lang^="ja"] .uppercase { letter-spacing: .08em; }
+html[lang^="ja"] .ndf-mark { font-family: "Playfair Display", "Noto Serif JP", serif; }
+html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", monospace; }

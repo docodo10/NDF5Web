@@ -3,7 +3,7 @@
 
 <head>
   <meta name="ndf-route-locale" content="en">
-  <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
+  <script src="../assets/ndf-i18n.js"></script>
   <link rel="canonical" href="https://www.ndf5.com/story-L2-assets/Story-L2.html">
   <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/story-L2-assets/Story-L2.html">
   <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/story-L2-assets/Story-L2.fr.html">
@@ -12,19 +12,13 @@
   <meta property="og:url" content="https://www.ndf5.com/story-L2-assets/Story-L2.html">
   <meta property="og:locale" content="en_CA">
   <meta property="og:locale:alternate" content="fr_CA">
+  <meta name="description" content="Explore the premise, central triangle and five annual chapters of The New Drago Family.">
+  <meta property="og:title" content="Story | The New Drago Family">
+  <meta property="og:description" content="Explore the premise, central triangle and five annual chapters of The New Drago Family.">
   <link rel="stylesheet" href="../assets/ndf-trademark.css">
-  <script>
-    (function () {
-      var routeFrench = /\.fr\.html$/i.test(window.location.pathname);
-      var requested = new URLSearchParams(window.location.search).get("lang");
-      var locale = requested === "fr" || requested === "en" ? requested : (routeFrench ? "fr" : "en");
-      document.documentElement.lang = locale === "fr" ? "fr-CA" : "en-CA";
-      try { localStorage.setItem("ndf_lang", locale); } catch (_) {}
-    })();
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Story Overview | The New Drago Family</title>
+  <title>Story | The New Drago Family</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -506,174 +500,14 @@
   </header>
 
   <script>
-    const i18n = {
-      en: {
-        back_main: "Back",
-        open_main: "Main",
-
-        kicker: "Story",
-        kicker2: "Overview",
-        title: "Story Overview",
-        subtitle: "A psychological and adventurous crime-family saga where wealth, power, love, and ambition collide — and where conscience yields to greed in the pursuit of the American dream. Beyond the Family, the saga observes the rise of the <span class=\"ndf-mark\" lang=\"en\">Hyperbolic <span class=\"ndf-mark-tail\">Society<sup class=\"ndf-mark-symbol\">™</sup></span></span>, a new order in which technology, global finance, media, and favorable systems allow private ambition to accumulate unprecedented wealth and public influence.",
-        pill_triangle: "A three-force triangle",
-        pill_years: "FS1–FS5 (2005–2044)",
-        pill_hook: "Year-end: outcomes + questions",
-
-        m1_k: "Core",
-        m1_v: "Wealth, power, love, ambition",
-        m2_k: "Engine",
-        m2_v: "Secrets and shocking twists",
-        m3_k: "Destination",
-        m3_v: "From Drago Island to the summit of American society",
-
-        cta_start: "Start",
-        cta_back_story: "Back to Story section",
-
-        toc: "On this page",
-        toc_1: "Premise",
-        toc_2: "The triangle",
-        toc_3: "FS1–FS5",
-        toc_4: "Next steps",
-
-        side_k: "Note",
-        side_p: "This page is spoiler-safe by design: high-level stakes, no key reveals.",
-        side_tag: "Industry-facing overview",
-
-        pr_h: "Premise",
-        pr_p1: "The New Drago Family is a high-end crime-family universe built on psychological tension, big emotional stakes, and the seduction of wealth — where every gain comes with a hidden cost.",
-        pr_p2: "The story is powered by a three-force triangle: Domenico Drago, a charismatic Don defending identity and legacy; Lenny Abimonti, a brilliant counselor whose ambition outgrows restraint; and Greta Ottirra, a steady navigator caught between art, love, and danger.",
-        pr_p3: "Across an annual five-chapter chronology set in the 2000s, the saga travels from Drago Island to the outer limits of influence and power, as two director-led creative tandems, each a film director and a showrunner, express complementary states within <span class=\"ndf-mark\" lang=\"en\">The Duality of the Criminal <span class=\"ndf-mark-tail\">Mind<sup class=\"ndf-mark-symbol\">™</sup></span></span> — beauty on the surface, darkness underneath.",
-        pr_p4: "The films carry each year’s central dramatic arc. The series enters the private rooms, relationships, and decisions surrounding it, revealing more of the causes, strategies, consequences, and series-only surprises.",
-
-        tr_h: "The triangle",
-        tr_c1_h: "Domenico Drago",
-        tr_c1_p: "Charismatic Don, fighting to preserve identity, loyalty, and the family empire.",
-        tr_c2_h: "Lenny Abimonti",
-        tr_c2_p: "Gifted counselor, ambitious strategist, whose intellect gradually outgrows conscience.",
-        tr_c3_h: "Greta Ottirra",
-        tr_c3_p: "Wise navigator steering between art, love, and danger — a stabilizing force in the storm.",
-
-        ch_h: "FS1–FS5",
-        fs_note: "* FS stands for Film & Series.",
-        ch_p: "A five-year annual chronology with rising stakes, evolving power, and a hook at the end of every chapter.",
-
-        fs1_k: "FS1",
-        fs1_h: "2005",
-        fs1_tag: "California",
-        fs1_p: "In 2005 California, Don Domenico Drago rules a powerful empire built on loyalty, strategy, and legacy. But when love, ambition, and betrayal collide, a single strike threatens everything. As enemies rise, one question remains: can power protect family?",
-        fs2_k: "FS2",
-        fs2_h: "2006",
-        fs2_tag: "Aftermath",
-        fs2_p: "The Drago family reels from deep personal and financial losses. As loyalties are tested and secrets simmer, bold moves are made to reclaim what was taken. But with the future uncertain, confronted with a storm, can a devastated family hold onto its legacy?",
-        fs3_k: "FS3",
-        fs3_h: "2008",
-        fs3_tag: "Shift",
-        fs3_p: "A sudden shift in leadership ignites fierce rivalries within the Drago dynasty. As alliances break and ambitions rise, new power plays reshape the family’s path. In a world of shifting loyalties and growing public influence—who truly holds control?",
-        fs4_k: "FS4",
-        fs4_h: "2009",
-        fs4_tag: "Global",
-        fs4_p: "With global tensions mounting and inner trust fading, the Drago family faces battles on every front—from criminal empires to political power. As secrets unravel, enemies close in, and new goals arise, survival demands unity—but may unity be possible still?",
-        fs5_k: "FS5",
-        fs5_h: "2044",
-        fs5_tag: "Future",
-        fs5_p: "In a future ruled by tech and titles, the coronation of a crown prince sparks a nation’s unrest. As rebellion rises and power is challenged, the Dragos stand at a crossroads. What decision and secret could determine the fate of an entire empire?",
-
-        nx_h: "Next steps",
-        nx_p: "Continue exploring the project from the Home Page: Saga positioning, timeline of production, and characters.",
-        nx_characters: "Characters",
-        nx_timeline: "Timeline",
-        nx_production: "Production",
-
-        footer_line: "For industry presentation purposes.<br>© 2026 NDF5 Productions Inc. All rights reserved."
-      },
-
-      fr: {
-        back_main: "Retour",
-        open_main: "Site",
-
-        kicker: "Histoire",
-        kicker2: "Aperçu",
-        title: "Aperçu de l’histoire",
-        subtitle: "Une saga criminelle familiale psychologique et aventureuse où la richesse, le pouvoir, l’amour et l’ambition s’entrechoquent — et où la conscience cède à la cupidité dans la poursuite du rêve américain. Au-delà de la Famille, la saga observe l’essor de <span class=\"ndf-mark\" lang=\"fr\">La Société <span class=\"ndf-mark-tail\">Hyperbolique<sup class=\"ndf-mark-symbol\">MC</sup></span></span>, un nouvel ordre dans lequel la technologie, la finance mondiale, les médias et des systèmes favorables permettent à l’ambition privée d’accumuler une richesse et une influence publique sans précédent.",
-        pill_triangle: "Un triangle de forces",
-        pill_years: "FS1–FS5 (2005–2044)",
-        pill_hook: "Fins d’année : résultats + questions",
-
-        m1_k: "Noyau",
-        m1_v: "Richesse, pouvoir, amour, ambition",
-        m2_k: "Moteur",
-        m2_v: "Secrets et rebondissements",
-        m3_k: "Destination",
-        m3_v: "De l’île Drago au sommet de la société américaine",
-
-        cta_start: "Commencer",
-        cta_back_story: "Retour à la section Histoire",
-
-        toc: "Sur cette page",
-        toc_1: "Prémisse",
-        toc_2: "Le triangle",
-        toc_3: "FS1–FS5",
-        toc_4: "Étapes suivantes",
-
-        side_k: "Note",
-        side_p: "Page pensée sans divulgâcheurs : enjeux élevés, aucun twist majeur révélé.",
-        side_tag: "Présentation pour l’industrie",
-
-        pr_h: "Prémisse",
-        pr_p1: "La Nouvelle Famille Drago est un univers criminel haut de gamme, porté par une tension psychologique, de grands enjeux émotionnels et l’attrait du luxe — où chaque victoire cache un prix.",
-        pr_p2: "Le récit s’articule autour d’un triangle de forces : Domenico Drago, Don charismatique qui protège identité et héritage; Lenny Abimonti, conseiller brillant dont l’ambition dépasse peu à peu les limites; et Greta Ottirra, navigatrice lucide entre l'art, l'amour et le danger.",
-        pr_p3: "À travers une chronologie annuelle en cinq chapitres ancrée dans les années 2000, la saga voyage de l’île Drago jusqu’aux frontières ultimes de l’influence et du pouvoir, tandis que deux tandems créatifs dirigés par des réalisateurs, chacun formé d’un réalisateur de film et d’un showrunner, expriment des états complémentaires au sein de <span class=\"ndf-mark\" lang=\"fr\">La Dualité de l’Esprit <span class=\"ndf-mark-tail\">Criminel<sup class=\"ndf-mark-symbol\">MC</sup></span></span> — beauté en façade, noirceur en dessous.",
-        pr_p4: "Les films portent l’arc dramatique central de chaque année. La série entre dans les espaces privés, les relations et les décisions qui l’entourent, révélant davantage les causes, les stratégies, les conséquences et des surprises qui lui sont propres.",
-
-        tr_h: "Le triangle",
-        tr_c1_h: "Domenico Drago",
-        tr_c1_p: "Don charismatique, qui lutte pour préserver l’identité, la loyauté et l’empire familial.",
-        tr_c2_h: "Lenny Abimonti",
-        tr_c2_p: "Conseiller brillant, stratège ambitieux, dont l’intellect dépasse graduellement la conscience.",
-        tr_c3_h: "Greta Ottirra",
-        tr_c3_p: "Navigatrice avisée entre art, amour et danger — une force d’équilibre dans la tempête.",
-
-        ch_h: "FS1–FS5",
-        ch_p: "Une chronologie annuelle sur cinq ans : enjeux croissants, pouvoir en évolution, et une question-clé à la fin de chaque chapitre.",
-        fs_note: "* FS signifie Films & Séries.",
-
-        fs1_k: "FS1",
-        fs1_h: "2005",
-        fs1_tag: "Californie",
-        fs1_p: "En 2005 en Californie, Don Domenico Drago règne sur un empire puissant bâti sur la loyauté, la stratégie et l’héritage. Mais quand l’amour, l’ambition et la trahison s’entrechoquent, un seul coup menace tout. Alors que les ennemis se lèvent, une question demeure : le pouvoir peut-il protéger la famille?",
-        fs2_k: "FS2",
-        fs2_h: "2006",
-        fs2_tag: "Après-coup",
-        fs2_p: "La famille Drago encaisse de lourdes pertes personnelles et financières. Tandis que les loyautés sont mises à l’épreuve et que les secrets mijotent, des gestes audacieux sont posés pour reprendre ce qui a été volé. Mais l’avenir reste incertain; face à la tempête, une famille dévastée peut-elle préserver son héritage?",
-        fs3_k: "FS3",
-        fs3_h: "2008",
-        fs3_tag: "Bascule",
-        fs3_p: "Un basculement soudain du leadership attise de féroces rivalités au sein de la dynastie Drago. Les alliances se brisent, les ambitions montent, et de nouveaux jeux de pouvoir redessinent la trajectoire familiale. Dans un monde de loyautés mouvantes et d’influence publique grandissante — qui détient vraiment le contrôle?",
-        fs4_k: "FS4",
-        fs4_h: "2009",
-        fs4_tag: "Global",
-        fs4_p: "Alors que les tensions mondiales s’intensifient et que la confiance interne s’effrite, la famille Drago affronte des combats sur tous les fronts — des empires criminels au pouvoir politique. Les secrets se dévoilent, les ennemis se rapprochent, de nouveaux objectifs naissent : survivre exige l’unité… mais l’unité est-elle encore possible?",
-        fs5_k: "FS5",
-        fs5_h: "2044",
-        fs5_tag: "Futur",
-        fs5_p: "Dans un futur gouverné par la technologie et les titres, le couronnement d’un prince déclenche une nation en ébullition. La rébellion monte, le pouvoir est contesté, et les Dragos se retrouvent à la croisée des chemins. Quelle décision et quel secret pourraient sceller le destin d’un empire entier?",
-
-        nx_h: "Étapes suivantes",
-        nx_p: "Poursuivez l’exploration depuis la page d’accueil : positionnement de la Saga, chronologie de production et personnages.",
-        nx_characters: "Personnages",
-        nx_timeline: "Chronologie",
-        nx_production: "Production",
-
-        footer_line: "À des fins de présentation à l’industrie.<br>© 2026 NDF5 Productions Inc. Tous droits réservés."
-      }
-    };
+    const i18n = NDF_I18N.dicts('story');
   </script>
 
   <!-- Behavior -->
   <script>
     // Place this file inside /story-L2-assets/. The main page is one directory higher.
     const MAIN_PAGE = "../index.html";
-    let currentLang = localStorage.getItem("ndf_lang") || "en";
+    let currentLang = NDF_I18N.lang;
 
     function initLangFromQueryOnce() {
       const params = new URLSearchParams(window.location.search);
@@ -716,10 +550,6 @@
         if (val == null) return;
         el.innerHTML = val;
       });
-
-      const nextLang = currentLang === "en" ? "fr" : "en";
-      const btn = document.getElementById("lang-btn");
-      if (btn) btn.innerText = nextLang.toUpperCase();
     }
 
     function toggleLang() {
@@ -769,8 +599,7 @@
   </script>
 
   <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
-    <span class="ndf-locale-en"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
-    <span class="ndf-locale-fr"><span lang="fr">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span></span>
+    <span data-i18n="legal_tm"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
   </div>
   <script src="../assets/ndf-trademark.js"></script>
 </body>

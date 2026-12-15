@@ -3,7 +3,7 @@
 <html lang="fr-CA">
 <head>
   <meta name="ndf-route-locale" content="fr">
-  <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
+  <script src="../assets/ndf-i18n.js"></script>
   <link rel="canonical" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
   <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.html">
   <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
@@ -12,19 +12,13 @@
   <meta property="og:url" content="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
+  <meta name="description" content="Découvrez la distribution évolutive de la famille, des alliés, du personnel, des amis et des adversaires.">
+  <meta property="og:title" content="Personnages | La Nouvelle Famille Drago">
+  <meta property="og:description" content="Découvrez la distribution évolutive de la famille, des alliés, du personnel, des amis et des adversaires.">
   <link rel="stylesheet" href="../assets/ndf-trademark.css">
-  <script>
-    (function () {
-      var routeFrench = /\.fr\.html$/i.test(window.location.pathname);
-      var requested = new URLSearchParams(window.location.search).get("lang");
-      var locale = requested === "fr" || requested === "en" ? requested : (routeFrench ? "fr" : "en");
-      document.documentElement.lang = locale === "fr" ? "fr-CA" : "en-CA";
-      try { localStorage.setItem("ndf_lang", locale); } catch (_) {}
-    })();
-  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NDF — Characters (L2)</title>
+  <title>Personnages | La Nouvelle Famille Drago</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -359,187 +353,46 @@
 
     // Your 21 base names (must match GitHub exactly)
  const characters = [
-  { key:"Domenico", zoom: 1.35, name_en:"Domenico Drago", name_fr:"Domenico Drago", group:"family", title_en:"Don", title_fr:"Don", base:"Domenico_cut", words_en:["Familial","charismatic","strategic"], words_fr:["Familial","charismatique","stratégique"],
-    line_en:"Charismatic Don, balancing power, wealth, love, and family while facing inner-external challenges and threats.",
-    line_fr:"Don charismatique, équilibrant pouvoir, richesse, amour et la famille tout en affrontant des défis intérieurs et menaces extérieures." },
-
-  { key:"Greta", name_en:"Greta Ottirra", name_fr:"Greta Ottirra", group:"family", title_en:"Art Auctioneer", title_fr:"Commissaire-Priseuse", base:"Greta_cut", words_en:["Elegant","intelligent","intriguing"], words_fr:["Élégante","intelligente","intrigante"],
-    line_en:"Elegant art auctioneer, balancing family devotion and a world of intrigue with wisdom and grace.",
-    line_fr:"Commissaire-priseuse élégante, alliant dévotion familiale et univers d’intrigues avec sagesse et grâce." },
-
-  { key:"Lenny", name_en:"Lenny Abimonti", name_fr:"Lenny Abimonti", group:"family", title_en:"Chief Counsel", title_fr:"Conseiller juridique", base:"Lenny_cut", words_en:["Ambitious","intense","complex"], words_fr:["Ambitieux","intense","complexe"],
-    line_en:"Ambitious Chief Counsel, sharp strategist, balancing loyalty, ego, and taste for adventure and politics.",
-    line_fr:"Conseiller juridique ambitieux, stratège affûté, oscillant entre loyauté, ego, goût du risque et ambitions politiques." },
-
-  { key:"Enzo", name_en:"Enzo Rossbunde", name_fr:"Enzo Rossbunde", group:"family", title_en:"Underboss", title_fr:"Sous-Patron", base:"Enzo_cut", words_en:["Humble","mature","ruthless"], words_fr:["Humble","mûr","implacable"],
-    line_en:"Loyal Underboss, ruthless in action, wise and human in his maturity and calm leadership.",
-    line_fr:"Sous-Patron loyal, implacable dans l’action, sage et humain, porté par un leadership calme et mature." },
-
-  { key:"DonMorticio", name_en:"Don Morticio", name_fr:"Don Morticio", group:"adversaries", title_en:"Don", title_fr:"Don", base:"Don_Morticio_cut", words_en:["Ruthless","expansive","calculated"], words_fr:["Implacable","expansif","calculateur"],
-    line_en:"Ruthless Colombian Don, heading and expanding his LocosColos in NY, brutal with calculated alliances.",
-    line_fr:"Don colombien implacable, à la tête des LocosColos à New York, brutal et maître d’alliances calculées." },
-
-  { key:"Matteo", name_en:"Matteo Fondruteu", name_fr:"Matteo Fondruteu", group:"family", title_en:"Unknown Son", title_fr:"Fils inconnu", base:"Matteo_cut", words_en:["Athletic","charismatic","adventurous"], words_fr:["Athlétique","charismatique","audacieux"],
-    line_en:"Charismatic restaurant manager in Sicily, parkour enthusiast, and Domenico’s unknown bio son.",
-    line_fr:"Directeur de restaurant charismatique en Sicile, adepte de parkour, et fils biologique inconnu de Domenico." },
-
-  { key:"Margareta", name_en:"Margareta Ottirra", name_fr:"Margareta Ottirra", group:"family", title_en:"Hacker", title_fr:"Hackeuse", base:"Margareta_cut", words_en:["Striking","hacker","unpredictable"], words_fr:["Saisissante","hackeuse","imprévisible"],
-    line_en:"Strikingly beautiful, discreet hacker and young mother, navigating life with unpredictability.",
-    line_fr:"D’une beauté saisissante, hackeuse discrète et jeune mère, avançant dans la vie avec une imprévisibilité constante." },
-
-  { key:"Jacob", name_en:"Jacob Nanfice", name_fr:"Jacob Nanfice", group:"family", title_en:"Chief Financial Advisor", title_fr:"Conseiller financier", base:"Jacob_cut", words_en:["Genius","trusted","sophisticated"], words_fr:["Génial","fiable","raffiné"],
-    line_en:"Brilliant Chief Financial Advisor, mastermind behind the family’s wealth, trusted but discreet operator.",
-    line_fr:"Conseiller financier brillant, cerveau de la fortune familiale, opérateur fiable et discret." },
-
-  { key:"Filippo", name_en:"Filippo Lombardo (Drago)", name_fr:"Filippo Lombardo (Drago)", group:"family", title_en:"Art Entrepreneur", title_fr:"Entrepreneur D’Art", base:"Filippo_cut", words_en:["Artistic","generous","resilient"], words_fr:["Artistique","généreux","résilient"],
-    line_en:"Former accountant, painter, art entrepreneur, warm-hearted son of Daniele Drago, in love in Milan.",
-    line_fr:"Ancien comptable, peintre et entrepreneur d’art, fils au grand cœur de Daniele Drago, amoureux à Milan." },
-
-  { key:"Isabella", name_en:"Isabella Pearl", name_fr:"Isabella Pearl", group:"allies", title_en:"Psychologist", title_fr:"Psychologue", base:"Isabella_cut", words_en:["Reputed","strategic","resilient"], words_fr:["Réputée","stratégique","résiliente"],
-    line_en:"Reputed psychologist with a strategic mind, aspiring for family and resilience through challenges.",
-    line_fr:"Psychologue réputée à l’esprit stratégique, aspirant à la famille et à la résilience face aux épreuves." },
-
-  { key:"Valentina", name_en:"Valentina Chandler", name_fr:"Valentina Chandler", group:"allies", title_en:"VC Managing Partner", title_fr:"Associée Directrice (Capital-Risque)", base:"Valentina_cut", words_en:["Proactive","successful","direct"], words_fr:["Proactive","performante","directe"],
-    line_en:"Proactive VC managing partner, balancing career and motherhood while supporting entertainment ventures.",
-    line_fr:"Associée directrice en capital-risque, proactive, conciliant carrière et maternité tout en soutenant des projets de divertissement." },
-
-  { key:"Giovanni", name_en:"Giovanni", name_fr:"Giovanni", group:"friends", title_en:"Sicilian Friend", title_fr:"Ami Sicilien", base:"Giovanni_cut", words_en:["Loyal","sociable","supportive"], words_fr:["Loyal","sociable","solidaire"],
-    line_en:"Loyal, street-smart friend of Matteo, offering emotional support while intrigued by criminal activity.",
-    line_fr:"Ami loyal et débrouillard de Matteo, apportant un soutien émotionnel tout en étant intrigué par l’activité criminelle." },
-
-  { key:"AgentThompson", name_en:"FBI Agent Thompson", name_fr:"Agent Thompson - FBI", group:"adversaries", title_en:"FBI Agent", title_fr:"Agent Du FBI", base:"FBI_Agent_Thompson_cut", words_en:["Veteran","principled","feared"], words_fr:["Vétéran","intègre","redouté"],
-    line_en:"Veteran FBI investigator, sharp and principled, nearing retirement but still feared by criminals.",
-    line_fr:"Agent du FBI chevronné, lucide et intègre, proche de la retraite mais toujours redouté des criminels." },
-
-  { key:"Hiroshi", name_en:"Hiroshi Takahashi", name_fr:"Hiroshi Takahashi", group:"family", title_en:"Chief International Strategist", title_fr:"Chef Stratège International", base:"Hiroshi_cut", words_en:["Wise","strategic","adventurous"], words_fr:["Sage","stratégique","audacieux"],
-    line_en:"Family’s Chief International Strategist expanding the Family's global reach with int’l alliances.",
-    line_fr:"Chef Stratège International de la Famille, étendant son influence mondiale grâce à des alliances internationales." },
-
-  { key:"DrEmilio", name_en:"Dr. Emilio", name_fr:"Dr. Emilio", group:"allies", title_en:"Family Doctor", title_fr:"Médecin de Famille", base:"Dr_Emilio_cut", words_en:["Experienced","reliable","caring"], words_fr:["Expérimenté","fiable","bienveillant"],
-    line_en:"Longtime Drago family doctor, offering wisdom and care while facing aging challenges.",
-    line_fr:"Médecin de longue date des Drago, offrant sagesse et soins tout en affrontant les défis du vieillissement." },
-
-  { key:"Giuseppe", name_en:"Giuseppe San Pietro (Giuse)", name_fr:"Giuseppe San Pietro (Giuse)", group:"staff", title_en:"Capo", title_fr:"Capo", base:"Giuseppe_cut", words_en:["Tough","quick","reliable"], words_fr:["Dur","rapide","fiable"],
-    line_en:"Loyal Captain and bodyguard, skilled in combat and fiercely protective of the Drago Family.",
-    line_fr:"Capitaine et garde du corps loyal, expert au combat et farouchement protecteur de la Famille Drago." },
-
-  { key:"Danny", name_en:"Danny Fornecre (Big)", name_fr:"Danny Fornecre (Big)", group:"staff", title_en:"Capo", title_fr:"Capo", base:"Danny_cut", words_en:["Towering","loyal","calm"], words_fr:["Imposant","loyal","calme"],
-    line_en:"Towering, loyal Captain and bodyguard, intimidating by its size, funny guy, and calm under pressure.",
-    line_fr:"Capitaine et garde du corps imposant et loyal, intimidant par sa stature, drôle et calme sous pression." },
-
-  { key:"Nathalie", name_en:"Nathalie Bécaud", name_fr:"Nathalie Bécaud", group:"staff", title_en:"PR & Marketing Director", title_fr:"Directrice Marketing & RP", base:"Nathalie_cut", words_en:["Creative","modern","innovative"], words_fr:["Créative","moderne","innovante"],
-    line_en:"Creative PR & Marketing Director, modernizing the Family's image through social media innovation.",
-    line_fr:"Directrice Marketing & RP créative, modernisant l’image de la Famille grâce à l’innovation sur les réseaux sociaux." },
-
-  { key:"Rosa", name_en:"Rosa Agalma", name_fr:"Rosa Agalma", group:"friends", title_en:"Sicilian Lover", title_fr:"Amoureuse Sicilienne", base:"Rosa_cut", words_en:["Seductive","dreamer","independent"], words_fr:["Séduisante","rêveuse","indépendante"],
-    line_en:"Beautiful Sicilian, torn between lingering love for Matteo vs. emotional independence after heartbreak.",
-    line_fr:"Sicilienne magnifique, déchirée entre un amour persistant pour Matteo et une indépendance émotionnelle après une rupture." },
-
-  { key:"Junior", name_en:"Daniele Jr", name_fr:"Daniele Jr", group:"family", title_en:"", title_fr:"", base:"Junior_cut", words_en:["Scarred","vulnerable","seeking"], words_fr:["Marqué","vulnérable","en quête"],
-    line_en:"Illegitimate and scarred, battling addiction, seeks redemption through his chaotic Drago Family.",
-    line_fr:"Héritier illégitime et marqué, luttant contre la dépendance, cherchant la rédemption au sein du chaos de la Famille Drago." },
-
-  { key:"Scott", name_en:"Scott Candalsa", name_fr:"Scott Candalsa", group:"adversaries", title_en:"Investigative Biographer", title_fr:"Biographe D’Investigation", base:"Scott_cut", words_en:["Investigative","ethical","persistent"], words_fr:["Investigateur","éthique","tenace"],
-    line_en:"Investigative biographer, seeking truth about Family while navigating dangerous ethical dilemmas.",
-    line_fr:"Biographe d’investigation, cherchant la vérité sur la Famille tout en naviguant des dilemmes éthiques dangereux." }
+  // Names, titles, words and one-liners live in i18n/<lang>.js ("cast").
+  { key:"Domenico", zoom: 1.35, group:"family", base:"Domenico_cut" },
+  { key:"Greta", group:"family", base:"Greta_cut" },
+  { key:"Lenny", group:"family", base:"Lenny_cut" },
+  { key:"Enzo", group:"family", base:"Enzo_cut" },
+  { key:"DonMorticio", group:"adversaries", base:"Don_Morticio_cut" },
+  { key:"Matteo", group:"family", base:"Matteo_cut" },
+  { key:"Margareta", group:"family", base:"Margareta_cut" },
+  { key:"Jacob", group:"family", base:"Jacob_cut" },
+  { key:"Filippo", group:"family", base:"Filippo_cut" },
+  { key:"Isabella", group:"allies", base:"Isabella_cut" },
+  { key:"Valentina", group:"allies", base:"Valentina_cut" },
+  { key:"Giovanni", group:"friends", base:"Giovanni_cut" },
+  { key:"AgentThompson", group:"adversaries", base:"FBI_Agent_Thompson_cut" },
+  { key:"Hiroshi", group:"family", base:"Hiroshi_cut" },
+  { key:"DrEmilio", group:"allies", base:"Dr_Emilio_cut" },
+  { key:"Giuseppe", group:"staff", base:"Giuseppe_cut" },
+  { key:"Danny", group:"staff", base:"Danny_cut" },
+  { key:"Nathalie", group:"staff", base:"Nathalie_cut" },
+  { key:"Rosa", group:"friends", base:"Rosa_cut" },
+  { key:"Junior", group:"family", base:"Junior_cut" },
+  { key:"Scott", group:"adversaries", base:"Scott_cut" }
 ];
 
   // Group labels
-    const groups = {
-      en: { all:"All", family:"Family", staff:"Staff", allies:"Allies", friends:"Friends", adversaries:"Adversaries" },
-      fr: { all:"Tous", family:"Famille", staff:"Équipe", allies:"Alliés", friends:"Amis", adversaries:"Adversaires" }
-    };
+    const groups = {};
 
-    const i18n = {
-      en: {
-        back_main: "Back",
-        open_main: "Main",
-        kicker: "Characters",
-        nav_back: "Back",
-        label: "Characters",
-        headline:"A large ensemble designed for long-term arcs and premium talent.",
-        p_left_1:
-          "The saga unfolds through a constellation of evolving characters whose wealth, ambitions, loyalties, and private conflicts shape the family across years and continents.",
-        p_left_2:
-          "At the center stands its don, Domenico Drago, striving to preserve identity, family, and empire as shifting power lines force difficult choices.",
-        p_right_1:
-          "Around him emerge figures driven by intellect, desire, and moral tension — reshaping the hierarchy through alliances, secrets, and reversals.",
-        p_right_2:
-          "The ensemble supports premium performances and layered relationships across films and series; the character profiles on this page remain spoiler-free.",
+    const i18n = NDF_I18N.dicts('characters');
 
-        character_framework: "<span class=\"ndf-mark\" lang=\"en\">The Duality of the Criminal <span class=\"ndf-mark-tail\">Mind<sup class=\"ndf-mark-symbol\">™</sup></span></span> gives this ensemble its dramatic range: generosity, loyalty and protection can coexist with manipulation, fear and ruthlessness, often within the same person.",
-        pill_1: "Public one-liners",
-        pill_2: "Gated role briefs",
-        pill_3: "No twists revealed",
-        f_all: "All",
-        f_family: "Family",
-        f_staff: "Staff",
-        f_friends: "Friends",
-        f_allies: "Allies",
-        f_adversaries: "Adversaries",
-        f_institutions: "Institutions",
-        ph_search: "Search a character...",
-        click_hint: "Click on the character you want to learn more about.",
-        note: "Note: character visuals are conceptual references only.",
-        close: "Close",
-        traits_label: "3 words",
-        line_label: "Character beat",
-        prev: "Previous",
-        next: "Next",
-        modal_note: "Visuals are conceptual references only.",
-        footer_line: "For industry presentation purposes. © 2026 NDF5 Productions Inc. All rights reserved."
-      },
-      fr: {
-        back_main: "Retour",
-        open_main: "Accueil",
-        kicker: "Personnages",
-        nav_back: "Retour",
-        label: "Personnages",
-        headline1: "À propos des personnages",
-        headline: "Une grande distribution pensée pour des arcs longs et du talent premium.",
-        p_left_1:
-          "La saga se déploie à travers une constellation de personnages dont la richesse, les ambitions, les loyautés et les conflits privés façonnent la famille à travers les années et les continents.",
-        p_left_2:
-          "Au centre se tient son don, Domenico Drago, qui tente de préserver son identité, sa famille et son empire alors que les lignes de pouvoir imposent des choix difficiles.",
-        p_right_1:
-          "Autour de lui émergent des figures portées par l’intellect, le désir et une tension morale — transformant la hiérarchie via alliances, secrets et renversements.",
-        p_right_2:
-          "La distribution soutient des performances premium et des relations complexes à travers films et séries ; les profils de personnages sur cette page restent sans révélations.",
-
-        character_framework: "<span class=\"ndf-mark\" lang=\"fr\">La Dualité de l’Esprit <span class=\"ndf-mark-tail\">Criminel<sup class=\"ndf-mark-symbol\">MC</sup></span></span> donne à cette distribution toute son amplitude dramatique : la générosité, la loyauté et la protection peuvent coexister avec la manipulation, la peur et l’impitoyable volonté, souvent chez une même personne.",
-        pill_1: "Phrases publiques",
-        pill_2: "Fiches protégées",
-        pill_3: "Sans révélations",
-        f_all: "Tous",
-        f_family: "Famille",
-        f_staff: "Staff",
-        f_friends: "Amis",
-        f_allies: "Alliés",
-        f_adversaries: "Adversaires",
-        f_institutions: "Institutions",
-        ph_search: "Rechercher un personnage...",
-        click_hint: "Cliquez sur le personnage que vous souhaitez découvrir.",
-        note: "Note : les visuels sont des références conceptuelles uniquement.",
-        close: "Fermer",
-        traits_label: "3 mots",
-        line_label: "Description du personnage",
-        prev: "Précédent",
-        next: "Suivant",
-        modal_note: "Les visuels sont des références conceptuelles uniquement.",
-        footer_line: "À des fins de présentation à l'industrie. © 2026 NDF5 Productions Inc. Tous droits réservés."
-      }
-    };
-
-    let lang = getStoredLang();
+    let lang = NDF_I18N.lang;
     let activeFilter = "all";
     let activeIndex = 0;
 
-    function groupLabel(g){ return (lang === "en") ? groups.en[g] : groups.fr[g]; }
-    function nameOf(c){ return (lang === "en") ? c.name_en : c.name_fr; }
-    function titleOf(c){ return (lang === "en") ? (c.title_en || "") : (c.title_fr || ""); }
-    function wordsArr(c){ return (lang === "en") ? c.words_en : c.words_fr; }
+    function groupLabel(g){ return i18n[lang]["group_" + g] || i18n.en["group_" + g] || g; }
+    function castOf(c){ return NDF_I18N.cast(c.key) || {}; }
+    function nameOf(c){ return castOf(c).name || c.key; }
+    function titleOf(c){ return castOf(c).title || ""; }
+    function wordsArr(c){ return castOf(c).words || []; }
     function wordsLine(c){ return wordsArr(c).join(", "); }
-    function lineOf(c){ return (lang === "en") ? c.line_en : c.line_fr; }
+    function lineOf(c){ return castOf(c).line || ""; }
 
     function applyI18n(){
       document.documentElement.lang = lang;
@@ -553,9 +406,6 @@
         const k = el.getAttribute("data-i18n-placeholder");
         if (i18n[lang][k]) el.setAttribute("placeholder", i18n[lang][k]);
       });
-
-      const lb = document.getElementById("lang-btn");
-      if (lb) lb.textContent = (lang === "en") ? "FR" : "EN";
       renderGrid();
     }
 
@@ -613,7 +463,7 @@
                 </div>
 
                 <div class="img-fallback mt-3 hidden text-[11px] text-ndf-paper/70">
-                  ${lang === "en" ? "Image not found in repository." : "Image introuvable dans le dépôt."}
+                  ${i18n[lang].img_missing}
                 </div>
               </div>
             </div>
@@ -737,8 +587,7 @@
   </script>
 
   <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
-    <span class="ndf-locale-en"><span lang="en">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">™</sup> and LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
-    <span class="ndf-locale-fr"><span lang="fr">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span></span>
+    <span data-i18n="legal_tm"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
   </div>
   <script src="../assets/ndf-trademark.js"></script>
 </body>
