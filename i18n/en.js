@@ -300,7 +300,21 @@ window.NDF_LANG_DATA.en = {
     "parties_ndf5_brings": "The IP, novel, screenplays, episode scripts, bibles, financial model, and packaging work",
     "parties_ndf5_accepts": "Development contributed in kind; a modest producer fee",
     "parties_ndf5_shares": "IP economics and profit participation",
-    "parties_note": "Amounts and terms are shared under NDA."
+    "parties_note": "Amounts and terms are shared under NDA.",
+    "loc_tdi_tag": "TDI · Dominica",
+    "loc_nydc_tag": "NYDC · New York",
+    "territory_santa": "Santa Barbara",
+    "territory_montreal": "Montréal",
+    "territory_milan": "Milan",
+    "territory_newyork": "New York",
+    "name_domenico": "Domenico Drago",
+    "name_greta": "Greta Ottirra",
+    "name_lenny": "Lenny Abimonti",
+    "name_enzo": "Enzo Rossbunde",
+    "name_jacob": "Jacob Nanfice",
+    "name_hiroshi": "Hiroshi Takahashi",
+    "name_margareta": "Margareta Ottirra",
+    "name_matteo": "Matteo Fondruteu"
   },
   "saga": {
     "back_main": "Back",
@@ -392,6 +406,7 @@ window.NDF_LANG_DATA.en = {
     "back_main": "Back",
     "open_main": "Main",
     "kicker": "Story",
+    "story_title": "The New Drago Family",
     "kicker2": "Overview",
     "title": "Story Overview",
     "subtitle": "A psychological and adventurous crime-family saga where wealth, power, love, and ambition collide — and where conscience yields to greed in the pursuit of the American dream. Beyond the Family, the saga observes the rise of the <span class=\"ndf-mark\" lang=\"en\">Hyperbolic <span class=\"ndf-mark-tail\">Society<sup class=\"ndf-mark-symbol\">™</sup></span></span>, a new order in which technology, global finance, media, and favorable systems allow private ambition to accumulate unprecedented wealth and public influence.",
@@ -534,7 +549,13 @@ window.NDF_LANG_DATA.en = {
     "next_prod_sub": "See the execution logic",
     "next_time": "Timeline",
     "next_time_sub": "Follow the rollout",
-    "footer": "For industry presentation purposes."
+    "footer": "For industry presentation purposes.",
+    "tdi_tag": "TDI · Dominica",
+    "nydc_tag": "NYDC · New York",
+    "santa_h": "Santa Barbara",
+    "montreal_h": "Montréal",
+    "milan_h": "Milan",
+    "newyork_h": "New York"
   },
   "characters": {
     "back_main": "Back",

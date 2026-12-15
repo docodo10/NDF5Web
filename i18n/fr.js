@@ -333,7 +333,21 @@ window.NDF_LANG_DATA.fr = {
     "parties_ndf5_brings": "La PI, le roman, les scénarios, les épisodes, les bibles, le modèle financier et le travail de packaging",
     "parties_ndf5_accepts": "Le développement fourni en nature; des honoraires de producteur modestes",
     "parties_ndf5_shares": "Les revenus liés à la PI et la participation aux profits",
-    "parties_note": "Les montants et les conditions sont communiqués sous NDA."
+    "parties_note": "Les montants et les conditions sont communiqués sous NDA.",
+    "loc_tdi_tag": "TDI · Dominica",
+    "loc_nydc_tag": "NYDC · New York",
+    "territory_santa": "Santa Barbara",
+    "territory_montreal": "Montréal",
+    "territory_milan": "Milan",
+    "territory_newyork": "New York",
+    "name_domenico": "Domenico Drago",
+    "name_greta": "Greta Ottirra",
+    "name_lenny": "Lenny Abimonti",
+    "name_enzo": "Enzo Rossbunde",
+    "name_jacob": "Jacob Nanfice",
+    "name_hiroshi": "Hiroshi Takahashi",
+    "name_margareta": "Margareta Ottirra",
+    "name_matteo": "Matteo Fondruteu"
   },
   "saga": {
     "back_main": "Retour",
@@ -425,6 +439,7 @@ window.NDF_LANG_DATA.fr = {
     "back_main": "Retour",
     "open_main": "Site",
     "kicker": "Histoire",
+    "story_title": "La Nouvelle Famille Drago",
     "kicker2": "Aperçu",
     "title": "Aperçu de l’histoire",
     "subtitle": "Une saga criminelle familiale psychologique et aventureuse où la richesse, le pouvoir, l’amour et l’ambition s’entrechoquent — et où la conscience cède à la cupidité dans la poursuite du rêve américain. Au-delà de la Famille, la saga observe l’essor de <span class=\"ndf-mark\" lang=\"fr\">La Société <span class=\"ndf-mark-tail\">Hyperbolique<sup class=\"ndf-mark-symbol\">MC</sup></span></span>, un nouvel ordre dans lequel la technologie, la finance mondiale, les médias et des systèmes favorables permettent à l’ambition privée d’accumuler une richesse et une influence publique sans précédent.",
@@ -567,7 +582,13 @@ window.NDF_LANG_DATA.fr = {
     "next_prod_sub": "Voir la logique d’exécution",
     "next_time": "Chronologie",
     "next_time_sub": "Suivre le déploiement",
-    "footer": "À des fins de présentation à l’industrie."
+    "footer": "À des fins de présentation à l’industrie.",
+    "tdi_tag": "TDI · Dominica",
+    "nydc_tag": "NYDC · New York",
+    "santa_h": "Santa Barbara",
+    "montreal_h": "Montréal",
+    "milan_h": "Milan",
+    "newyork_h": "New York"
   },
   "characters": {
     "back_main": "Retour",

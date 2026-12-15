@@ -8,6 +8,9 @@
   <link rel="canonical" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
   <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.html">
   <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
+  <link rel="alternate" hreflang="es" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.es.html">
+  <link rel="alternate" hreflang="it" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.it.html">
+  <link rel="alternate" hreflang="ja" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.ja.html">
   <link rel="alternate" hreflang="x-default" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.html">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
@@ -392,7 +395,7 @@
     function nameOf(c){ return castOf(c).name || c.key; }
     function titleOf(c){ return castOf(c).title || ""; }
     function wordsArr(c){ return castOf(c).words || []; }
-    function wordsLine(c){ return wordsArr(c).join(", "); }
+    function wordsLine(c){ return wordsArr(c).join(NDF_I18N.lang === "ja" ? "、" : ", "); }
     function lineOf(c){ return castOf(c).line || ""; }
 
     function applyI18n(){

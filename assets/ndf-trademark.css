@@ -112,6 +112,9 @@ html.ndf-i18n-pending body [data-i18n] { visibility: hidden; }
 
 /* Japanese: Noto fonts, no synthetic italics, gentler tracking on uppercase labels */
 html[lang^="ja"] body { font-family: "Noto Sans JP", Manrope, sans-serif; line-break: strict; }
+/* Japanese: break lines between phrases, not inside words (Chrome/Edge; other browsers ignore it) */
+html[lang^="ja"] p, html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3, html[lang^="ja"] li, html[lang^="ja"] td, html[lang^="ja"] span { word-break: auto-phrase; }
+html[lang^="ja"] .ndf-paths-label, html[lang^="ja"] .ndf-path-mark, html[lang^="ja"] .ndf-path-l2-kicker { letter-spacing: .08em; }
 html[lang^="ja"] .font-serif,
 html[lang^="ja"] h1, html[lang^="ja"] h2, html[lang^="ja"] h3 { font-family: "Noto Serif JP", "Playfair Display", serif; }
 html[lang^="ja"] .italic, html[lang^="ja"] em, html[lang^="ja"] i { font-style: normal; }
