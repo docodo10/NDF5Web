@@ -265,7 +265,7 @@ window.NDF_LANG_DATA.en = {
     "written_cta": "Available under NDA → Request access",
     "parties_kicker": "Transparency",
     "parties_title": "What each party brings",
-    "parties_intro": "Every party makes an effort. Here, for everyone, is what each one brings, accepts, and shares in.",
+    "parties_intro": "Every partner accepts a trade-off to make this saga possible. In full transparency, here is what each one brings, accepts, and shares in.",
     "parties_col_party": "Party",
     "parties_col_brings": "Brings",
     "parties_col_accepts": "Accepts",

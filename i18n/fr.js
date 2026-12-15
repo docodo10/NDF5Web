@@ -298,7 +298,7 @@ window.NDF_LANG_DATA.fr = {
     "written_cta": "Disponible sous NDA → Demander l’accès",
     "parties_kicker": "Transparence",
     "parties_title": "Ce que chaque partie apporte",
-    "parties_intro": "Chaque partie consent un effort. Voici, pour tous, ce que chacune apporte, accepte et partage.",
+    "parties_intro": "Chaque partenaire consent un compromis pour rendre cette saga possible. En toute transparence, voici ce que chacun apporte, accepte et partage.",
     "parties_col_party": "Partie",
     "parties_col_brings": "Apporte",
     "parties_col_accepts": "Accepte",

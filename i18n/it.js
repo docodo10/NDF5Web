@@ -280,7 +280,7 @@ window.NDF_LANG_DATA.it = {
     "written_cta": "Disponibile con NDA → Richiedere l'accesso",
     "parties_kicker": "Trasparenza",
     "parties_title": "Il contributo di ciascuna parte",
-    "parties_intro": "Ogni parte fa uno sforzo. Ecco, per tutti, che cosa ciascuna apporta, accetta e condivide.",
+    "parties_intro": "Ogni partner accetta un compromesso per rendere possibile questa saga. In piena trasparenza, ecco che cosa ciascuno apporta, accetta e condivide.",
     "parties_col_party": "Parte",
     "parties_col_brings": "Apporta",
     "parties_col_accepts": "Accetta",

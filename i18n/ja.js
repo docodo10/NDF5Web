@@ -280,7 +280,7 @@ window.NDF_LANG_DATA.ja = {
     "written_cta": "NDA締結後に閲覧可能 → 閲覧を申請する",
     "parties_kicker": "透明性",
     "parties_title": "各パートナーの役割",
-    "parties_intro": "すべてのパートナーが負担を引き受けています。それぞれが何を提供し、何を受け入れ、何を分かち合うのかを、すべての関係者に向けてここに示します。",
+    "parties_intro": "このサーガを実現するため、すべてのパートナーが何かを譲り合っています。透明性を大切に、それぞれが提供するもの、受け入れること、分配を受けるものをここに示します。",
     "parties_col_party": "パートナー",
     "parties_col_brings": "提供するもの",
     "parties_col_accepts": "受け入れること",
