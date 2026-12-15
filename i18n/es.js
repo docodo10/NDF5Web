@@ -275,7 +275,7 @@ window.NDF_LANG_DATA.es = {
     "written_title": "Lo que ya está escrito",
     "written_1": "Manuscrito de la novela, año del relato 2005",
     "written_2": "Tres guiones de largometraje (años del relato 2005 y 2006), un cuarto en curso",
-    "written_3": "Temporada 1: los guiones de los 12 episodios",
+    "written_3": "Temporada 1: los guiones de los 12 episodios; temporada 2 en curso",
     "written_4": "Biblia de personajes y un tratamiento detallado (de 15 a 25 páginas) para cada uno de los cinco años del relato",
     "written_5": "Calendario de producción y modelo financiero del Blitz de producción 1",
     "written_6": "Registros en la U.S. Copyright Office (2025)",

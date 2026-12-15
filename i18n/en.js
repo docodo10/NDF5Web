@@ -260,7 +260,7 @@ window.NDF_LANG_DATA.en = {
     "written_title": "What is already written",
     "written_1": "Novel manuscript, story year 2005",
     "written_2": "Three feature screenplays (story years 2005 and 2006), a fourth in progress",
-    "written_3": "Season 1: all 12 episode scripts",
+    "written_3": "Season 1: all 12 episode scripts; Season 2 in progress",
     "written_4": "Character bible, and a detailed treatment (15 to 25 pages) for each of the five story years",
     "written_5": "Production schedule and financial model for Production Blitz 1",
     "written_6": "U.S. Copyright Office registrations (2025)",

@@ -275,7 +275,7 @@ window.NDF_LANG_DATA.it = {
     "written_title": "Ciò che è già scritto",
     "written_1": "Manoscritto del romanzo, anno del racconto 2005",
     "written_2": "Tre sceneggiature di lungometraggio (anni del racconto 2005 e 2006), una quarta in lavorazione",
-    "written_3": "Stagione 1: le sceneggiature di tutti i 12 episodi",
+    "written_3": "Stagione 1: le sceneggiature di tutti i 12 episodi; stagione 2 in lavorazione",
     "written_4": "Bibbia dei personaggi e un trattamento dettagliato (da 15 a 25 pagine) per ciascuno dei cinque anni del racconto",
     "written_5": "Piano di produzione e modello finanziario del Blitz di produzione 1",
     "written_6": "Registrazioni presso lo U.S. Copyright Office (2025)",

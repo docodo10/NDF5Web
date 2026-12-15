@@ -293,7 +293,7 @@ window.NDF_LANG_DATA.fr = {
     "written_title": "Ce qui est déjà écrit",
     "written_1": "Manuscrit du roman, année du récit 2005",
     "written_2": "Trois scénarios de long métrage (années du récit 2005 et 2006), un quatrième en cours",
-    "written_3": "Saison 1 : les scénarios des 12 épisodes",
+    "written_3": "Saison 1 : les scénarios des 12 épisodes; saison 2 en cours",
     "written_4": "Bible des personnages et, pour chacune des cinq années du récit, un traitement détaillé (15 à 25 pages)",
     "written_5": "Calendrier de production et modèle financier du Blitz de production 1",
     "written_6": "Enregistrements auprès du U.S. Copyright Office (2025)",
