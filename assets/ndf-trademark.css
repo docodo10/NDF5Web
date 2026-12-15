@@ -155,7 +155,8 @@ html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", mon
 [data-ndf-items] .ndf-item { white-space: nowrap; }
 @media (max-width: 767px) {
   [data-ndf-items] .ndf-item { display: block; white-space: normal; text-wrap: balance; }
-  [data-ndf-items] .ndf-item + .ndf-item { margin-top: .35em; }
+  [data-ndf-items] { line-height: 1.45; }
+  [data-i18n="hero_logline"] { line-height: 1.5; }
   [data-ndf-items] .ndf-sep { display: none; }
 }
 [data-ndf-sentences] .ndf-sentence { display: block; text-wrap: balance; }
