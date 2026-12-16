@@ -130,7 +130,7 @@ window.NDF_LANG_DATA.fr = {
     "nav_creat": "Créateur",
     "nav_cont": "Contact",
     "nav_vault": "Coffre",
-    "hero_sub": "Une saga de famille criminelle en cinq films en deux parties et cinq saisons de série",
+    "hero_sub": "Saga et franchise · PI autonome",
     "cta_explore": "Accéder aux Archives",
     "logline": "À travers cinq chapitres annuels se déroulant dans les années 2000, une somptueuse dynastie criminelle met à l’épreuve les limites de la conscience et de l’ambition.",
     "theme_legacy": "Héritage",
@@ -179,7 +179,7 @@ window.NDF_LANG_DATA.fr = {
     "tline_sub": "Un déploiement progressif conçu pour concentrer la production et rythmer les sorties.",
     "tline_year_2029": "2029",
     "tline_pb1_label": "Blitz de production 1",
-    "tline_pb1_text": "une année complète de tournage pour les deux premières années du récit : deux films en deux parties et les saisons 1 et 2.",
+    "tline_pb1_text": "une année complète de tournage pour les deux premières années du récit : deux films en deux parties et les saisons télé 1 et 2.",
     "tline_pb2_note": "Le Blitz de production 2 (2031) produit les trois derniers chapitres (FS3 à FS5) : neuf titres.",
     "tline_release_kicker": "Sorties",
     "tline_release_text": "Sortie du Blitz de production 1 :2030 (Film & Saison 1) et 2031 (Film & Saison 2).",
@@ -287,7 +287,6 @@ window.NDF_LANG_DATA.fr = {
     "auth_sub": "Partenaires Autorisés",
     "auth_btn": "Authentifier",
     "fanpoll_line": "Choisissez votre personnage favori.<br> Gagnerez-vous ou perdrez-vous ?",
-    "hero_logline": "En 2005, en Californie, Don Domenico Drago règne sur la famille criminelle la plus riche de tous les temps. Quand l’amour, l’ambition et la trahison s’entrechoquent au sein de son cercle intime, un seul coup menace tout ce qu’il a bâti.",
     "written_title": "Ce qui est déjà écrit",
     "written_1": "Manuscrit du roman, année du récit 2005",
     "written_2": "Trois scénarios de long métrage (années du récit 2005 et 2006), un quatrième en cours",
@@ -345,7 +344,8 @@ window.NDF_LANG_DATA.fr = {
     "name_jacob": "Jacob Nanfice",
     "name_hiroshi": "Hiroshi Takahashi",
     "name_margareta": "Margareta Ottirra",
-    "name_matteo": "Matteo Fondruteu"
+    "name_matteo": "Matteo Fondruteu",
+    "saga_format_line": "Une saga de famille criminelle en cinq films en deux parties et cinq saisons de série"
   },
   "saga": {
     "back_main": "Retour",

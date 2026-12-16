@@ -97,7 +97,7 @@ window.NDF_LANG_DATA.en = {
     "nav_creat": "Creator",
     "nav_cont": "Contact",
     "nav_vault": "Vault",
-    "hero_sub": "A crime-family saga in five two‑part films and five series seasons",
+    "hero_sub": "Franchise Saga · Stand-Alone IP",
     "cta_explore": "Access The Archives",
     "logline": "Across five annual chapters set in the 2000s, a lavish criminal dynasty tests the limits of conscience and ambition.",
     "theme_legacy": "Legacy",
@@ -146,7 +146,7 @@ window.NDF_LANG_DATA.en = {
     "tline_sub": "A staged rollout designed to concentrate production and pace releases.",
     "tline_year_2029": "2029",
     "tline_pb1_label": "Production Blitz 1",
-    "tline_pb1_text": "one full year shooting the first two story years: two two-part films and TV seasons 1 &amp; 2.",
+    "tline_pb1_text": "one full year shooting the first two story years: two two-part films and TV seasons 1 & 2.",
     "tline_pb2_note": "Production Blitz 2 (2031) produces the last three chapters (FS3–FS5): nine titles.",
     "tline_release_kicker": "Releases",
     "tline_release_text": "Release window for Production Blitz 1: 2030 (Film & Season 1) and 2031 (Film & Season 2).",
@@ -254,7 +254,6 @@ window.NDF_LANG_DATA.en = {
     "auth_sub": "Authorized Partners Only",
     "auth_btn": "Authenticate",
     "fanpoll_line": "Choose Your Favorite Character.<br> Will You Win or Lose?",
-    "hero_logline": "In 2005 California, Don Domenico Drago rules the wealthiest criminal family ever. When love, ambition, and betrayal collide inside his inner circle, a single strike threatens everything he built.",
     "written_title": "What is already written",
     "written_1": "Novel manuscript, story year 2005",
     "written_2": "Three feature screenplays (story years 2005 and 2006), a fourth in progress",
@@ -312,7 +311,8 @@ window.NDF_LANG_DATA.en = {
     "name_jacob": "Jacob Nanfice",
     "name_hiroshi": "Hiroshi Takahashi",
     "name_margareta": "Margareta Ottirra",
-    "name_matteo": "Matteo Fondruteu"
+    "name_matteo": "Matteo Fondruteu",
+    "saga_format_line": "A crime-family saga in five two‑part films and five series seasons"
   },
   "saga": {
     "back_main": "Back",

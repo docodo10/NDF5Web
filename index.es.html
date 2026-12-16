@@ -420,7 +420,7 @@
       class="relative z-10 container mx-auto px-6 md:px-12 text-center flex flex-col items-center pt-28 md:pt-32 lg:pt-36">
 
       <!-- Small tag line -->
-      <p class="reveal text-ndf-gold font-mono text-xs md:text-sm uppercase tracking-[0.3em] mb-10"
+      <p class="reveal text-ndf-gold font-mono text-xs md:text-base uppercase tracking-[0.22em] md:tracking-[0.3em] mb-8 border border-ndf-gold/30 px-3 md:px-4 py-0.5"
         data-i18n="NDF5_presents">
         NDF5 Productions Inc. presents
       </p>
@@ -434,16 +434,11 @@
 
 
       <!-- Hero subtitle (translated by i18n via data-i18n="hero_sub") -->
-      <p class="reveal delay-500 text-xl md:text-2xl text-ndf-paper/85 max-w-2xl font-serif italic font-normal leading-snug mb-8 ndf-balance"
+      <p class="reveal delay-500 text-base md:text-lg text-white max-w-xl font-serif font-semibold tracking-tight leading-relaxed mb-20 md:mb-24"
         data-i18n="hero_sub">
         Franchise Saga <br>
       </p>
 
-      <!-- Subtitle and logline (text in i18n/<lang>.js) -->
-      <div class="reveal delay-500 w-12 h-px bg-ndf-gold/60 mb-8" aria-hidden="true"></div>
-      <p class="reveal delay-500 text-base md:text-lg text-ndf-paper/75 max-w-3xl font-light leading-relaxed mb-12" data-i18n="hero_logline" data-ndf-sentences>
-        In 2005 California, Don Domenico Drago rules the wealthiest criminal family ever.
-      </p>
       <!-- Reader paths (assets/ndf-paths.js) -->
       <div id="ndf-paths" class="reveal delay-700 w-full max-w-4xl mb-12"></div>
 
@@ -471,6 +466,10 @@
           Across five annual chapters set in the 2000s, a lavish criminal dynasty tests the limits of conscience and
           ambition.
         </h2>
+
+        <!-- Format line (moved from the hero) -->
+        <p class="reveal delay-100 -mt-4 text-xl md:text-2xl text-ndf-deep/80 font-serif italic leading-snug max-w-2xl mb-12 ndf-balance"
+          data-i18n="saga_format_line">A crime-family saga in five two-part films and five series seasons</p>
 
         <p class="reveal delay-100 text-lg md:text-xl text-ndf-deep font-light leading-relaxed max-w-2xl mb-12 balance"
           data-i18n="saga_subtitle">
@@ -638,7 +637,9 @@
         </div>
       </div>
 
-      <figure class="mt-12 reveal overflow-hidden rounded-2xl border border-black/10 bg-black relative">
+      <!-- On phones: the Island card first, then the Estate image, Dimansion and TGP -->
+      <div class="flex flex-col gap-5 mt-12 md:block md:mt-0">
+      <figure class="order-2 md:mt-12 reveal overflow-hidden rounded-2xl border border-black/10 bg-black relative">
         <img src="locations-L2-assets/images/estate-sky-view.webp" width="1916" height="821"
           alt="High aerial view of the Drago Estate, coastline, and surrounding landscape"
           data-alt-en="High aerial view of the Drago Estate, coastline, and surrounding landscape"
@@ -649,23 +650,24 @@
         </figcaption>
       </figure>
 
-      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7">
-        <a class="world-card group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#tdi" data-lang-href="locations-L2-assets/Locations-L2.html#tdi">
+      <div class="contents md:grid md:mt-10 md:grid-cols-2 md:gap-7">
+        <a class="world-card order-1 md:order-none group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#tdi" data-lang-href="locations-L2-assets/Locations-L2.html#tdi">
           <div class="overflow-hidden"><img src="locations-L2-assets/images/tdi-bird-view.webp" width="1916" height="821" loading="lazy" decoding="async" class="w-full aspect-[21/9] object-cover" alt="Aerial view of The Drago Island and its turquoise Caribbean waters" data-alt-en="Aerial view of The Drago Island and its turquoise Caribbean waters" data-alt-fr="Vue aérienne de L’Île Drago et de ses eaux turquoise des Caraïbes"></div>
           <div class="p-6 md:p-7"><p class="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-500" data-i18n="loc_tdi_tag">TDI · Dominica</p><h3 class="mt-2 text-2xl font-serif" data-i18n="loc_tdi_title">The Drago Island</h3><p class="mt-3 text-sm md:text-base leading-relaxed text-neutral-600" data-i18n="loc_tdi_desc">A fictional private Caribbean sanctuary off Dominica, built for elite gatherings, discreet deals, pleasure, surveillance, and danger beneath the sun.</p></div>
         </a>
-        <a class="world-card group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#dimansion" data-lang-href="locations-L2-assets/Locations-L2.html#dimansion">
+        <a class="world-card order-3 md:order-none group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#dimansion" data-lang-href="locations-L2-assets/Locations-L2.html#dimansion">
           <div class="overflow-hidden"><img src="locations-L2-assets/images/dimansion-front-day.webp" width="1915" height="821" loading="lazy" decoding="async" class="w-full aspect-[21/9] object-cover" alt="Sunlit front façade and gardens of Dimansion" data-alt-en="Sunlit front façade and gardens of Dimansion" data-alt-fr="Façade avant et jardins de Dimansion en plein soleil"></div>
           <div class="p-6 md:p-7"><p class="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-500" data-i18n="world_estate_label">The Drago Estate · Santa Barbara</p><h3 class="mt-2 text-2xl font-serif">Dimansion</h3><p class="mt-3 text-sm md:text-base leading-relaxed text-neutral-600" data-i18n="loc_dim_desc">The emotional home of the Drago Family within their Santa Barbara estate: art, family dinners, romance, celebration, surveillance, secrets, and fracture.</p></div>
         </a>
-        <a class="world-card group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#tgp" data-lang-href="locations-L2-assets/Locations-L2.html#tgp">
+        <a class="world-card order-4 md:order-none group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#tgp" data-lang-href="locations-L2-assets/Locations-L2.html#tgp">
           <div class="overflow-hidden"><img src="locations-L2-assets/images/tgp-exterior.webp" width="1448" height="621" loading="lazy" decoding="async" class="w-full aspect-[21/9] object-cover" alt="Circular exterior of The Grande Paolo at sunset" data-alt-en="Circular exterior of The Grande Paolo at sunset" data-alt-fr="Extérieur circulaire de The Grande Paolo au coucher du soleil"></div>
           <div class="p-6 md:p-7"><p class="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-500" data-i18n="world_estate_label">The Drago Estate · Santa Barbara</p><h3 class="mt-2 text-2xl font-serif">The Grande Paolo</h3><p class="mt-3 text-sm md:text-base leading-relaxed text-neutral-600" data-i18n="loc_tgp_desc">The estate’s strategic command center, where finance, law, crisis management, ethical debate, and Family power converge.</p></div>
         </a>
-        <a class="world-card group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#nydc" data-lang-href="locations-L2-assets/Locations-L2.html#nydc">
+        <a class="world-card order-5 md:order-none group block rounded-2xl overflow-hidden border border-black/10 bg-white/70 hover:bg-white transition-colors" href="locations-L2-assets/Locations-L2.html#nydc" data-lang-href="locations-L2-assets/Locations-L2.html#nydc">
           <div class="overflow-hidden"><img src="locations-L2-assets/images/ny-drago-castle-nydc.webp" width="1916" height="821" loading="lazy" decoding="async" class="w-full aspect-[21/9] object-cover" alt="New York Drago Castle illuminated against the Manhattan skyline" data-alt-en="New York Drago Castle illuminated against the Manhattan skyline" data-alt-fr="Le Château Drago de New York illuminé devant la silhouette de Manhattan"></div>
           <div class="p-6 md:p-7"><p class="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-500" data-i18n="loc_nydc_tag">NYDC · New York</p><h3 class="mt-2 text-2xl font-serif" data-i18n="loc_nydc_title">New York Drago Castle</h3><p class="mt-3 text-sm md:text-base leading-relaxed text-neutral-600" data-i18n="loc_nydc_desc">The Family’s New York stronghold: old-world authority, urban pressure, private vaults, weapons, politics, and confrontation.</p></div>
         </a>
+      </div>
       </div>
 
       <div class="mt-10 border-y border-black/10 py-7 reveal">
@@ -1762,7 +1764,6 @@
     function openCtaPortal(key) {
       const cfg = CTA_PORTALS[key];
       if (!cfg) return;
-      if (window.NDF_PATHS && window.NDF_PATHS.active()) { window.location.href = withLang(cfg.href); return; }
 
       const lang = getSiteLang();
       const isFR = (lang || "").toLowerCase().startsWith("fr");

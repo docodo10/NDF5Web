@@ -130,7 +130,7 @@ window.NDF_LANG_DATA.it = {
     "nav_creat": "Autore",
     "nav_cont": "Contatti",
     "nav_vault": "Vault",
-    "hero_sub": "Una saga su una famiglia criminale in cinque film in due parti e cinque stagioni di serie",
+    "hero_sub": "Saga e franchise · IP indipendente",
     "logline": "In cinque capitoli annuali ambientati negli anni Duemila, una sfarzosa dinastia criminale mette alla prova i limiti della coscienza e dell'ambizione.",
     "theme_legacy": "Eredità",
     "theme_power": "Potere",
@@ -176,7 +176,7 @@ window.NDF_LANG_DATA.it = {
     "tline_sub": "Un'uscita per fasi, pensata per concentrare la produzione e distribuire le uscite nel tempo.",
     "tline_year_2029": "2029",
     "tline_pb1_label": "Blitz di produzione 1",
-    "tline_pb1_text": "un anno intero di riprese per i primi due anni del racconto: due film in due parti e le stagioni 1 e 2.",
+    "tline_pb1_text": "un anno intero di riprese per i primi due anni del racconto: due film in due parti e le stagioni TV 1 e 2.",
     "tline_pb2_note": "Il Blitz di produzione 2 (2031) produce gli ultimi tre capitoli (FS3–FS5): nove titoli.",
     "tline_release_kicker": "Uscite",
     "tline_release_text": "Finestra di uscita del Blitz di produzione 1: 2030 (film e stagione 1) e 2031 (film e stagione 2).",
@@ -269,7 +269,6 @@ window.NDF_LANG_DATA.it = {
     "footer_disclaimer_p2": "Le immagini concettuali sono illustrative e non implicano sostegno, adesione, partecipazione o approvazione da parte di alcuna persona o entità, salvo annuncio ufficiale.",
     "footer_disclaimer_p3": "Alcune sezioni possono contenere informazioni di settore, modelli finanziari e dichiarazioni previsionali basate su ipotesi attuali e soggette a rischi e incertezze. I risultati effettivi potrebbero differire in modo sostanziale.",
     "footer_disclaimer_p4": "Nulla di quanto qui contenuto costituisce un'offerta di vendita o una sollecitazione di un'offerta di acquisto di titoli o di interessenze di investimento. Questo materiale non è stato esaminato né approvato da alcuna autorità di vigilanza sui mercati finanziari. Questo testo è una traduzione: in caso di discrepanza, prevale la versione inglese.",
-    "hero_logline": "Nella California del 2005, Don Domenico Drago è a capo della famiglia criminale più ricca di sempre. Quando amore, ambizione e tradimento si scontrano nella sua cerchia più stretta, un solo colpo minaccia tutto ciò che ha costruito.",
     "written_title": "Ciò che è già scritto",
     "written_1": "Manoscritto del romanzo, anno del racconto 2005",
     "written_2": "Tre sceneggiature di lungometraggio (anni del racconto 2005 e 2006), una quarta in lavorazione",
@@ -327,7 +326,8 @@ window.NDF_LANG_DATA.it = {
     "name_jacob": "Jacob Nanfice",
     "name_hiroshi": "Hiroshi Takahashi",
     "name_margareta": "Margareta Ottirra",
-    "name_matteo": "Matteo Fondruteu"
+    "name_matteo": "Matteo Fondruteu",
+    "saga_format_line": "Una saga su una famiglia criminale in cinque film in due parti e cinque stagioni di serie"
   },
   "saga": {
     "back_main": "Indietro",
