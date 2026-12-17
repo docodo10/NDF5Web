@@ -24,7 +24,8 @@
     'saga-l2.html':'saga', 'story-l2.html':'story', 'locations-l2.html':'locations',
     'characters-l2.html':'characters', 'timeline-l2.html':'timeline', 'production-l2.html':'production',
     'business-finance-l2.html':'business', 'talent-reps-l2.html':'talent',
-    'creator-l2.html':'creator', 'vault-l2.html':'business'
+    'creator-l2.html':'creator', 'vault-l2.html':'business',
+    'confidentiality-agreement.html':'legal', 'terms-of-use.html':'legal', 'privacy-policy.html':'legal', 'disclaimer.html':'legal'
   };
 
   const pageName = location.pathname.split('/').pop().toLowerCase().replace(/\.(fr|es|it|ja)\.html$/, '.html');

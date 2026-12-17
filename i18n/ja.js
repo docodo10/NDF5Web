@@ -262,6 +262,7 @@ window.NDF_LANG_DATA.ja = {
     "footer_legal_conf": "秘密保持契約",
     "footer_legal_terms": "利用規約",
     "footer_legal_privacy": "プライバシーポリシー",
+    "footer_legal_disclaimer": "免責事項および将来予測に関する記述",
     "footer_rights": "© 2026 NDF5 Productions Inc. All rights reserved.",
     "footer_status": "ステータス：開発中・パッケージング準備段階",
     "footer_disclaimer_title": "免責事項および将来予測に関する記述",

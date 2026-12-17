@@ -80,8 +80,50 @@
     "Vault-L2.html": {
       en: ["Vault | NDF5 Productions", "Controlled access to confidential materials for authorized NDF5 partners."],
       fr: ["Coffre | NDF5 Productions", "Accès contrôlé aux documents confidentiels pour les partenaires autorisés de NDF5."]
+    },
+    "Confidentiality-Agreement.html": {
+      en: ["Confidentiality Agreement | NDF5 Productions", "Confidentiality Agreement for access to the NDF Vault and to confidential material about The New Drago Family."],
+      fr: ["Entente de confidentialité | NDF5 Productions", "Entente de confidentialité pour l’accès à la Voûte NDF et aux documents confidentiels de La Nouvelle Famille Drago."]
+    },
+    "Terms-of-Use.html": {
+      en: ["Terms of Use | NDF5 Productions", "Terms of Use of NDF5.com, the website of NDF5 Productions Inc. and The New Drago Family."],
+      fr: ["Conditions d’utilisation | NDF5 Productions", "Conditions d’utilisation de NDF5.com, le site de NDF5 Productions Inc. et de La Nouvelle Famille Drago."]
+    },
+    "Privacy-Policy.html": {
+      en: ["Privacy Policy | NDF5 Productions", "How NDF5 Productions Inc. collects, uses and protects personal information on NDF5.com and in the NDF Vault."],
+      fr: ["Politique de confidentialité | NDF5 Productions", "Comment NDF5 Productions Inc. recueille, utilise et protège les renseignements personnels sur NDF5.com et dans la Voûte NDF."]
+    },
+    "Disclaimer.html": {
+      en: ["Disclaimer & Forward-Looking Statements | NDF5 Productions", "Disclaimer and forward-looking statements for NDF5.com and The New Drago Family."],
+      fr: ["Avis de non-responsabilité et énoncés prospectifs | NDF5 Productions", "Avis de non-responsabilité et énoncés prospectifs pour NDF5.com et La Nouvelle Famille Drago."]
     }
   };
+
+  /* Legal documents (English and French only; Spanish, Italian and Japanese pages link to English). */
+  const LEGAL_DOCS = ["Confidentiality-Agreement.html", "Terms-of-Use.html", "Privacy-Policy.html", "Disclaimer.html"];
+  const LEGAL_LABELS = {
+    en: ["Confidentiality Agreement", "Terms of Use", "Privacy Policy", "Disclaimer & Forward-Looking Statements"],
+    fr: ["Entente de confidentialité", "Conditions d’utilisation", "Politique de confidentialité", "Avis de non-responsabilité et énoncés prospectifs"],
+    es: ["Acuerdo de confidencialidad", "Condiciones de uso", "Política de privacidad", "Aviso legal y declaraciones prospectivas"],
+    it: ["Accordo di riservatezza", "Condizioni d'uso", "Informativa sulla privacy", "Avvertenze e dichiarazioni previsionali"],
+    ja: ["秘密保持契約", "利用規約", "プライバシーポリシー", "免責事項および将来予測に関する記述"]
+  };
+  // Adds the four legal links under the trademark notice, except on the home page (its footer lists them)
+  // and on the legal pages themselves (they list them at the top).
+  function addLegalLinks(locale) {
+    const box = document.querySelector(".ndf-legal-footer");
+    if (!box || box.querySelector(".ndf-legal-links")) return;
+    if (document.querySelector('[data-i18n="footer_legal_conf"]')) return;
+    if (/\/legal\/[^/]*$/i.test(window.location.pathname)) return;
+    const depth = (window.location.pathname.match(/\//g) || []).length;
+    const prefix = depth > 1 ? "../" : "";
+    const labels = LEGAL_LABELS[locale] || LEGAL_LABELS.en;
+    const nav = document.createElement("nav");
+    nav.className = "ndf-legal-links";
+    nav.setAttribute("aria-label", locale === "fr" ? "Documents juridiques" : "Legal documents");
+    nav.innerHTML = LEGAL_DOCS.map((f, i) => `<a href="${prefix}legal/${f}">${labels[i]}</a>`).join('<span aria-hidden="true"> · </span>');
+    box.appendChild(nav);
+  }
 
   function setLink(rel, hreflang, href) {
     let el = document.head.querySelector(`link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ""}`);
@@ -274,6 +316,7 @@
     }
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
+    addLegalLinks(locale);
     rewriteInternalLinks(locale);
     showLanguageNote(locale);
   }

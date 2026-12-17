@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-CA" class="scroll-smooth">
+
+<head>
+  <meta name="ndf-route-locale" content="en">
+  <script src="../assets/ndf-i18n.js"></script>
+  <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Use | NDF5 Productions</title>
+  <meta name="description" content="Terms of Use of NDF5.com, the website of NDF5 Productions Inc. and The New Drago Family.">
+  <link rel="canonical" href="https://www.ndf5.com/legal/Terms-of-Use.html">
+  <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/legal/Terms-of-Use.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/legal/Terms-of-Use.fr.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ndf5.com/legal/Terms-of-Use.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terms of Use | NDF5 Productions">
+  <meta property="og:description" content="Terms of Use of NDF5.com, the website of NDF5 Productions Inc. and The New Drago Family.">
+  <meta property="og:url" content="https://www.ndf5.com/legal/Terms-of-Use.html">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:locale:alternate" content="fr_CA">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/ndf-trademark.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ndf: { deep: '#0B0806', paper: '#F0EFE9', gold: '#C5A065', red: '#8A1C1C' } },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F0EFE9; color: #0B0806; }
+    ::selection { background: #C5A065; color: #0B0806; }
+
+    .doc-head { border-bottom: 2px solid #0B0806; padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+    .doc-kicker { font: 600 0.72rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.22em; color: #7F7F7F; }
+    .doc-title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.12; margin: 0.5rem 0 0.6rem; text-wrap: balance; }
+    .doc-sub { font-size: 1.05rem; color: #404040; }
+    .doc-meta { font: 0.8rem/1.5 'JetBrains Mono', monospace; color: #595959; margin-top: 0.35rem; }
+
+    .doc-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; margin: 0 0 2.25rem; font-size: 0.85rem; }
+    .doc-nav-label { width: 100%; font: 0.7rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #7F7F7F; }
+    .doc-nav a, .doc-nav span { border: 1px solid rgba(11, 8, 6, 0.18); padding: 0.3rem 0.7rem; border-radius: 999px; }
+    .doc-nav a { color: #0B0806; text-decoration: none; }
+    .doc-nav a:hover { border-color: #C5A065; background: rgba(197, 160, 101, 0.15); }
+    .doc-nav span[aria-current] { background: #0B0806; color: #F0EFE9; border-color: #0B0806; }
+
+    .doc { font-size: 1rem; line-height: 1.72; color: #1a1512; }
+    .doc h2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 2.4rem 0 0.8rem; scroll-margin-top: 96px; }
+    .doc h3 { font-weight: 700; font-size: 1.05rem; margin: 1.6rem 0 0.5rem; scroll-margin-top: 96px; }
+    .doc p { margin: 0 0 0.9rem; }
+    .doc p.tight { margin-bottom: 0.15rem; }
+    .doc strong { font-weight: 700; }
+    .doc a { text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .doc a:hover { color: #8A1C1C; }
+    .doc-other-lang { margin-bottom: 1.25rem !important; }
+    .doc-other-lang a { font-style: italic; }
+    .doc ul.doc-list { list-style: disc; padding-left: 1.35rem; margin: 0 0 1rem; }
+    .doc ul.doc-list li { margin-bottom: 0.45rem; padding-left: 0.2rem; }
+    .doc ol.doc-alist { list-style: none; padding: 0; margin: 0 0 1rem 0.5rem; }
+    .doc ol.doc-alist li { display: grid; grid-template-columns: 2.1rem 1fr; margin-bottom: 0.45rem; }
+    .doc .doc-clause { display: grid; grid-template-columns: 2.7rem 1fr; }
+    .doc .doc-clause .num { font-weight: 700; }
+    .doc-spacer { height: 0.75rem; }
+    .doc-table { overflow-x: auto; margin: 0.4rem 0 1.25rem; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.5; }
+    .doc-table th, .doc-table td { border: 1px solid #BFBFBF; padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+    .doc-table thead th { background: #3F3F3F; color: #fff; font-weight: 700; }
+    .doc-table tbody th { font-weight: 600; }
+    .doc-table table.wide { min-width: 30rem; }
+    .doc-table td { overflow-wrap: break-word; }
+
+    .doc-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(11, 8, 6, 0.15); font-size: 0.85rem; }
+    .doc-tools a, .doc-tools button { font: 0.75rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0B0806; text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 4px; }
+
+    @media (max-width: 640px) {
+      .doc { font-size: 0.98rem; }
+      /* Wide tables become one card per row on phones */
+      .doc-table table.wide { min-width: 0; border: 0; }
+      .doc-table table.wide thead { display: none; }
+      .doc-table table.wide, .doc-table table.wide tbody, .doc-table table.wide tr, .doc-table table.wide td { display: block; width: 100%; }
+      .doc-table table.wide colgroup { display: none; }
+      .doc-table table.wide tr { border: 1px solid #BFBFBF; margin-bottom: 0.75rem; }
+      .doc-table table.wide td { border: 0; border-top: 1px solid #E2E0D8; padding: 0.45rem 0.7rem; }
+      .doc-table table.wide td:first-child { border-top: 0; font-weight: 600; background: none; }
+      .doc-table table.wide td::before { content: attr(data-label); display: block; font: 600 0.68rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #595959; margin-bottom: 0.15rem; }
+      .doc .doc-clause { grid-template-columns: 2.4rem 1fr; }
+    }
+    @media print {
+      header, .doc-nav, .doc-tools, .ndf-legal-footer, .l2-global-next, #ndf-preview-badge { display: none !important; }
+      body { background: #fff; }
+      main { padding-top: 0 !important; }
+      .doc { font-size: 10.5pt; }
+      .doc h2.print-break { break-before: page; }
+      .doc-table table { min-width: 0; }
+      .doc a { text-decoration: none; color: inherit; }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/l2-global-nav.css">
+  <script src="../assets/l2-global-nav.js" defer></script>
+</head>
+
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40">
+    <div class="backdrop-blur bg-ndf-paper/80 border-b border-ndf-deep/10">
+      <nav class="container mx-auto max-w-6xl px-6 md:px-12 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button type="button" class="shrink-0" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Scroll to top">
+            <img src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_Red_png_noline.png"
+              alt="NDF5 Productions" class="h-14 md:h-14 w-auto block object-contain" decoding="async" />
+          </button>
+          <div class="hidden sm:flex items-center gap-3">
+            <a id="backLink" href="../index.html#legal"
+              class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-ndf-deep/70 hover:text-ndf-deep transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span data-l2-back-label>Back</span>
+            </a>
+            <span class="text-ndf-deep/30">/</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60">Legal</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleLang()"
+            class="bg-white/70 border border-ndf-deep/20 px-4 py-2 text-xs font-mono uppercase tracking-widest text-ndf-deep hover:bg-ndf-gold hover:border-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span id="lang-btn">EN</span>
+          </button>
+          <a id="mainLinkTop" href="../index.html"
+            class="hidden sm:flex items-center gap-2 bg-ndf-deep text-ndf-paper px-6 py-2 text-xs font-mono uppercase tracking-widest hover:bg-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span>Home Page</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-10 md:pt-16 pb-20">
+    <article class="mx-auto max-w-3xl px-5 md:px-8">
+      <div class="doc-head">
+        <p class="doc-kicker">NDF5 PRODUCTIONS INC.</p>
+        <h1 class="doc-title">Terms of Use</h1>
+        <p class="doc-sub">NDF5.com</p>
+        <p class="doc-meta">Last updated: December 14, 2026</p>
+      </div>
+
+      <nav class="doc-nav" aria-label="Legal documents">
+        <span class="doc-nav-label" style="border:0;padding:0;border-radius:0">Legal documents</span>
+        <a href="Confidentiality-Agreement.html">Confidentiality Agreement</a><span aria-current="page">Terms of Use</span><a href="Privacy-Policy.html">Privacy Policy</a><a href="Disclaimer.html">Disclaimer &amp; Forward-Looking Statements</a>
+      </nav>
+
+      <div class="doc">
+<p>These Terms of Use (the “<strong>Terms</strong>”) govern your use of NDF5.com and its pages in English and French (the “<strong>Site</strong>”). The Site is operated by NDF5 Productions Inc. (“<strong>NDF5</strong>”, “<strong>we</strong>”, “<strong>us</strong>”), Montréal, Québec. By using the Site, you agree to these Terms. If you do not agree, please do not use the Site.</p>
+<p class="doc-other-lang"><a href="Terms-of-Use.fr.html?lang=fr" lang="fr">Les présentes conditions d’utilisation sont également offertes en français.</a></p>
+<h2 id="1-what-the-site-is">1. What the Site is</h2>
+<p>The Site presents The New Drago Family, a saga of two-part feature films and series seasons in development (the “<strong>Project</strong>”), and the company that develops it. It is intended for the film and television industry, potential partners, talent and their representatives, the press and the public.</p>
+<p>The Site is for information only. It is not an offer of any kind, and using it does not create any relationship between you and NDF5.</p>
+<h2 id="2-ownership-of-the-content">2. Ownership of the content</h2>
+<p class="doc-clause"><span class="num">2.1</span><span>The New Drago Family, its story, characters, screenplays, manuscripts and related creative material are owned by 9170-2464 Québec inc. and commercialized by NDF5. The Site’s text, design, images and other content are owned by NDF5, by 9170-2464 Québec inc. or by their licensors, and are protected by copyright and other laws in Canada, the United States and elsewhere.</span></p>
+<p class="doc-clause"><span class="num">2.2</span><span><strong>Trademarks.</strong> The New Drago Family name and logo, The Duality of the Criminal Mind™, Hyperbolic Society™, NDF5 and related names and logos are trademarks of NDF5 or of 9170-2464 Québec inc. Other names and marks on the Site belong to their owners.</span></p>
+<p class="doc-clause"><span class="num">2.3</span><span><strong>What you may do.</strong> You may view the Site and print or save a reasonable number of pages for your personal use, or to evaluate a business relationship with NDF5, as long as you keep all copyright and other notices. You may share links to the Site.</span></p>
+<p class="doc-clause"><span class="num">2.4</span><span><strong>What you may not do</strong> without our written permission:</span></p>
+<ul class="doc-list"><li>copy, reproduce, publish, adapt, translate, sell or distribute Site content, except as allowed above or by law;</li><li>create works based on the story, characters, names, titles or artwork, or use them in any product or service;</li><li>scrape, crawl, mine or extract content or data from the Site by automated means, except standard indexing by search engines;</li><li>use Site content to train, fine-tune or develop any artificial-intelligence or machine-learning model or dataset, or to generate works that imitate the Project’s characters or story. We expressly reserve all rights to text and data mining of the Site;</li><li>frame or mirror the Site, or remove or alter any notice or watermark.</li></ul>
+<h2 id="3-using-the-site-responsibly">3. Using the Site responsibly</h2>
+<p>You agree not to:</p>
+<ul class="doc-list"><li>access, or try to access, any part of the Site, the NDF Vault or our systems that you are not authorized to use, or bypass any security or access control;</li><li>introduce viruses or other harmful code, or interfere with the operation of the Site;</li><li>impersonate anyone, or misrepresent your identity, role or affiliation when you contact us or request access;</li><li>use the Site for any unlawful purpose.</li></ul>
+<h2 id="4-the-ndf-vault-and-confidential-material">4. The NDF Vault and confidential material</h2>
+<p>Some material is available only by invitation, in the NDF Vault. Access is personal, may be refused or ended at any time, and requires you to accept our Confidentiality Agreement or to sign another written agreement with NDF5. That agreement governs any material you access in the Vault. Keep your access codes and links to yourself.</p>
+<h2 id="5-unsolicited-ideas-and-material">5. Unsolicited ideas and material</h2>
+<p>NDF5 does not accept or review unsolicited creative material, including ideas, stories, scripts, treatments, characters, artwork and music. Please do not send any. If you send such material anyway:</p>
+<ul class="doc-list"><li>we may delete it without reading it, and we have no obligation to review it, return it or keep it confidential;</li><li>sending it creates no relationship with NDF5, and no obligation to pay or credit you;</li><li>you acknowledge that NDF5 has developed, and continues to develop, its own material, some of which may resemble yours by coincidence.</li></ul>
+<p>This section does not apply to material that we have requested from you in writing, which is governed by the agreement we sign with you.</p>
+<h2 id="6-people-and-companies-named-on-the-site">6. People and companies named on the Site</h2>
+<p>The Site does not issue casting calls. References on the Site to actors, directors, producers, studios, streamers, suppliers or other persons and companies, including in polls or in lists of suggestions, do not mean that they are involved in, attached to or endorse the Project, unless the Site says so expressly. Representatives who wish to contact us may use the contact details below.</p>
+<h2 id="7-polls-and-community-features">7. Polls and community features</h2>
+<p>If we offer a poll (for example, a fan-casting poll) or another community feature:</p>
+<ul class="doc-list"><li>taking part is voluntary and free. Results are for entertainment only and do not bind NDF5 or any person named;</li><li>each person may vote only as the feature allows, and only by hand. Bots, scripts, multiple accounts and paid or traded votes are not allowed, and we may remove votes or block participation that breaks these rules;</li><li>we may change, pause or end a feature at any time, and we decide whether and how results are shown;</li><li>anything you post must be lawful and respectful and must not infringe anyone’s rights. We may remove it.</li></ul>
+<h2 id="8-no-offer-and-no-advice">8. No offer and no advice</h2>
+<p>Nothing on the Site is an offer to sell, or a solicitation of an offer to buy, any security or other investment, or legal, tax, financial or investment advice. Plans, budgets, schedules and projections on the Site are forward-looking statements. Our Disclaimer &amp; Forward-Looking Statements applies to them and forms part of these Terms.</p>
+<h2 id="9-links-and-third-party-services">9. Links and third-party services</h2>
+<p>The Site may link to other websites or use services provided by third parties. We do not control them and are not responsible for their content or practices. Their own terms apply to your use of them.</p>
+<h2 id="10-availability-and-changes-to-the-site">10. Availability and changes to the Site</h2>
+<p>We may change, suspend or remove any part of the Site at any time. We try to keep the Site accurate and available, but we do not guarantee that it is complete, current, uninterrupted or free of errors.</p>
+<h2 id="11-disclaimer-and-limitation-of-liability">11. Disclaimer and limitation of liability</h2>
+<p class="doc-clause"><span class="num">11.1</span><span>To the extent permitted by law, the Site and its content are provided “as is” and “as available”, without any warranty, express or implied.</span></p>
+<p class="doc-clause"><span class="num">11.2</span><span>To the extent permitted by law, NDF5, 9170-2464 Québec inc. and their directors, officers and representatives are not liable for any indirect, incidental, special or consequential damages, or for any loss of profit, opportunity or data, arising from your use of the Site or your reliance on its content.</span></p>
+<p class="doc-clause"><span class="num">11.3</span><span>Nothing in these Terms excludes or limits any liability that the law does not allow to be excluded or limited, including liability for bodily or moral injury or for intentional or gross fault, or any right you have as a consumer under the Québec <em>Consumer Protection Act</em> or other consumer-protection laws.</span></p>
+<h2 id="12-privacy">12. Privacy</h2>
+<p>Our Privacy Policy explains how we handle personal information. It forms part of these Terms.</p>
+<h2 id="13-changes-to-these-terms">13. Changes to these Terms</h2>
+<p>We may update these Terms. The updated version will be posted on the Site with its new date and applies to your use of the Site from that date. Where the law requires us to give you notice of a change in advance, we will do so.</p>
+<h2 id="14-governing-law-and-courts">14. Governing law and courts</h2>
+<p>These Terms are governed by the laws of the Province of Québec and the federal laws of Canada that apply there. Subject to any right you have as a consumer to bring proceedings before the courts of your place of residence, the courts of the judicial district of Montréal have jurisdiction over any dispute about the Site or these Terms.</p>
+<h2 id="15-language">15. Language</h2>
+<p>These Terms are available in French and in English. If you are located in Québec, the French version is presented to you first, and the English version applies only if you choose it.</p>
+<p><em>Les présentes conditions sont offertes en français et en anglais. Si vous êtes situé au Québec, la version française vous est présentée en premier, et la version anglaise ne s’applique que si vous la choisissez.</em></p>
+<h2 id="16-contact">16. Contact</h2>
+<p class="tight">NDF5 Productions Inc. · Montréal, Québec, Canada</p>
+<p>Email: <a href="mailto:dominikpigeon@ndf5.com">dominikpigeon@ndf5.com</a></p>
+      </div>
+
+      <div class="doc-tools">
+        <a href="Terms-of-Use.fr.html?lang=fr" lang="fr">Français</a>
+        <button type="button" onclick="window.print()">Print</button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+
+  <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
+    <span class="ndf-locale-en"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
+    <span class="ndf-locale-fr"><span lang="fr">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span></span>
+  </div>
+  <script src="../assets/ndf-trademark.js"></script>
+</body>
+
+</html>

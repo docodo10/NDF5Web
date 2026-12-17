@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr-CA" class="scroll-smooth">
+
+<head>
+  <meta name="ndf-route-locale" content="fr">
+  <script src="../assets/ndf-i18n.js"></script>
+  <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Politique de confidentialité | NDF5 Productions</title>
+  <meta name="description" content="Comment NDF5 Productions Inc. recueille, utilise et protège les renseignements personnels sur NDF5.com et dans la Voûte NDF.">
+  <link rel="canonical" href="https://www.ndf5.com/legal/Privacy-Policy.fr.html">
+  <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/legal/Privacy-Policy.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/legal/Privacy-Policy.fr.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ndf5.com/legal/Privacy-Policy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Politique de confidentialité | NDF5 Productions">
+  <meta property="og:description" content="Comment NDF5 Productions Inc. recueille, utilise et protège les renseignements personnels sur NDF5.com et dans la Voûte NDF.">
+  <meta property="og:url" content="https://www.ndf5.com/legal/Privacy-Policy.fr.html">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:locale:alternate" content="en_CA">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/ndf-trademark.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ndf: { deep: '#0B0806', paper: '#F0EFE9', gold: '#C5A065', red: '#8A1C1C' } },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F0EFE9; color: #0B0806; }
+    ::selection { background: #C5A065; color: #0B0806; }
+
+    .doc-head { border-bottom: 2px solid #0B0806; padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+    .doc-kicker { font: 600 0.72rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.22em; color: #7F7F7F; }
+    .doc-title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.12; margin: 0.5rem 0 0.6rem; text-wrap: balance; }
+    .doc-sub { font-size: 1.05rem; color: #404040; }
+    .doc-meta { font: 0.8rem/1.5 'JetBrains Mono', monospace; color: #595959; margin-top: 0.35rem; }
+
+    .doc-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; margin: 0 0 2.25rem; font-size: 0.85rem; }
+    .doc-nav-label { width: 100%; font: 0.7rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #7F7F7F; }
+    .doc-nav a, .doc-nav span { border: 1px solid rgba(11, 8, 6, 0.18); padding: 0.3rem 0.7rem; border-radius: 999px; }
+    .doc-nav a { color: #0B0806; text-decoration: none; }
+    .doc-nav a:hover { border-color: #C5A065; background: rgba(197, 160, 101, 0.15); }
+    .doc-nav span[aria-current] { background: #0B0806; color: #F0EFE9; border-color: #0B0806; }
+
+    .doc { font-size: 1rem; line-height: 1.72; color: #1a1512; }
+    .doc h2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 2.4rem 0 0.8rem; scroll-margin-top: 96px; }
+    .doc h3 { font-weight: 700; font-size: 1.05rem; margin: 1.6rem 0 0.5rem; scroll-margin-top: 96px; }
+    .doc p { margin: 0 0 0.9rem; }
+    .doc p.tight { margin-bottom: 0.15rem; }
+    .doc strong { font-weight: 700; }
+    .doc a { text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .doc a:hover { color: #8A1C1C; }
+    .doc-other-lang { margin-bottom: 1.25rem !important; }
+    .doc-other-lang a { font-style: italic; }
+    .doc ul.doc-list { list-style: disc; padding-left: 1.35rem; margin: 0 0 1rem; }
+    .doc ul.doc-list li { margin-bottom: 0.45rem; padding-left: 0.2rem; }
+    .doc ol.doc-alist { list-style: none; padding: 0; margin: 0 0 1rem 0.5rem; }
+    .doc ol.doc-alist li { display: grid; grid-template-columns: 2.1rem 1fr; margin-bottom: 0.45rem; }
+    .doc .doc-clause { display: grid; grid-template-columns: 2.7rem 1fr; }
+    .doc .doc-clause .num { font-weight: 700; }
+    .doc-spacer { height: 0.75rem; }
+    .doc-table { overflow-x: auto; margin: 0.4rem 0 1.25rem; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.5; }
+    .doc-table th, .doc-table td { border: 1px solid #BFBFBF; padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+    .doc-table thead th { background: #3F3F3F; color: #fff; font-weight: 700; }
+    .doc-table tbody th { font-weight: 600; }
+    .doc-table table.wide { min-width: 30rem; }
+    .doc-table td { overflow-wrap: break-word; }
+
+    .doc-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(11, 8, 6, 0.15); font-size: 0.85rem; }
+    .doc-tools a, .doc-tools button { font: 0.75rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0B0806; text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 4px; }
+
+    @media (max-width: 640px) {
+      .doc { font-size: 0.98rem; }
+      /* Wide tables become one card per row on phones */
+      .doc-table table.wide { min-width: 0; border: 0; }
+      .doc-table table.wide thead { display: none; }
+      .doc-table table.wide, .doc-table table.wide tbody, .doc-table table.wide tr, .doc-table table.wide td { display: block; width: 100%; }
+      .doc-table table.wide colgroup { display: none; }
+      .doc-table table.wide tr { border: 1px solid #BFBFBF; margin-bottom: 0.75rem; }
+      .doc-table table.wide td { border: 0; border-top: 1px solid #E2E0D8; padding: 0.45rem 0.7rem; }
+      .doc-table table.wide td:first-child { border-top: 0; font-weight: 600; background: none; }
+      .doc-table table.wide td::before { content: attr(data-label); display: block; font: 600 0.68rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #595959; margin-bottom: 0.15rem; }
+      .doc .doc-clause { grid-template-columns: 2.4rem 1fr; }
+    }
+    @media print {
+      header, .doc-nav, .doc-tools, .ndf-legal-footer, .l2-global-next, #ndf-preview-badge { display: none !important; }
+      body { background: #fff; }
+      main { padding-top: 0 !important; }
+      .doc { font-size: 10.5pt; }
+      .doc h2.print-break { break-before: page; }
+      .doc-table table { min-width: 0; }
+      .doc a { text-decoration: none; color: inherit; }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/l2-global-nav.css">
+  <script src="../assets/l2-global-nav.js" defer></script>
+</head>
+
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40">
+    <div class="backdrop-blur bg-ndf-paper/80 border-b border-ndf-deep/10">
+      <nav class="container mx-auto max-w-6xl px-6 md:px-12 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button type="button" class="shrink-0" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Scroll to top">
+            <img src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_Red_png_noline.png"
+              alt="NDF5 Productions" class="h-14 md:h-14 w-auto block object-contain" decoding="async" />
+          </button>
+          <div class="hidden sm:flex items-center gap-3">
+            <a id="backLink" href="../index.html#legal"
+              class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-ndf-deep/70 hover:text-ndf-deep transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span data-l2-back-label>Retour</span>
+            </a>
+            <span class="text-ndf-deep/30">/</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60">Juridique</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleLang()"
+            class="bg-white/70 border border-ndf-deep/20 px-4 py-2 text-xs font-mono uppercase tracking-widest text-ndf-deep hover:bg-ndf-gold hover:border-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span id="lang-btn">FR</span>
+          </button>
+          <a id="mainLinkTop" href="../index.html"
+            class="hidden sm:flex items-center gap-2 bg-ndf-deep text-ndf-paper px-6 py-2 text-xs font-mono uppercase tracking-widest hover:bg-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span>Accueil</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-10 md:pt-16 pb-20">
+    <article class="mx-auto max-w-3xl px-5 md:px-8">
+      <div class="doc-head">
+        <p class="doc-kicker">NDF5 PRODUCTIONS INC.</p>
+        <h1 class="doc-title">Politique de confidentialité</h1>
+        <p class="doc-sub">NDF5.com et la Voûte NDF</p>
+        <p class="doc-meta">Dernière mise à jour : 14 décembre 2026</p>
+      </div>
+
+      <nav class="doc-nav" aria-label="Documents juridiques">
+        <span class="doc-nav-label" style="border:0;padding:0;border-radius:0">Documents juridiques</span>
+        <a href="Confidentiality-Agreement.fr.html">Entente de confidentialité</a><a href="Terms-of-Use.fr.html">Conditions d’utilisation</a><span aria-current="page">Politique de confidentialité</span><a href="Disclaimer.fr.html">Avis de non-responsabilité et énoncés prospectifs</a>
+      </nav>
+
+      <div class="doc">
+<p>NDF5 Productions Inc. (« <strong>NDF5</strong> », « <strong>nous</strong> ») respecte votre vie privée. La présente politique explique, en termes simples, quels renseignements personnels nous recueillons par l’intermédiaire de NDF5.com (le « <strong>Site</strong> ») et de la Voûte NDF (NDF Vault), pourquoi nous les recueillons, comment nous les protégeons et quels sont vos droits. Nous appliquons la <em>Loi sur la protection des renseignements personnels dans le secteur privé</em> du Québec et, lorsqu’elle s’applique, la <em>Loi sur la protection des renseignements personnels et les documents électroniques</em> (LPRPDE) du Canada.</p>
+<p class="doc-other-lang"><a href="Privacy-Policy.html?lang=en" lang="en">This policy is also available in English.</a></p>
+<h2 id="en-bref">En bref</h2>
+<ul class="doc-list"><li><strong>Navigation sur le Site :</strong> nous ne vous demandons pas qui vous êtes, et nous n’utilisons aucun témoin (cookie) publicitaire, analytique ou de suivi. Nos fournisseurs d’hébergement et de sécurité traitent des données techniques, comme votre adresse IP, pour diffuser et protéger le Site.</li><li><strong>Nous joindre :</strong> nous utilisons ce que vous nous envoyez pour vous répondre.</li><li><strong>La Voûte NDF (sur invitation) :</strong> nous consignons votre identité, votre acceptation de l’Entente de confidentialité et votre activité, afin de protéger le matériel confidentiel.</li><li><strong>Nous ne vendons jamais</strong> de renseignements personnels.</li><li><strong>Certains de nos fournisseurs sont aux États-Unis</strong>; vos renseignements peuvent donc être conservés à l’extérieur du Québec.</li><li><strong>Vos droits :</strong> vous pouvez accéder à vos renseignements ou les faire rectifier, ou retirer votre consentement, en écrivant à la personne désignée à l’article 1.</li></ul>
+<h2 id="1-responsable-de-la-protection-des-renseignements-personnels">1. Responsable de la protection des renseignements personnels</h2>
+<p class="tight"><strong>Dominik Mario Pigeon</strong>, président, NDF5 Productions Inc.</p>
+<p>Courriel : <a href="mailto:dominikpigeon@ndf5.com">dominikpigeon@ndf5.com</a></p>
+<p>Communiquez avec cette personne pour toute question, demande ou plainte concernant vos renseignements personnels.</p>
+<h2 id="2-ce-que-nous-recueillons-pourquoi-et-pendant-combien-de-tem">2. Ce que nous recueillons, pourquoi et pendant combien de temps</h2>
+<p>Nous ne recueillons que ce dont nous avons besoin aux fins ci-dessous, et nous n’utilisons pas vos renseignements à d’autres fins sans votre consentement, sauf dans la mesure permise par la loi. Nous ne prenons aucune décision vous concernant fondée exclusivement sur un traitement automatisé.</p>
+<div class="doc-table"><table class="wide"><colgroup><col style="width:17.6%"><col style="width:28.5%"><col style="width:27.5%"><col style="width:26.3%"></colgroup><thead><tr><th>Situation</th><th>Ce que nous recueillons</th><th>Pourquoi</th><th>Durée de conservation</th></tr></thead><tbody><tr><td data-label="Situation">Vous visitez le Site</td><td data-label="Ce que nous recueillons">Adresse IP, type de navigateur et d’appareil, pages demandées, date et heure. Nos fournisseurs d’hébergement et de sécurité traitent ces données.</td><td data-label="Pourquoi">Diffuser le Site, en assurer la sécurité (par exemple, bloquer les attaques et les pourriels) et corriger les problèmes</td><td data-label="Durée de conservation">Les périodes limitées fixées par nos fournisseurs. Nous ne combinons pas ces données avec d’autres pour vous identifier.</td></tr><tr><td data-label="Situation">Vous nous écrivez ou nous appelez</td><td data-label="Ce que nous recueillons">Nom, coordonnées, organisation, rôle, ainsi que le contenu de votre message et de ses pièces jointes</td><td data-label="Pourquoi">Vous répondre; évaluer les demandes d’affaires, de talents et de la presse; garder une trace de nos échanges</td><td data-label="Durée de conservation">Jusqu’à 3 ans après notre dernier échange, ou plus longtemps si une relation d’affaires s’ensuit</td></tr><tr><td data-label="Situation">Vous demandez l’accès à la Voûte NDF</td><td data-label="Ce que nous recueillons">Nom, fonction, organisation, adresse courriel, lieu (province, État ou pays) et motif de votre demande</td><td data-label="Pourquoi">Vérifier votre demande, décider de l’accès et vous envoyer votre invitation</td><td data-label="Durée de conservation">Jusqu’à 3 ans après la demande si l’accès n’est pas accordé; sinon, comme pour l’utilisation de la Voûte</td></tr><tr><td data-label="Situation">Vous utilisez la Voûte NDF</td><td data-label="Ce que nous recueillons">Nom, fonction, organisation, adresse courriel, lieu déclaré; votre registre d’acceptation (version de l’entente, langue, date et heure, adresse IP, navigateur); les documents que vous ouvrez et à quel moment; les données de filigrane; les questions que vous envoyez</td><td data-label="Pourquoi">Vous donner un accès sécurisé; protéger le matériel confidentiel au moyen de filigranes et de registres d’accès; prouver et faire respecter l’Entente de confidentialité; répondre à vos questions</td><td data-label="Durée de conservation">Tant que durent vos obligations aux termes de l’Entente de confidentialité, plus 3 ans</td></tr><tr><td data-label="Situation">Un représentant nous envoie du matériel à notre demande</td><td data-label="Ce que nous recueillons">CV, photos, bande démo et autres documents semblables concernant la personne représentée</td><td data-label="Pourquoi">Considérer cette personne pour un rôle</td><td data-label="Durée de conservation">Jusqu’à 3 ans après la réception, sauf si un engagement s’ensuit. Vous pouvez nous demander en tout temps de le supprimer plus tôt.</td></tr><tr><td data-label="Situation">Vous participez à un sondage ou à une fonction communautaire (lorsque offert)</td><td data-label="Ce que nous recueillons">Votre vote ou votre participation; un identifiant technique (comme une forme codée de votre adresse IP, ou un témoin) pour éviter les votes en double; votre adresse courriel si nous vous demandons de confirmer un vote</td><td data-label="Pourquoi">Assurer le bon déroulement de la fonction et prévenir les abus</td><td data-label="Durée de conservation">Jusqu’à la fin de la fonction, plus 6 mois. Ensuite, nous ne conservons que des totaux, sans renseignements personnels.</td></tr></tbody></table></div>
+<div class="doc-spacer" aria-hidden="true"></div>
+<h2 id="3-temoins-et-technologies-semblables">3. Témoins et technologies semblables</h2>
+<p>Le Site public n’utilise aucun témoin publicitaire, analytique ou de suivi des réseaux sociaux, ni aucune technologie permettant d’identifier, de localiser ou de profiler les visiteurs. Notre fournisseur de sécurité peut déposer des témoins strictement nécessaires pour protéger le Site contre les robots et les attaques, et la Voûte NDF utilise un témoin de session pour maintenir votre connexion. Ces témoins sont nécessaires au fonctionnement du service et ne vous suivent pas sur d’autres sites.</p>
+<p>Dans la Voûte NDF, votre activité est consignée à votre nom, comme le décrit l’article 2, parce que ce registre est le moyen par lequel nous protégeons le matériel confidentiel.</p>
+<p>Si nous ajoutons un jour des outils d’analyse ou d’autres technologies facultatives, ils seront désactivés par défaut, nous vous demanderons d’abord votre consentement et nous mettrons à jour la présente politique.</p>
+<h2 id="4-consentement">4. Consentement</h2>
+<p>En communiquant avec nous ou en utilisant la Voûte, vous consentez aux utilisations décrites ci-dessus pour cette situation. Dans la Voûte, nous vous demandons votre consentement à l’écran de la première connexion. Vous pouvez retirer votre consentement en tout temps, sous réserve des limites légales et contractuelles. Par exemple, si vous retirez votre consentement dans la Voûte, nous mettrons fin à votre accès, mais nous pourrons conserver les registres dont nous avons besoin pour faire respecter l’Entente de confidentialité.</p>
+<h2 id="5-avec-qui-nous-partageons-des-renseignements">5. Avec qui nous partageons des renseignements</h2>
+<p>Nous ne vendons ni ne louons de renseignements personnels. Au sein de NDF5, seul le président, et toute personne qu’il autorise pour un besoin précis, peut y avoir accès. Nous ne communiquons des renseignements personnels que :</p>
+<ul class="doc-list"><li>aux fournisseurs de services qui hébergent, sécurisent et exploitent le Site, la Voûte et notre courriel. Ils ne peuvent les utiliser que pour nous fournir leurs services;</li><li>à un partenaire du Projet, comme un producteur ou un studio, lorsque vous nous le demandez ou y consentez;</li><li>lorsque la loi l’exige, ou pour établir, exercer ou défendre des droits, notamment pour faire respecter l’Entente de confidentialité;</li><li>à un acquéreur ou à un successeur de tout ou partie de notre entreprise ou du Projet, sous réserve de la confidentialité et dans la mesure permise par la loi.</li></ul>
+<p>Nos principaux fournisseurs de services :</p>
+<div class="doc-table"><table class="wide"><colgroup><col style="width:28.0%"><col style="width:47.1%"><col style="width:24.9%"></colgroup><thead><tr><th>Fournisseur</th><th>Rôle</th><th>Lieu</th></tr></thead><tbody><tr><td data-label="Fournisseur">GitHub, Inc.</td><td data-label="Rôle">Héberge les pages et les images du Site</td><td data-label="Lieu">États-Unis</td></tr><tr><td data-label="Fournisseur">Cloudflare, Inc.</td><td data-label="Rôle">Diffuse et sécurise le Site; protège nos adresses courriel contre les robots de pourriel; exploite la Voûte NDF (connexion, stockage, base de données)</td><td data-label="Lieu">États-Unis, avec des serveurs partout dans le monde</td></tr><tr><td data-label="Fournisseur">Réseaux publics de diffusion de contenu</td><td data-label="Rôle">Transmettent à votre navigateur les fichiers de style et d’icônes utilisés par le Site</td><td data-label="Lieu">États-Unis et ailleurs</td></tr><tr><td data-label="Fournisseur">Fournisseurs d’hébergement et d’envoi de courriels</td><td data-label="Rôle">Envoient et conservent nos courriels, y compris les invitations à la Voûte et les copies des ententes signées</td><td data-label="Lieu">Possiblement à l’extérieur du Québec, notamment aux États-Unis</td></tr><tr><td data-label="Fournisseur">Fournisseur de signature électronique (au besoin)</td><td data-label="Rôle">Recueille les signatures sur les ententes signées par les deux parties</td><td data-label="Lieu">Possiblement à l’extérieur du Québec, notamment aux États-Unis</td></tr></tbody></table></div>
+<div class="doc-spacer" aria-hidden="true"></div>
+<h2 id="6-renseignements-conserves-a-l-exterieur-du-quebec">6. Renseignements conservés à l’extérieur du Québec</h2>
+<p>Certains de nos fournisseurs conservent ou traitent des renseignements à l’extérieur du Québec, principalement aux États-Unis, où les autorités peuvent y avoir accès en vertu des lois locales. Avant de communiquer des renseignements personnels à l’extérieur du Québec, nous évaluons s’ils bénéficieront d’une protection adéquate, notamment au regard des principes de protection des renseignements personnels généralement reconnus, et nous nous appuyons sur des ententes écrites avec nos fournisseurs.</p>
+<h2 id="7-comment-nous-protegeons-vos-renseignements">7. Comment nous protégeons vos renseignements</h2>
+<p>Nous prenons des mesures de sécurité adaptées à la sensibilité des renseignements : connexions chiffrées (HTTPS), accès à la Voûte sur invitation seulement avec des codes à usage unique envoyés par courriel, accès limité aux personnes qui en ont besoin, et fournisseurs reconnus. Aucun système n’est parfaitement sûr. Nous tenons un registre des incidents de confidentialité. Si un incident présente un risque qu’un préjudice sérieux soit causé, nous en avisons la Commission d’accès à l’information et les personnes concernées, comme l’exige la loi.</p>
+<h2 id="8-conservation-et-destruction">8. Conservation et destruction</h2>
+<p>Nous conservons les renseignements personnels uniquement le temps nécessaire aux fins énoncées à l’article 2, ou le temps exigé par la loi. À la fin de cette période, nous les détruisons, ou nous les anonymisons pour les utiliser à des fins sérieuses et légitimes, conformément à la loi.</p>
+<h2 id="9-vos-droits">9. Vos droits</h2>
+<p>Sous réserve de la loi, vous pouvez :</p>
+<ul class="doc-list"><li>demander si nous détenons des renseignements personnels vous concernant, et y avoir accès;</li><li>les faire rectifier s’ils sont inexacts, incomplets ou équivoques;</li><li>retirer votre consentement à leur utilisation ou à leur communication;</li><li>nous demander de cesser de les diffuser ou de désindexer un lien rattaché à votre nom, dans les cas prévus par la loi;</li><li>obtenir les renseignements que vous nous avez fournis dans un format technologique structuré et couramment utilisé;</li><li>savoir quels renseignements personnels nous détenons, qui y a accès au sein de NDF5, combien de temps nous les conservons et comment joindre le responsable;</li><li>porter plainte.</li></ul>
+<p>Pour faire une demande, écrivez à la personne désignée à l’article 1. Nous pourrions vous demander de confirmer votre identité. Nous répondons dans un délai de 30 jours. L’accès est gratuit; des frais raisonnables peuvent toutefois s’appliquer à la transcription, à la reproduction ou à la transmission de renseignements, et nous vous en indiquerons le montant à l’avance.</p>
+<p>Si notre réponse ne vous satisfait pas, vous pouvez porter plainte auprès de la Commission d’accès à l’information du Québec (cai.gouv.qc.ca) ou, lorsque la LPRPDE s’applique, auprès du Commissariat à la protection de la vie privée du Canada (priv.gc.ca).</p>
+<h2 id="10-enfants">10. Enfants</h2>
+<p>Le Site s’adresse aux adultes et à l’industrie du cinéma et de la télévision; il ne vise pas les enfants. Nous ne recueillons pas sciemment de renseignements personnels auprès d’enfants de moins de 14 ans. Si vous croyez qu’un enfant nous a transmis des renseignements, communiquez avec nous et nous les supprimerons.</p>
+<h2 id="11-notre-gouvernance-des-renseignements-personnels">11. Notre gouvernance des renseignements personnels</h2>
+<ul class="doc-list"><li>Le président est responsable des renseignements personnels chez NDF5 et approuve nos pratiques.</li><li>Nous ne recueillons que ce dont nous avons besoin, et nous limitons l’accès au sein de NDF5 aux personnes qui en ont besoin.</li><li>Nous fixons des durées de conservation (article 2), et nous détruisons ou anonymisons les renseignements à leur échéance.</li><li>Avant de lancer un nouveau système ou projet qui implique des renseignements personnels, et avant de les communiquer à l’extérieur du Québec, nous procédons à une évaluation des facteurs relatifs à la vie privée.</li><li>Nous traitons les demandes et les plaintes comme le décrit l’article 9.</li><li>Nous tenons un registre des incidents de confidentialité et les déclarons comme l’exige la loi.</li></ul>
+<h2 id="12-modifications-de-la-presente-politique">12. Modifications de la présente politique</h2>
+<p>Nous publions toute modification sur cette page avec une nouvelle date. Si une modification est importante, nous l’annonçons aussi sur le Site et en informons les utilisateurs de la Voûte par courriel ou lors de leur prochaine connexion.</p>
+<h2 id="13-nous-joindre">13. Nous joindre</h2>
+<p class="tight">NDF5 Productions Inc. · Montréal (Québec) Canada</p>
+<p>Courriel : <a href="mailto:dominikpigeon@ndf5.com">dominikpigeon@ndf5.com</a></p>
+      </div>
+
+      <div class="doc-tools">
+        <a href="Privacy-Policy.html?lang=en" lang="en">English</a>
+        <button type="button" onclick="window.print()">Imprimer</button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+
+  <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
+    <span class="ndf-locale-en"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
+    <span class="ndf-locale-fr"><span lang="fr">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span></span>
+  </div>
+  <script src="../assets/ndf-trademark.js"></script>
+</body>
+
+</html>

@@ -56,6 +56,24 @@ html[lang^="fr"] .ndf-mark-symbol {
   font-size: .58em;
 }
 
+.ndf-legal-footer .ndf-legal-links {
+  display: block;
+  margin-top: .55rem;
+  text-transform: none;
+  letter-spacing: .04em;
+  font-size: .7rem;
+}
+
+.ndf-legal-footer .ndf-legal-links a {
+  white-space: nowrap;
+  color: rgba(244, 239, 231, .72);
+  text-decoration: underline;
+  text-decoration-color: rgba(199, 162, 103, .55);
+  text-underline-offset: 3px;
+}
+
+.ndf-legal-footer .ndf-legal-links a:hover { color: #c7a267; }
+
 .ndf-locale-en,
 .ndf-locale-fr {
   display: none;

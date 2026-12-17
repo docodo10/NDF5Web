@@ -262,6 +262,7 @@ window.NDF_LANG_DATA.es = {
     "footer_legal_conf": "Acuerdo de confidencialidad",
     "footer_legal_terms": "Condiciones de uso",
     "footer_legal_privacy": "Política de privacidad",
+    "footer_legal_disclaimer": "Aviso legal y declaraciones prospectivas",
     "footer_rights": "© 2026 NDF5 Productions Inc. Todos los derechos reservados.",
     "footer_status": "Estado: en desarrollo y en fase previa de packaging",
     "footer_disclaimer_title": "Aviso legal y declaraciones prospectivas",

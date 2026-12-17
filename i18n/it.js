@@ -262,6 +262,7 @@ window.NDF_LANG_DATA.it = {
     "footer_legal_conf": "Accordo di riservatezza",
     "footer_legal_terms": "Condizioni d'uso",
     "footer_legal_privacy": "Informativa sulla privacy",
+    "footer_legal_disclaimer": "Avvertenze e dichiarazioni previsionali",
     "footer_rights": "© 2026 NDF5 Productions Inc. Tutti i diritti riservati.",
     "footer_status": "Stato: in sviluppo e in fase di pre-packaging",
     "footer_disclaimer_title": "Avvertenze e dichiarazioni previsionali",
