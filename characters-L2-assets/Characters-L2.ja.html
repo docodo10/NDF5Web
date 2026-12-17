@@ -1,0 +1,597 @@
+<!-- Characters-L2.html -->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta name="ndf-route-locale" content="ja">
+  <script src="../assets/ndf-i18n.js"></script>
+  <script src="../assets/ndf-paths.js" defer></script>
+  <link rel="canonical" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.ja.html">
+  <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.fr.html">
+  <link rel="alternate" hreflang="es" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.es.html">
+  <link rel="alternate" hreflang="it" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.it.html">
+  <link rel="alternate" hreflang="ja" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.ja.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ndf5.com/characters-L2-assets/Characters-L2.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.ndf5.com/characters-L2-assets/Characters-L2.ja.html">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_CA">
+  <meta name="description" content="一族、同盟者、スタッフ、友人、敵対者。進化し続けるサーガの登場人物たち。">
+  <meta property="og:title" content="登場人物 | The New Drago Family">
+  <meta property="og:description" content="一族、同盟者、スタッフ、友人、敵対者。進化し続けるサーガの登場人物たち。">
+  <link rel="stylesheet" href="../assets/ndf-trademark.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登場人物 | The New Drago Family</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Manrope", "ui-sans-serif", "system-ui"],
+            serif: ["Playfair Display", "ui-serif", "Georgia"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular"]
+          },
+          colors: {
+            ndf: {
+              deep: "#0E0F12",
+              ink:  "#17181C",
+              paper:"#F6F2EA",
+              gold: "#C7A35A",
+              steel:"#3A3D45"
+            }
+          },
+          boxShadow: {
+            soft: "0 14px 48px rgba(0,0,0,.35)",
+            card: "0 10px 34px rgba(0,0,0,.38)"
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+
+    .noise:before{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.08;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .reveal{ opacity:0; transform: translateY(12px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.on{ opacity:1; transform:none; }
+
+    .card-img{
+      filter: grayscale(100%) contrast(1.05) brightness(.92);
+      transition: filter .65s ease, transform .65s ease;
+      will-change: filter, transform;
+    }
+    .card:hover .card-img,
+    .card:focus-visible .card-img{
+      filter: grayscale(0%) contrast(1.03) brightness(1);
+      transform: scale(1.02);
+    }
+
+    .ring-soft{ box-shadow: 0 0 0 1px rgba(199,163,90,.22) inset; }
+
+    .modal-backdrop{
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-overlay{
+      background: linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.28), rgba(0,0,0,0));
+    }
+
+    /* nicer focus ring on dark */
+    .focus-gold:focus{
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(199,163,90,.35);
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/l2-global-nav.css">
+  <script src="../assets/l2-global-nav.js" defer></script>
+</head>
+
+<body class="noise bg-ndf-deep text-ndf-paper">
+  <header class="sticky top-0 z-40">
+    <div class="backdrop-blur bg-ndf-deep/75 border-b border-white/10">
+      <nav class="mx-auto max-w-6xl px-6 md:px-12 py-4 flex items-center justify-between">
+
+        <div class="flex items-center gap-4">
+          <button type="button" class="shrink-0"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+            aria-label="Scroll to top">
+            <img
+              src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_RedF00014_png_noline.png"
+              alt="NDF5 Productions"
+              class="h-14 w-auto block object-contain"
+              decoding="async"
+            />
+          </button>
+
+          <div class="flex items-center gap-3">
+            <a id="backLink" href="#"
+              class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-ndf-paper/70 hover:text-ndf-paper transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span data-i18n="back_main">Back</span>
+            </a>
+            <span class="text-white/20">/</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-ndf-paper/55" data-i18n="kicker">Characters</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleLang()"
+            class="bg-white/25 border border-white/15 px-4 py-2 text-xs font-mono uppercase tracking-widest text-ndf-paper/80 hover:bg-ndf-gold hover:border-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span id="lang-btn">FR</span>
+          </button>
+
+          <a id="mainLinkTop" href="#"
+            class="hidden sm:inline-flex items-center gap-2 bg-white/25 border border-white/15 text-ndf-paper/85 px-6 py-2 text-xs font-mono uppercase tracking-widest hover:bg-ndf-gold hover:border-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span data-i18n="open_main">Main</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <section class="mx-auto max-w-7xl px-6 pt-14 pb-8">
+      <div class="reveal">
+        <div class="text-2xl font-mono tracking-widest uppercase text-ndf-gold" data-i18n="label">Characters</div>
+
+        <h1 class="mt-4 font-serif text-center text-4xl leading-tight text-ndf-paper"
+            data-i18n="headline">A large ensemble designed for long-term arcs and top talent.</h1>
+
+        <div class="mt-6 grid md:grid-cols-2 gap-5 md:gap-6">
+          <div class="rounded-2xl bg-white/5 border border-white/10 ring-soft shadow-card p-6">
+            <p class="text-base md:text-lg leading-relaxed text-ndf-paper/75" data-i18n="p_left_1"></p>
+            <p class="mt-4 text-base md:text-lg leading-relaxed text-ndf-paper/75" data-i18n="p_left_2"></p>
+          </div>
+
+          <div class="rounded-2xl bg-white/5 border border-white/10 ring-soft shadow-card p-6">
+            <p class="text-base md:text-lg leading-relaxed text-ndf-paper/75" data-i18n="p_right_1"></p>
+            <p class="mt-4 text-base md:text-lg leading-relaxed text-ndf-paper/75" data-i18n="p_right_2">The ensemble supports strong performances and layered relationships across films and series; the character profiles on this page remain spoiler-free.</p>
+      <p class="ndf-framework-inline mx-auto max-w-4xl text-sm md:text-base leading-relaxed text-ndf-paper/80" data-i18n="character_framework"><span class="ndf-mark" lang="en">The Duality of the Criminal <span class="ndf-mark-tail">Mind<sup class="ndf-mark-symbol">™</sup></span></span> gives this ensemble its dramatic range: generosity, loyalty and protection can coexist with manipulation, fear and ruthlessness, often within the same person.</p>
+
+            <div class="mt-6 flex flex-wrap gap-2 text-xs font-mono tracking-widest uppercase text-ndf-paper/70">
+              <span class="px-3 py-2 rounded-full bg-white/25 border border-white/10 ring-soft" data-i18n="pill_1"></span>
+              <span class="px-3 py-2 rounded-full bg-white/25 border border-white/10 ring-soft" data-i18n="pill_2"></span>
+              <span class="px-3 py-2 rounded-full bg-white/25 border border-white/10 ring-soft" data-i18n="pill_3"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-7xl px-6 pb-6">
+      <div class="reveal flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+        <div class="flex flex-wrap gap-2">
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="all" data-i18n="f_all">All</button>
+
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="family" data-i18n="f_family">Family</button>
+
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="allies" data-i18n="f_allies">Allies</button>
+
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="staff" data-i18n="f_staff">Staff</button>
+
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white  border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="friends" data-i18n="f_friends">Friends</button>
+
+          <button class="filterBtn px-3 py-2 rounded-md bg-ndf-gold hover:bg-white border border-white/10 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-deep/85"
+                  data-filter="adversaries" data-i18n="f_adversaries">Adversaries</button>
+        </div>
+
+        <div class="md:ml-auto w-full md:w-[360px]">
+          <input id="q" type="search"
+            class="w-full px-4 py-2 rounded-md bg-white/5 border border-white/12 ring-soft text-ndf-paper/85 placeholder:text-ndf-paper/40 focus:outline-none focus:ring-2 focus:ring-ndf-gold/35"
+            data-i18n-placeholder="ph_search"
+            placeholder="Search a character..."
+          />
+        </div>
+      </div>
+    </section>
+
+    <p class="reveal mb-5 text-sm md:text-base text-ndf-paper/60 text-center font-light tracking-wide"
+      data-i18n="click_hint">
+      Click on the character you want to learn more about.
+    </p>
+
+
+    <section class="mx-auto max-w-7xl px-6 pb-16">
+      <div id="grid" class="reveal grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5"></div>
+      <p class="mt-8 text-xs leading-relaxed text-ndf-paper/55 max-w-4xl" data-i18n="note"></p>
+    </section>
+
+    <!-- Footer (L2) -->
+    <section class="mx-auto max-w-7xl px-6 pb-16">
+      <div class="reveal delay-450 mt-10 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div class="text-xs font-mono uppercase tracking-widest text-ndf-paper/55" data-i18n="footer_line">
+          For industry presentation purposes. © 2026 NDF5 Productions Inc. All rights reserved.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0"></div>
+
+    <div class="relative w-full min-h-[100dvh] flex items-start md:items-center justify-center overflow-y-auto
+            p-5 md:p-10 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div class="w-full max-w-4xl bg-ndf-ink rounded-2xl shadow-soft overflow-hidden border border-white/10 ring-soft
+            max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-32px)]
+            min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-32px)]
+            md:min-h-0 md:max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-32px)]
+            flex flex-col">
+
+        <!-- Header (tighter) -->
+        <div class="flex items-center justify-between px-5 py-3 border-b border-white/10">
+          <div class="min-w-0">
+            <div class="text-xs font-mono tracking-widest uppercase text-ndf-gold" id="mGroup"></div>
+            <div class="mt-0.5 font-serif italic text-2xl md:text-3xl leading-tight truncate text-ndf-paper" id="mName"></div>
+            <div class="mt-0.5 text-sm text-ndf-paper/60" id="mTitle"></div>
+          </div>
+
+          <button id="closeModal"
+            class="px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/12 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-paper/75 hover:text-ndf-paper">
+            <span data-i18n="close">Close</span>
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="flex-1 flex flex-col md:grid md:grid-cols-2 gap-0 min-h-0">
+
+         <!-- Image (mobile: full image, no crop; md+: cinematic cover, centered) -->
+          <div class="bg-black/55 p-4 md:p-0 flex items-center justify-center">
+            <div class="w-full max-w-[360px] md:max-w-[520px] mx-auto">
+              <div class="relative overflow-hidden rounded-xl md:rounded-none bg-black/30
+                          h-[38vh] sm:h-[44vh] max-h-[520px] md:h-[560px]
+                          flex items-center justify-center">
+                <img id="mImg" alt=""
+                    class="block w-full h-full object-contain object-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text (no inner scroll on mobile; only on desktop) -->
+          <div class="p-5 md:p-7">
+            <div class="overflow-visible md:overflow-y-auto md:pr-1 md:max-h-[520px]">
+
+              <div class="text-xs font-mono tracking-widest uppercase text-ndf-paper/55 mb-1" data-i18n="traits_label"></div>
+              <div id="mWords" class="text-[15px] leading-snug text-ndf-paper/80"></div>
+
+              <div class="mt-3 border-t border-white/10 pt-3">
+                <div class="text-xs font-mono tracking-widest uppercase text-ndf-paper/55 mb-1" data-i18n="line_label">Character beat</div>
+                <p id="mLine" class="text-sm leading-snug text-ndf-paper/65"></p>
+              </div>
+
+              <p class="mt-3 text-[11px] leading-relaxed text-ndf-paper/45" data-i18n="modal_note"></p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Footer nav (always visible, smaller buttons, tighter spacing) -->
+        <div class="px-5 pb-5 md:px-7 md:pb-7 relative z-30">
+          <div class="border-t border-white/10 pt-3">
+            <div class="flex gap-2 justify-center">
+              <button type="button" id="prevBtn"
+                class="w-36 md:w-44 lg:w-48 px-4 py-2 md:py-2.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/12 ring-soft text-xs font-mono tracking-widest uppercase text-ndf-paper/75 hover:text-ndf-paper"
+                data-i18n="prev"></button>
+
+              <button type="button" id="nextBtn"
+                class="w-36 md:w-44 lg:w-48 px-4 py-2 md:py-2.5 rounded-md bg-ndf-gold hover:brightness-110 text-ndf-deep text-xs font-mono tracking-widest uppercase transition"
+                data-i18n="next"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GitHub raw base
+    const IMG_BASE = "https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/characters/";
+
+    // Try these extensions (in this order)
+    const EXT_TRIES = [".png",".jpg",".jpeg",".webp",".PNG",".JPG",".JPEG",".WEBP"];
+
+    // Routing (matches Timeline/Production behavior)
+    const MAIN_PAGE = "../index.html";
+    const MAIN_HASH = "#characters";
+
+    function setLinks(){
+      const backUrl = `${MAIN_PAGE}${MAIN_HASH}`;
+      const back = document.getElementById("backLink");
+      const mainTop = document.getElementById("mainLinkTop");
+
+      if (back) back.href = backUrl;
+      if (mainTop) mainTop.href = MAIN_PAGE;
+
+      if (back) {
+        back.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.location.href = backUrl;
+        });
+      }
+    }
+
+    function toggleLang(){
+      lang = (lang === "en") ? "fr" : "en";
+      setStoredLang(lang);
+      applyI18n();
+    }
+    window.toggleLang = toggleLang;
+
+    function getStoredLang() {
+      return localStorage.getItem("ndf_lang") || "en";
+    }
+    function setStoredLang(v) {
+      localStorage.setItem("ndf_lang", v);
+    }
+    function buildMainUrl(hash) {
+      return `${MAIN_PAGE}?lang=${getStoredLang()}${hash || ""}`;
+    }
+
+    // Your 21 base names (must match GitHub exactly)
+ const characters = [
+  // Names, titles, words and one-liners live in i18n/<lang>.js ("cast").
+  { key:"Domenico", zoom: 1.35, group:"family", base:"Domenico_cut" },
+  { key:"Greta", group:"family", base:"Greta_cut" },
+  { key:"Lenny", group:"family", base:"Lenny_cut" },
+  { key:"Enzo", group:"family", base:"Enzo_cut" },
+  { key:"DonMorticio", group:"adversaries", base:"Don_Morticio_cut" },
+  { key:"Matteo", group:"family", base:"Matteo_cut" },
+  { key:"Margareta", group:"family", base:"Margareta_cut" },
+  { key:"Jacob", group:"family", base:"Jacob_cut" },
+  { key:"Filippo", group:"family", base:"Filippo_cut" },
+  { key:"Isabella", group:"allies", base:"Isabella_cut" },
+  { key:"Valentina", group:"allies", base:"Valentina_cut" },
+  { key:"Giovanni", group:"friends", base:"Giovanni_cut" },
+  { key:"AgentThompson", group:"adversaries", base:"FBI_Agent_Thompson_cut" },
+  { key:"Hiroshi", group:"family", base:"Hiroshi_cut" },
+  { key:"DrEmilio", group:"allies", base:"Dr_Emilio_cut" },
+  { key:"Giuseppe", group:"staff", base:"Giuseppe_cut" },
+  { key:"Danny", group:"staff", base:"Danny_cut" },
+  { key:"Nathalie", group:"staff", base:"Nathalie_cut" },
+  { key:"Rosa", group:"friends", base:"Rosa_cut" },
+  { key:"Junior", group:"family", base:"Junior_cut" },
+  { key:"Scott", group:"adversaries", base:"Scott_cut" }
+];
+
+  // Group labels
+    const groups = {};
+
+    const i18n = NDF_I18N.dicts('characters');
+
+    let lang = NDF_I18N.lang;
+    let activeFilter = "all";
+    let activeIndex = 0;
+
+    function groupLabel(g){ return i18n[lang]["group_" + g] || i18n.en["group_" + g] || g; }
+    function castOf(c){ return NDF_I18N.cast(c.key) || {}; }
+    function nameOf(c){ return castOf(c).name || c.key; }
+    function titleOf(c){ return castOf(c).title || ""; }
+    function wordsArr(c){ return castOf(c).words || []; }
+    function wordsLine(c){ return wordsArr(c).join(NDF_I18N.lang === "ja" ? "、" : ", "); }
+    function lineOf(c){ return castOf(c).line || ""; }
+
+    function applyI18n(){
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const k = el.getAttribute("data-i18n");
+        if (i18n[lang][k]) el.innerHTML = i18n[lang][k];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (i18n[lang][k]) el.setAttribute("placeholder", i18n[lang][k]);
+      });
+      renderGrid();
+    }
+
+    function passesFilter(c){ return activeFilter === "all" ? true : (c.group === activeFilter); }
+    function matchesQuery(c, q){
+      if (!q) return true;
+      const s = (nameOf(c) + " " + wordsLine(c)).toLowerCase();
+      return s.includes(q.toLowerCase());
+    }
+
+    function setGitHubImageWithFallback(imgEl, base){
+      const tries = EXT_TRIES.map(ext => IMG_BASE + base + ext);
+      let i = 0;
+
+      function tryNext(){
+        if (i >= tries.length){
+          imgEl.style.display = "none";
+          const p = imgEl.closest(".card").querySelector(".img-fallback");
+          if (p) p.classList.remove("hidden");
+          console.warn("[Characters-L2] Missing image base:", base, tries);
+          return;
+        }
+        imgEl.src = tries[i++];
+      }
+
+      imgEl.onerror = tryNext;
+      tryNext();
+    }
+
+    function renderGrid(){
+      const grid = document.getElementById("grid");
+      const q = document.getElementById("q").value.trim();
+      const list = characters.filter(c => passesFilter(c) && matchesQuery(c, q));
+
+      grid.innerHTML = list.map((c)=>{
+        const nm = nameOf(c);
+        const grp = groupLabel(c.group);
+
+        return `
+          <button class="card group text-left rounded-2xl overflow-hidden bg-ndf-ink border border-white/10 ring-soft shadow-card focus:outline-none focus:ring-2 focus:ring-ndf-gold/35"
+                  data-key="${c.key}">
+            <div class="relative aspect-[4/5] overflow-hidden">
+              <img class="card-img absolute inset-0 h-full w-full object-cover"
+                   data-base="${c.base}" alt="${nm}">
+              <div class="absolute inset-0 card-overlay"></div>
+
+              <div class="absolute left-3 right-3 bottom-3">
+                <div class="text-[10px] font-mono tracking-widest uppercase text-ndf-gold/90">${grp}</div>
+                <div class="mt-1 text-sm leading-snug text-ndf-paper/95">${nm}</div>
+
+                <div class="mt-2">
+                  <span class="inline-flex px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] text-ndf-paper/90">
+                    ${wordsLine(c)}
+                  </span>
+                </div>
+
+                <div class="img-fallback mt-3 hidden text-[11px] text-ndf-paper/70">
+                  ${i18n[lang].img_missing}
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("button.card").forEach(btn=>{
+        const img = btn.querySelector("img[data-base]");
+        setGitHubImageWithFallback(img, img.getAttribute("data-base"));
+
+        btn.addEventListener("click", ()=>{
+          const key = btn.getAttribute("data-key");
+          const idx = characters.findIndex(x=>x.key === key);
+          if (idx >= 0) openModal(idx);
+        });
+      });
+    }
+
+    function openModal(idx){
+      activeIndex = idx;
+      const c = characters[idx];
+
+      document.getElementById("mGroup").textContent = groupLabel(c.group);
+      document.getElementById("mName").textContent = nameOf(c);
+      
+      const tEl = document.getElementById("mTitle");
+      const t = titleOf(c).trim();
+
+      if (t){
+        tEl.textContent = t;
+        tEl.classList.remove("hidden");
+      } else {
+        tEl.textContent = "";
+        tEl.classList.add("hidden");
+      }
+
+      document.getElementById("mWords").textContent = wordsLine(c);
+      document.getElementById("mLine").textContent = lineOf(c);
+
+      const img = document.getElementById("mImg");
+      img.style.display = "";
+      setGitHubImageWithFallback(img, c.base);
+     
+      // Default
+      img.style.objectFit = "contain";
+      img.style.objectPosition = "50% 50%";
+
+      // One source of truth for zoom (Domenico has zoom: 1.35 in your data)
+      img.style.transformOrigin = "50% 50%";
+      img.style.transform = `scale(${c.zoom || 1})`;
+
+      document.getElementById("modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(){
+      document.getElementById("modal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+    function nextModal(){ openModal((activeIndex + 1) % characters.length); }
+    function prevModal(){ openModal((activeIndex - 1 + characters.length) % characters.length); }
+
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if (e.isIntersecting) e.target.classList.add("on"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+    document.getElementById("q").addEventListener("input", renderGrid);
+
+    document.querySelectorAll(".filterBtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+
+    // Reset all buttons to the original (gold) look
+    document.querySelectorAll(".filterBtn").forEach(b => {
+      b.classList.remove(
+        "bg-white/10","bg-white/5",
+        "text-ndf-paper/85","text-ndf-paper/80",
+        "ring-2","ring-white/30"
+      );
+      b.classList.add("bg-ndf-gold","text-ndf-deep/85");
+    });
+
+    // Optional: keep the same colors, just add a small active ring
+    btn.classList.add("ring-2","ring-white/30");
+
+    activeFilter = btn.getAttribute("data-filter");
+    renderGrid();
+    const modalOpen = !document.getElementById("modal").classList.contains("hidden");
+    if (modalOpen && typeof activeIndex === "number") openModal(activeIndex);
+  });
+});
+
+
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("nextBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      nextModal();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      prevModal();
+    });
+
+    document.querySelector("#modal .modal-backdrop").addEventListener("click", closeModal);
+
+    document.addEventListener("keydown", (e)=>{
+      const isOpen = !document.getElementById("modal").classList.contains("hidden");
+      if (!isOpen) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowRight") nextModal();
+      if (e.key === "ArrowLeft") prevModal();
+    });
+
+    setLinks();
+    applyI18n();
+    if (window.lucide) lucide.createIcons();
+  </script>
+
+  <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
+    <span data-i18n="legal_tm"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
+  </div>
+  <script src="../assets/ndf-trademark.js"></script>
+</body>
+</html>

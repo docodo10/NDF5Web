@@ -24,16 +24,32 @@
     'saga-l2.html':'saga', 'story-l2.html':'story', 'locations-l2.html':'locations',
     'characters-l2.html':'characters', 'timeline-l2.html':'timeline', 'production-l2.html':'production',
     'business-finance-l2.html':'business', 'talent-reps-l2.html':'talent',
-    'creator-l2.html':'creator', 'vault-l2.html':'business'
+    'creator-l2.html':'creator', 'vault-l2.html':'business',
+    'confidentiality-agreement.html':'legal', 'terms-of-use.html':'legal', 'privacy-policy.html':'legal', 'disclaimer.html':'legal'
   };
 
-  const pageName = location.pathname.split('/').pop().toLowerCase().replace(/\.fr\.html$/, '.html');
-  const currentLang = () => (new URLSearchParams(location.search).get('lang') || localStorage.getItem('ndf_lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
-  const withLang = path => {
-    const [base, anchor] = path.split('#');
-    return `${base}${base.includes('?') ? '&' : '?'}lang=${currentLang()}${anchor ? `#${anchor}` : ''}`;
+  const pageName = location.pathname.split('/').pop().toLowerCase().replace(/\.(fr|es|it|ja)\.html$/, '.html');
+  // Page language from the file name (page.fr.html, page.es.html, ...).
+  const pageLang = () => ((location.pathname.match(/\.(fr|es|it|ja)\.html$/i) || [])[1] || 'en').toLowerCase();
+  const currentLang = () => (pageLang() === 'fr' ? 'fr' : 'en');
+  // Home page language: the page language, or a Spanish/Italian/Japanese visitor's own language.
+  const homeLang = () => {
+    const l = pageLang();
+    if (l !== 'en' && l !== 'fr') return l;
+    try { const p = localStorage.getItem('ndf_pref_lang'); if (['es', 'it', 'ja'].includes(p)) return p; } catch (_) {}
+    return l;
   };
-  const homeUrl = anchor => `../index.html?lang=${currentLang()}${anchor ? `#${anchor}` : ''}`;
+  // Label in the page language from i18n/<lang>.js, with the built-in English/French as fallback.
+  const label = (key, en, fr) => {
+    const d = window.NDF_LANG_DATA && window.NDF_LANG_DATA[pageLang()];
+    const v = d && d.common && d.common[key];
+    return v || (currentLang() === 'fr' ? fr : en);
+  };
+  const homeUrl = anchor => `../${homeLang() === 'en' ? 'index.html' : `index.${homeLang()}.html`}${anchor ? `#${anchor}` : ''}`;
+  const withLang = path => {
+    const m = path.match(/^\.\.\/index\.html(?:#(.*))?$/);
+    return m ? homeUrl(m[1] || '') : path;
+  };
 
   function stickyHeader() {
     return [...document.querySelectorAll('header')].find(h => /sticky/.test(h.className)) || document.querySelector('header');
@@ -49,7 +65,7 @@
       link.appendChild(logo);
     }
     link.href = homeUrl('');
-    link.setAttribute('aria-label', currentLang() === 'fr' ? 'Retour en haut de la page d’accueil' : 'Return to the top of the Home Page');
+    link.setAttribute('aria-label', label('gnav_logo_aria', 'Return to the top of the Home Page', 'Retour en haut de la page d’accueil'));
   }
 
   function languageControl(header) {
@@ -66,43 +82,41 @@
     details.className = 'l2-global-menu';
     details.innerHTML = '<summary><span class="l2-global-menu-icon" aria-hidden="true"></span></summary><nav class="l2-global-menu-panel"></nav>';
     langControl.parentNode.insertBefore(details, langControl);
-    details.querySelector('summary').setAttribute('aria-label', currentLang() === 'fr' ? 'Naviguer sur la page d’accueil' : 'Navigate the Home Page');
+    details.querySelector('summary').setAttribute('aria-label', label('gnav_menu_aria', 'Navigate the Home Page', 'Naviguer sur la page d’accueil'));
     details.querySelector('.l2-global-menu-panel').addEventListener('click', () => details.removeAttribute('open'));
     document.addEventListener('click', event => { if (!details.contains(event.target)) details.removeAttribute('open'); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') details.removeAttribute('open'); });
   }
 
   function updateMenu(header) {
-    const isFr = currentLang() === 'fr';
     const details = header.querySelector('.l2-global-menu');
     if (!details) return;
-    details.querySelector('summary').setAttribute('aria-label', isFr ? 'Naviguer sur la page d’accueil' : 'Navigate the Home Page');
-    details.querySelector('.l2-global-menu-panel').innerHTML = sections.map(([anchor,en,fr]) => `<a href="${homeUrl(anchor)}">${isFr ? fr : en}</a>`).join('');
+    details.querySelector('summary').setAttribute('aria-label', label('gnav_menu_aria', 'Navigate the Home Page', 'Naviguer sur la page d’accueil'));
+    details.querySelector('.l2-global-menu-panel').innerHTML = sections.map(([anchor,en,fr]) => `<a href="${homeUrl(anchor)}">${label('gnav_' + anchor, en, fr)}</a>`).join('');
   }
 
   function normalizeHomeLabels() {
-    const isFr = currentLang() === 'fr';
     const backLink = document.getElementById('backLink');
     if (backLink) {
       backLink.href = homeUrl(backAnchors[pageName] || '');
       const backLabel = backLink.querySelector('[data-i18n="back"], [data-l2-back-label]');
-      if (backLabel) backLabel.textContent = isFr ? 'Retour' : 'Back';
+      if (backLabel) backLabel.textContent = label('gnav_back', 'Back', 'Retour');
     }
     ['mainLinkTop','mainLink'].forEach(id => {
       const link = document.getElementById(id);
       if (!link) return;
-      const label = link.querySelector('[data-i18n], span');
-      if (label) label.textContent = isFr ? 'Accueil' : 'Home Page';
+      const lbl = link.querySelector('[data-i18n], span');
+      if (lbl) lbl.textContent = label('gnav_home', 'Home Page', 'Accueil');
       link.href = homeUrl('');
-      link.setAttribute('aria-label', isFr ? 'Retour à la page d’accueil' : 'Back to Home Page');
+      link.setAttribute('aria-label', label('gnav_back_home', 'Back to Home Page', 'Retour à la page d’accueil'));
     });
-    document.querySelectorAll('[data-i18n="main"], [data-i18n="open_main"]').forEach(el => { el.textContent = isFr ? 'Accueil' : 'Home Page'; });
+    document.querySelectorAll('[data-i18n="main"], [data-i18n="open_main"]').forEach(el => { el.textContent = label('gnav_home', 'Home Page', 'Accueil'); });
     document.querySelectorAll('[data-i18n="top_home"]').forEach(el => {
-      el.textContent = isFr ? 'Accueil' : 'Home Page';
+      el.textContent = label('gnav_home', 'Home Page', 'Accueil');
       const link = el.closest('a');
-      if (link) { link.href = homeUrl(''); link.setAttribute('aria-label', isFr ? 'Retour à la page d’accueil' : 'Back to Home Page'); }
+      if (link) { link.href = homeUrl(''); link.setAttribute('aria-label', label('gnav_back_home', 'Back to Home Page', 'Retour à la page d’accueil')); }
     });
-    document.querySelectorAll('[data-i18n="loc_btn_back"]').forEach(el => { el.textContent = isFr ? 'Retour à la page d’accueil' : 'Back to Home Page'; });
+    document.querySelectorAll('[data-i18n="loc_btn_back"]').forEach(el => { el.textContent = label('gnav_back_home', 'Back to Home Page', 'Retour à la page d’accueil'); });
   }
 
   function hideOldBottomNavigation() {
@@ -142,10 +156,11 @@
   function updateBottomNavigation() {
     const section = document.querySelector('.l2-global-next');
     if (!section) return;
-    const isFr = currentLang() === 'fr';
     const routes = JSON.parse(section.dataset.routes);
-    section.setAttribute('aria-label', isFr ? 'Poursuivre l’exploration' : 'Continue exploring');
-    section.innerHTML = `<div class="l2-global-next-inner"><p class="l2-global-next-kicker">${isFr ? 'Poursuivre l’exploration' : 'Continue Exploring'}</p><div class="l2-global-next-grid">${routes.map(([en,fr,path]) => `<a class="l2-global-next-link" href="${withLang(path)}"><span class="l2-global-next-label">${isFr ? fr : en}</span></a>`).join('')}</div></div>`;
+    const kicker = label('gnav_continue', 'Continue Exploring', 'Poursuivre l’exploration');
+    section.setAttribute('aria-label', kicker);
+    const anchorKey = path => 'gnext_' + ((path.split('#')[1]) || 'saga');
+    section.innerHTML = `<div class="l2-global-next-inner"><p class="l2-global-next-kicker">${kicker}</p><div class="l2-global-next-grid">${routes.map(([en,fr,path]) => `<a class="l2-global-next-link" href="${withLang(path)}"><span class="l2-global-next-label">${label(anchorKey(path), en, fr)}</span></a>`).join('')}</div></div>`;
   }
 
   function updateAll() {
