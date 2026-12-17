@@ -200,7 +200,7 @@ window.NDF_LANG_DATA.es = {
     "loc_nydc_title": "Castillo Drago de Nueva York",
     "loc_nydc_desc": "El bastión neoyorquino de la Familia: autoridad del viejo mundo, presión urbana, bóvedas privadas, armas, política y enfrentamiento.",
     "prod_data": "Producción",
-    "prod_title": "Blitz de producción 1, previsto para enero de 2029",
+    "prod_title": "Blitz de producción 1, previsto para enero de 2029",
     "prod_subtitle": "Producción de alto rendimiento: un año de rodaje, seis títulos. Unas 18 horas rodadas se convierten en unas 27 horas de películas y series terminadas, lo que maximiza los minutos útiles por dólar con una calidad constante.",
     "prod_visual_bridge": "Tres gráficos resumen de un vistazo el modelo de producción.",
     "metric_format_title": "Formato",

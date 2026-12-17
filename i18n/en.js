@@ -172,7 +172,7 @@ window.NDF_LANG_DATA.en = {
     "loc_nydc_title": "New York Drago Castle",
     "loc_nydc_desc": "The Family’s New York stronghold: old-world authority, urban pressure, private vaults, weapons, politics, and confrontation.",
     "prod_data": "Production",
-    "prod_title": "Production Blitz 1 planned for January 2029",
+    "prod_title": "Production Blitz 1 planned for January 2029",
     "prod_subtitle": "High-yield production: one year of shooting, six titles. About 18 hours shot become about 27 hours of finished films and series, maximizing usable minutes per dollar while keeping quality consistent.",
     "prod_visual_bridge": "Three visuals summarize the production model at a glance.",
     "metric_format_title": "Format",

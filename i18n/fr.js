@@ -205,7 +205,7 @@ window.NDF_LANG_DATA.fr = {
     "loc_nydc_title": "Château Drago de New York",
     "loc_nydc_desc": "Le bastion new-yorkais de la famille : autorité de l’Ancien Monde, pression urbaine, coffres privés, armes, politique et confrontations.",
     "prod_data": "Production",
-    "prod_title": "Blitz de production 1 prévu pour janvier 2029",
+    "prod_title": "Blitz de production 1 prévu pour janvier 2029",
     "prod_subtitle": "Production à haut rendement : une année de tournage, six titres. Environ 18 heures tournées deviennent environ 27 heures de films et de séries finis, ce qui maximise les minutes utilisables par dollar tout en maintenant une qualité constante.",
     "prod_visual_bridge": "Trois visuels résument le modèle de production en un coup d’œil.",
     "metric_format_title": "Format",

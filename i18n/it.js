@@ -200,7 +200,7 @@ window.NDF_LANG_DATA.it = {
     "loc_nydc_title": "Castello Drago di New York",
     "loc_nydc_desc": "La roccaforte newyorkese della Famiglia: autorità del vecchio mondo, pressione urbana, caveau privati, armi, politica e scontro.",
     "prod_data": "Produzione",
-    "prod_title": "Blitz di produzione 1, previsto per gennaio 2029",
+    "prod_title": "Blitz di produzione 1, previsto per gennaio 2029",
     "prod_subtitle": "Una produzione ad alto rendimento: un anno di riprese, sei titoli. Circa 18 ore girate diventano circa 27 ore di film e serie finiti, massimizzando i minuti utili per dollaro con una qualità costante.",
     "prod_visual_bridge": "Tre grafici riassumono a colpo d'occhio il modello produttivo.",
     "metric_format_title": "Formato",
