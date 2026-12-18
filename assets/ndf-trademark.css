@@ -195,5 +195,11 @@ html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", mon
 #ndf-paths .ndf-paths-clear { border: 0; background: none; padding: .2rem 0; color: rgba(244, 239, 231, .55); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   #ndf-paths .ndf-paths-choices { flex-direction: column; align-items: center; gap: .75rem; }
+  /* "Your path" (shown once a path is chosen): clear break from the four choices on phones */
+  #ndf-paths .ndf-paths-routewrap { position: relative; margin-top: 1.5rem; padding-top: 2rem; }
+  #ndf-paths .ndf-paths-routewrap::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 3rem; height: 1px;
+    background: rgba(199, 162, 103, .55); transform: translateX(-50%);
+  }
 }
 html[lang^="ja"] #ndf-paths .ndf-paths-btn { letter-spacing: .06em; }
