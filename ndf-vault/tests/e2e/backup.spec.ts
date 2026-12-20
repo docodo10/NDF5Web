@@ -139,7 +139,7 @@ test.describe("encrypted backup", () => {
     await expect(dialog(page)).toContainText("endommagée ou a été modifiée : rien n’a été remplacé.");
 
     await dialog(page).locator("#restore-file").setInputFiles({ name: "document.ndfvault", mimeType: "application/octet-stream", buffer: Buffer.from("%PDF-1.7 un document ordinaire") });
-    await expect(dialog(page)).toContainText("Ce fichier n’est pas une sauvegarde NDF Vault.");
+    await expect(dialog(page)).toContainText("Ce fichier n’est pas une sauvegarde du Coffre NFD.");
     await expect(submit).toBeDisabled();
     await page.keyboard.press("Escape");
 
@@ -156,16 +156,16 @@ test.describe("encrypted backup", () => {
     await main(page).getByRole("button", { name: "Réinitialiser" }).click();
     await dialog(page).locator("button[type=submit]").click();
     // The reset ends by going back to the home page: wait for it before going anywhere else.
-    await expect(toast(page)).toContainText("Vault réinitialisé");
+    await expect(toast(page)).toContainText("Coffre réinitialisé");
     await protect(page);
     await chooseBackup(page, file, BACKUP_PASS);
     await page.check("#restore-understood");
     // Replacing a protected vault also takes its own passphrase.
     const submit = dialog(page).locator("button[type=submit]");
     await expect(submit).toBeDisabled();
-    await page.fill("#restore-own-passphrase", "pas la phrase du Vault");
+    await page.fill("#restore-own-passphrase", "pas la phrase du Coffre");
     await submit.click();
-    await expect(dialog(page)).toContainText("Phrase secrète du Vault incorrecte.");
+    await expect(dialog(page)).toContainText("Phrase secrète du Coffre incorrecte.");
     await page.fill("#restore-own-passphrase", PASS);
     await submit.click();
     await expect(toast(page)).toContainText("restaurée", { timeout: 20_000 });

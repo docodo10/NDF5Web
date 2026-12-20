@@ -245,7 +245,7 @@ describe("issuing without a request", () => {
     expect(reply.body.keys).toEqual([]);
     expect(reply.body.licenses[0]).toMatchObject({ email: "agent@agency.test", holderName: "Sam Agent", level: 2, status: "issued", byKey: false });
     const mail = await w.lastMail("agent@agency.test", "license.issued");
-    expect(mail?.subject).toBe("Un accès à NDF Vault vous a été accordé");
+    expect(mail?.subject).toBe("Un accès au Coffre NFD vous a été accordé");
     expect(mail?.body).toContain("> As discussed.");
     expect(mail?.body).toContain("Licence : Affaires");
     const { me } = await w.signIn("agent@agency.test");

@@ -72,7 +72,7 @@ const steps = (): { label: string; hint: string; state: StepState }[] => [
   {
     label: t("Récupération et sauvegarde", "Recovery and backup"),
     hint: t(
-      "Code de récupération si la phrase est oubliée, sauvegarde chiffrée de tout le Vault et restauration",
+      "Code de récupération si la phrase est oubliée, sauvegarde chiffrée de tout le Coffre et restauration",
       "Recovery code if the passphrase is forgotten, encrypted backup of the whole Vault and restore",
     ),
     state: "done",
@@ -151,7 +151,7 @@ export function SettingsView() {
     {
       ok: security.protected,
       label: t("Protection par phrase secrète", "Passphrase protection"),
-      hint: security.protected ? t("Tout ce qui est stocké est chiffré.", "Everything stored is encrypted.") : t("Sans elle, quiconque ouvre ce navigateur lit le Vault.", "Without it, anyone who opens this browser can read the Vault."),
+      hint: security.protected ? t("Tout ce qui est stocké est chiffré.", "Everything stored is encrypted.") : t("Sans elle, quiconque ouvre ce navigateur lit le Coffre.", "Without it, anyone who opens this browser can read the Vault."),
       action: !security.protected && security.available ? [t("Activer", "Turn on"), () => v.openDialog({ type: "protect" })] : undefined,
     },
     {
@@ -208,7 +208,7 @@ export function SettingsView() {
             <Line
               label={t("Langue de l’interface", "Interface language")}
               hint={t(
-                "Le Vault s’ouvre en anglais, ou en français quand on y arrive depuis le côté français du site. Ce choix est gardé sur cet appareil ; les documents, eux, restent dans la langue où ils ont été écrits.",
+                "Le Coffre s’ouvre en anglais, ou en français quand on y arrive depuis le côté français du site. Ce choix est gardé sur cet appareil ; les documents, eux, restent dans la langue où ils ont été écrits.",
                 "The Vault opens in English, or in French when reached from the French side of the site. This choice is kept on this device; the documents themselves stay in the language they were written in.",
               )}
             >
@@ -259,7 +259,7 @@ export function SettingsView() {
                   ? t("Indisponible : ce navigateur refuse le stockage ou le chiffrement.", "Unavailable: this browser refuses storage or encryption.")
                   : security.protected
                     ? t("Tout ce qui est stocké est chiffré (AES-256). La phrase est demandée à chaque ouverture.", "Everything stored is encrypted (AES-256). The passphrase is asked for each time the Vault is opened.")
-                    : t("Sans protection, toute personne ayant accès à cet appareil peut ouvrir le Vault.", "Without protection, anyone with access to this device can open the Vault.")
+                    : t("Sans protection, toute personne ayant accès à cet appareil peut ouvrir le Coffre.", "Without protection, anyone with access to this device can open the Vault.")
               }
             >
               {security.protected ? (
@@ -291,7 +291,7 @@ export function SettingsView() {
                         `${security.recoveryAt ? `Créé le ${formatMoment(security.recoveryAt)}. ` : ""}Il permet de choisir une nouvelle phrase secrète si la vôtre est oubliée.`,
                         `${security.recoveryAt ? `Created on ${formatMoment(security.recoveryAt)}. ` : ""}It lets you choose a new passphrase if yours is forgotten.`,
                       )
-                    : t("Aucun code : si la phrase secrète est oubliée, le contenu du Vault sur cet appareil est perdu.", "No code: if the passphrase is forgotten, the Vault’s content on this device is lost.")
+                    : t("Aucun code : si la phrase secrète est oubliée, le contenu du Coffre sur cet appareil est perdu.", "No code: if the passphrase is forgotten, the Vault’s content on this device is lost.")
               }
             >
               {security.protected && security.recoveryAt === null && <Chip className="!border-amber-300 !text-amber-700">{t("Aucun", "None")}</Chip>}
@@ -299,7 +299,7 @@ export function SettingsView() {
                 {security.recoveryAt !== null ? t("Remplacer le code", "Replace the code") : t("Créer un code", "Create a code")}
               </Button>
             </Line>
-            <Line label={t("Verrouillage automatique", "Automatic lock")} hint={t("Verrouille le Vault après une période sans activité.", "Locks the Vault after a period of inactivity.")}>
+            <Line label={t("Verrouillage automatique", "Automatic lock")} hint={t("Verrouille le Coffre après une période sans activité.", "Locks the Vault after a period of inactivity.")}>
               <label className="sr-only" htmlFor="auto-lock">
                 {t("Verrouillage automatique", "Automatic lock")}
               </label>
@@ -343,14 +343,14 @@ export function SettingsView() {
                     onChange={v.setWipeAfter}
                     label={t("Effacement après 10 tentatives", "Erase after 10 attempts")}
                     hint={t(
-                      "Après 10 phrases secrètes ou codes refusés d’affilée, le Vault s’efface de cet appareil. À n’activer qu’avec une sauvegarde chiffrée à jour.",
+                      "Après 10 phrases secrètes ou codes refusés d’affilée, le Coffre s’efface de cet appareil. À n’activer qu’avec une sauvegarde chiffrée à jour.",
                       "After 10 passphrases or codes refused in a row, the Vault erases itself from this device. Turn on only with an up-to-date encrypted backup.",
                     )}
                   />
                 </div>
                 <Line
                   label={t("Verrouillage d’urgence", "Emergency lock")}
-                  hint={t("Trois appuis rapprochés sur Échap verrouillent le Vault aussitôt, où que vous soyez dans l’application.", "Three quick presses of Esc lock the Vault at once, wherever you are in the app.")}
+                  hint={t("Trois appuis rapprochés sur Échap verrouillent le Coffre aussitôt, où que vous soyez dans l’application.", "Three quick presses of Esc lock the Vault at once, wherever you are in the app.")}
                 >
                   <span className="flex items-center gap-1.5 text-[12.5px] text-neutral-500">
                     <Kbd>{t("Échap", "Esc")}</Kbd> × 3
@@ -396,7 +396,7 @@ export function SettingsView() {
           </div>
         </Panel>
 
-        <Panel title={t("Profil", "Profile")} description={t("Qui consulte ce Vault. Ces informations servent au filigrane personnel.", "Who is viewing this Vault. This information is used for the personal watermark.")}>
+        <Panel title={t("Profil", "Profile")} description={t("Qui consulte ce Coffre. Ces informations servent au filigrane personnel.", "Who is viewing this Vault. This information is used for the personal watermark.")}>
           <form
             className={box}
             onSubmit={(e) => {
@@ -509,7 +509,7 @@ export function SettingsView() {
             <Line
               label={t("Sauvegarde chiffrée", "Encrypted backup")}
               hint={t(
-                "Tout le Vault dans un seul fichier, chiffré par une phrase secrète : dossiers, projets, journal, originaux et versions. À garder hors de cet appareil.",
+                "Tout le Coffre dans un seul fichier, chiffré par une phrase secrète : dossiers, projets, journal, originaux et versions. À garder hors de cet appareil.",
                 "The whole Vault in a single file, encrypted with a passphrase: folders, projects, activity log, originals and versions. Keep it off this device.",
               )}
             >
@@ -521,7 +521,7 @@ export function SettingsView() {
               </Button>
             </Line>
             <Line
-              label={t("Exporter tout le Vault", "Export the whole Vault")}
+              label={t("Exporter tout le Coffre", "Export the whole Vault")}
               hint={t("Une archive ZIP de vos originaux, rangés par dossier, avec un manifeste. Non chiffrée.", "A ZIP archive of your originals, arranged by folder, with a manifest. Not encrypted.")}
             >
               <Button size="sm" icon={Download} disabled={uploaded.length === 0} onClick={() => (security.protected ? v.openDialog({ type: "exportVault" }) : void v.exportVault())}>
@@ -529,7 +529,7 @@ export function SettingsView() {
               </Button>
             </Line>
             <Line
-              label={t("Réinitialiser le Vault", "Reset the Vault")}
+              label={t("Réinitialiser le Coffre", "Reset the Vault")}
               hint={t("Efface tout ce qui a été ajouté dans ce navigateur et remet les données d’exemple.", "Erases everything added in this browser and puts the sample data back.")}
             >
               <Button size="sm" icon={RotateCcw} onClick={() => v.openDialog({ type: "reset" })}>
@@ -539,7 +539,7 @@ export function SettingsView() {
           </div>
         </Panel>
 
-        <Panel title={t("Aide", "Help")} description={t("Revoir le fonctionnement du Vault.", "Review how the Vault works.")}>
+        <Panel title={t("Aide", "Help")} description={t("Revoir le fonctionnement du Coffre.", "Review how the Vault works.")}>
           <div className={box}>
             <Line label={t("Visite guidée", "Guided tour")} hint={t("Le tour de l’interface, en moins d’une minute.", "A tour of the interface, in under a minute.")}>
               <Button size="sm" onClick={v.startTour}>
@@ -575,7 +575,7 @@ export function SettingsView() {
           <div className="flex items-center gap-4">
             <Ndf5Logo className="h-9 w-auto text-brand" />
             <div className="text-[13px] leading-[19px]">
-              <p className="font-medium text-ink">NDF Vault</p>
+              <p className="font-medium text-ink">{t("Coffre NFD", "NDF Vault")}</p>
               <p className="text-neutral-500">{t("The New Drago Family — gestion des documents et de la production", "The New Drago Family — document and production management")}</p>
             </div>
           </div>

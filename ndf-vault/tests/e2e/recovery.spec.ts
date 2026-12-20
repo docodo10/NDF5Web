@@ -61,7 +61,7 @@ test.describe("recovery code", () => {
     // Typed the way a person copies it back: lower case, spaces instead of dashes.
     await recoverWith(page, code.toLowerCase().replace(/-/g, " "));
     await expect(page.getByRole("heading", { name: "Nouvelle phrase secrète enregistrée" })).toBeVisible({ timeout: 20_000 });
-    const open = page.getByRole("button", { name: "Ouvrir le Vault" });
+    const open = page.getByRole("button", { name: "Ouvrir le Coffre" });
     await expect(open).toBeDisabled();
     const replacement = await noteRecoveryCode(page);
     expect(replacement).not.toBe(code);
@@ -163,7 +163,7 @@ test.describe("recovery code", () => {
     await page.reload();
     // Locked, with no code: forgetting leads straight to erasing, and says why.
     await page.getByRole("button", { name: "Phrase secrète oubliée ?" }).click();
-    await expect(page.getByText("Aucun code de récupération n’a été créé pour ce Vault")).toBeVisible();
+    await expect(page.getByText("Aucun code de récupération n’a été créé pour ce Coffre")).toBeVisible();
     await page.getByRole("button", { name: "Annuler" }).click();
     await unlock(page);
     await go(page, "preferences");

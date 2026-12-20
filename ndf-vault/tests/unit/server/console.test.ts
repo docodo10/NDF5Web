@@ -147,6 +147,13 @@ describe("settings", () => {
     expect(mergeSettings({ security: { codeMinutes: "soon" } })).toEqual(defaultSettings());
   });
 
+  it("name the room in each language, and give its French name to a room saved before it had one", () => {
+    expect(defaultSettings().entrance.title).toEqual({ fr: "Coffre NFD", en: "NDF Vault" });
+    expect(mergeSettings({ entrance: { title: { fr: "NDF Vault", en: "NDF Vault" } } }).entrance.title).toEqual({ fr: "Coffre NFD", en: "NDF Vault" });
+    // A name the owner chose is the owner's: it is kept as written.
+    expect(mergeSettings({ entrance: { title: { fr: "Salle NFD", en: "NDF Room" } } }).entrance.title).toEqual({ fr: "Salle NFD", en: "NDF Room" });
+  });
+
   it("are checked field by field before anything is stored", async () => {
     const w = await world();
     const reply = await settings(w, (s) => {

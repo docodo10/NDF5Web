@@ -113,7 +113,7 @@ export function PublishDialog({ fileIds }: { fileIds: string[] }) {
     >
       <p className="text-[13px] leading-5 text-neutral-600">
         {t(
-          "Le Vault est votre espace de travail : personne d’autre n’y entre. La salle est ce que voient vos invités. Un document n’y apparaît que lorsque vous le publiez.",
+          "Le Coffre est votre espace de travail : personne d’autre n’y entre. La salle est ce que voient vos invités. Un document n’y apparaît que lorsque vous le publiez.",
           "The Vault is your own working space: nobody else comes in. The room is what your guests see. A document only appears there once you publish it.",
         )}
       </p>
@@ -162,7 +162,7 @@ export function PublishDialog({ fileIds }: { fileIds: string[] }) {
       <div className="space-y-2">
         {samples > 0 && <Note>{t(`${count(samples, "fichier d’exemple laissé", "fichiers d’exemple laissés")} de côté : il n’y a pas de document derrière.`, `${count(samples, "sample file")} left out: there is no document behind ${samples === 1 ? "it" : "them"}.`)}</Note>}
         {files.length === 0 && samples === 0 && <Note>{t("Aucun document à publier.", "There is no document to publish.")}</Note>}
-        {mode === "demo" && <Note>{t("Démonstration : rien ne quitte ce navigateur. La salle lit le document dans votre Vault.", "Demonstration: nothing leaves this browser. The room reads the document from your Vault.")}</Note>}
+        {mode === "demo" && <Note>{t("Démonstration : rien ne quitte ce navigateur. La salle lit le document dans votre Coffre.", "Demonstration: nothing leaves this browser. The room reads the document from your Vault.")}</Note>}
         {mode === "remote" && <Note>{t("Le document est envoyé au serveur, qui en garde une copie pour vos invités. Chaque ouverture est consignée.", "The document is sent to the server, which keeps a copy for your guests. Every opening is logged.")}</Note>}
         {problems.length > 0 && (
           <Banner tone="error" title={t("Non publié : l’original est introuvable ou illisible", "Not published: the original is missing or cannot be read")}>

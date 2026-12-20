@@ -37,7 +37,7 @@ export const MailSection = memo(function MailSection({ value, onChange, settings
     <Group
       id="mail"
       title={t("Courriels", "Emails")}
-      lead={t("Les messages que le Vault écrit : ceux que reçoivent les invités, et ceux qui vous préviennent.", "The messages the Vault writes: the ones guests receive, and the ones that keep you informed.")}
+      lead={t("Les messages que le Coffre écrit : ceux que reçoivent les invités, et ceux qui vous préviennent.", "The messages the Vault writes: the ones guests receive, and the ones that keep you informed.")}
       notice={
         sending === "demo" ? (
           <div data-mail-notice="demo">

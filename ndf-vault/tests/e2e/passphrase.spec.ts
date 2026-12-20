@@ -120,7 +120,7 @@ test.describe("an open session is not enough", () => {
     await expect(row(page, "Mandat")).toBeVisible();
     await go(page, "activity");
     await main(page).getByRole("tab", { name: /Sécurité/ }).click();
-    await expect(main(page)).toContainText("a verrouillé le Vault automatiquement, après 5 phrases secrètes refusées");
+    await expect(main(page)).toContainText("a verrouillé le Coffre automatiquement, après 5 phrases secrètes refusées");
   });
 
   test("a right passphrase in between starts the count again", async ({ page }) => {

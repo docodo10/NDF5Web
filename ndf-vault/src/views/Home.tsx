@@ -86,7 +86,7 @@ export function Home() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title={t("Bienvenue dans NDF Vault", "Welcome to NDF Vault")}
+        title={t("Bienvenue dans le Coffre NFD", "Welcome to NDF Vault")}
         description={t("The New Drago Family — gestion des documents et de la production", "The New Drago Family — document and production management")}
         actions={<SampleNotice />}
       />
@@ -111,7 +111,7 @@ export function Home() {
 
       <section aria-label={t("Actions rapides", "Quick actions")} data-tour="actions" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <ActionCard icon={CloudArrowUpIcon} label={t("Téléverser", "Upload")} hint="PDF, Office, images" onClick={() => v.openDialog({ type: "upload", folderId: null })} />
-        <ActionCard icon={FolderIcon} label={t("Nouveau dossier", "New folder")} hint={t("Dans l’index du Vault", "In the Vault index")} onClick={() => v.openDialog({ type: "newFolder", parentId: "root" })} />
+        <ActionCard icon={FolderIcon} label={t("Nouveau dossier", "New folder")} hint={t("Dans l’index du Coffre", "In the Vault index")} onClick={() => v.openDialog({ type: "newFolder", parentId: "root" })} />
         <ActionCard icon={KanbanIcon} label={t("Nouveau projet", "New project")} hint={t("Un espace par production", "One workspace per production")} onClick={() => v.openDialog({ type: "newProject" })} />
         <ActionCard icon={CompassIcon} label={t("Visite guidée", "Guided tour")} hint={t("Le tour en une minute", "The tour in one minute")} onClick={v.startTour} />
       </section>

@@ -26,7 +26,7 @@ const RULES: FieldRule[] = ["required", "optional", "hidden"];
 export function defaultSettings(): AccessSettings {
   return {
     entrance: {
-      title: bi("NDF Vault", "NDF Vault"),
+      title: bi("Coffre NFD", "NDF Vault"),
       intro: bi("L’espace documentaire confidentiel de NDF5 Productions. L’accès est accordé sur demande, pour une durée déterminée.", "The confidential document room of NDF5 Productions. Access is granted on request, for a set period."),
       applyOpen: true,
       keysEnabled: true,
@@ -118,6 +118,9 @@ export function mergeSettings(stored: unknown): AccessSettings {
     const have = stored[section];
     merged[section] = isRecord(have) ? { ...defaults, ...have } : defaults;
   }
+  // A room saved before it had a French name kept the English one on both sides: it takes the French name.
+  const entrance = merged.entrance as { title?: unknown };
+  if (isRecord(entrance.title) && entrance.title.fr === "NDF Vault") entrance.title = { ...entrance.title, fr: base.entrance.title.fr };
   // Read it back through the same checks as a save, so that a damaged copy cannot bring in a value of the wrong kind.
   const { settings, check } = readSettings(merged);
   return check.ok ? settings : base;

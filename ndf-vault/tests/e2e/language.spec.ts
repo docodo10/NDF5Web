@@ -74,7 +74,7 @@ test.describe("which language the vault opens in", () => {
   test("is French for someone who arrives from the French side of the site", async ({ page }) => {
     await openVault(page, "home", { lang: "fr" });
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CA");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans NDF Vault");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans le Coffre NFD");
     await expect(page.locator("aside").getByText("Juridique et chaîne de titres").first()).toBeVisible();
     await expect(main(page).getByText("Mot de bienvenue").first()).toBeVisible();
   });
@@ -91,13 +91,13 @@ test.describe("which language the vault opens in", () => {
     // No language in the address: what was chosen on this device.
     await setLanguage(page, "fr");
     await page.goto("/preview.html#home");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans NDF Vault");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans le Coffre NFD");
     // The English side of the site, whatever was chosen before.
     await page.goto("/preview.html?lang=en#home");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to NDF Vault");
     // Anything else in the address is ignored: the earlier choice stands.
     await page.goto("/preview.html?lang=xx#home");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans NDF Vault");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans le Coffre NFD");
   });
 });
 
@@ -146,7 +146,7 @@ test.describe("switching language", () => {
 
     // Locked: the switch is there before anything else, and the screen follows it.
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Vault verrouillé" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Coffre verrouillé" })).toBeVisible();
     await setLanguage(page, "en");
     await expect(page.getByRole("heading", { name: "Vault locked" })).toBeVisible();
     expect(await french(page)).toEqual([]);
@@ -187,7 +187,7 @@ test.describe("on a phone", () => {
     await expect(page.locator("[data-language-switch]:visible")).toHaveCount(1);
     await setLanguage(page, "fr");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr-CA");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans NDF Vault");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue dans le Coffre NFD");
     // The menu stays open: the change is seen where it was made.
     await expect(page.getByRole("button", { name: "Accueil" }).first()).toBeVisible();
   });
@@ -513,6 +513,30 @@ test.describe("the access system, in English", () => {
       await go(page, hash);
       await page.waitForTimeout(400);
       await sweep(`room: ${hash}`);
+    }
+  });
+});
+
+test.describe("the entrance", () => {
+  test("carries the room's name in each language, and its mark leads back to the site", async ({ page }) => {
+    await openVault(page, "home", { lang: "fr" });
+    await go(page, "enter");
+    const home = page.locator("[data-site-home]");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coffre NFD");
+    await expect(home).toContainText("COFFRE");
+    await expect(home).toHaveAttribute("href", "https://www.ndf5.com/index.fr.html");
+    await expect(page).toHaveTitle("Coffre NFD");
+
+    await page.locator("[data-entrance] [data-language-switch] button[lang=en]").last().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("NDF Vault");
+    await expect(home).toContainText("VAULT");
+    await expect(home).toHaveAttribute("href", "https://www.ndf5.com/");
+    await expect(page).toHaveTitle("NDF Vault");
+
+    // The ground around the card is the site's dark, on every screen of the entrance.
+    for (const hash of ["enter", "apply", "signin"]) {
+      await go(page, hash);
+      await expect(page.locator("[data-entrance]")).toHaveCSS("background-color", "rgb(11, 8, 6)");
     }
   });
 });

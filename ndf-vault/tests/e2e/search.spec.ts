@@ -4,7 +4,7 @@ import { para } from "../fixtures/office";
 
 type Page = import("@playwright/test").Page;
 
-const palette = (page: Page) => page.getByRole("dialog", { name: "Rechercher dans NDF Vault" });
+const palette = (page: Page) => page.getByRole("dialog", { name: "Rechercher dans le Coffre NFD" });
 const contentHits = (page: Page) => palette(page).locator("button", { has: page.locator("[data-excerpt]") });
 
 async function search(page: Page, query: string) {

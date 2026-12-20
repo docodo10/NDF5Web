@@ -105,7 +105,7 @@ export function LevelDialog({ doc, vaultFile, onClose, reload }: { doc: AdminDoc
           <div className="mt-3">
             <Banner tone="warn">
               {t(
-                "C’est enregistré, mais la salle n’a pas le contenu de ce document : les invités ne le voient pas. Publiez-le de nouveau à partir du Vault.",
+                "C’est enregistré, mais la salle n’a pas le contenu de ce document : les invités ne le voient pas. Publiez-le de nouveau à partir du Coffre.",
                 "This is saved, but the room does not hold this document’s content: guests do not see it. Publish it again from the Vault.",
               )}
             </Banner>
@@ -177,12 +177,12 @@ export function PublishPicker({ files, hasUploads, onClose, onContinue }: { file
         {files.length === 0 ? (
           <div data-picker-empty className="flex flex-col items-center rounded-[10px] border border-line px-6 py-8 text-center">
             <p className="text-[13.5px] font-medium text-ink">
-              {hasUploads ? t("Tout ce que vous avez téléversé est déjà dans la salle", "Everything you uploaded is already in the room") : t("Votre Vault n’a encore aucun document à vous", "Your Vault has no document of your own yet")}
+              {hasUploads ? t("Tout ce que vous avez téléversé est déjà dans la salle", "Everything you uploaded is already in the room") : t("Votre Coffre n’a encore aucun document à vous", "Your Vault has no document of your own yet")}
             </p>
             <p className="mt-1 max-w-sm text-[13px] text-neutral-500">
               {hasUploads
-                ? t("Téléversez un nouveau document dans le Vault pour pouvoir le publier.", "Upload a new document to the Vault to be able to publish it.")
-                : t("Les fichiers d’exemple n’ont pas de document derrière eux : il n’y a rien à publier. Téléversez d’abord un document dans le Vault.", "The sample files have no document behind them: there is nothing to publish. Upload a document to the Vault first.")}
+                ? t("Téléversez un nouveau document dans le Coffre pour pouvoir le publier.", "Upload a new document to the Vault to be able to publish it.")
+                : t("Les fichiers d’exemple n’ont pas de document derrière eux : il n’y a rien à publier. Téléversez d’abord un document dans le Coffre.", "The sample files have no document behind them: there is nothing to publish. Upload a document to the Vault first.")}
             </p>
             <Button
               icon={FileUp}
@@ -193,7 +193,7 @@ export function PublishPicker({ files, hasUploads, onClose, onContinue }: { file
                 openDialog({ type: "upload", folderId: null });
               }}
             >
-              {t("Téléverser dans le Vault", "Upload to the Vault")}
+              {t("Téléverser dans le Coffre", "Upload to the Vault")}
             </Button>
           </div>
         ) : (

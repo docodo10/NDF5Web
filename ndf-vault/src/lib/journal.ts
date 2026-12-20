@@ -61,6 +61,13 @@ const VERB: Record<string, string> = {
   "a désactivé l’effacement après tentatives échouées": "turned off erase after failed attempts",
 };
 
+/** Entries stored before the room had its French name, shown under it. What is stored does not change. */
+const VERB_FR: Record<string, string> = {
+  "a verrouillé le Vault": "a verrouillé le Coffre",
+  "a déverrouillé le Vault": "a déverrouillé le Coffre",
+  "a vérifié l’intégrité du Vault :": "a vérifié l’intégrité du Coffre :",
+};
+
 const LEVEL: Record<string, string> = { Standard: "Standard", "Consultation seule": "View only", "Haute protection": "High protection" };
 
 const plural = (n: string, one: string, many: string) => `${n} ${Number(n) > 1 ? many : one}`;
@@ -105,6 +112,6 @@ function targetInEnglish(target: string): string {
 
 /** What an entry says, in the language of the interface. */
 export function journalText(item: Pick<ActivityItem, "verb" | "target">): { verb: string; target: string } {
-  if (getLang() !== "en") return { verb: item.verb, target: item.target };
+  if (getLang() !== "en") return { verb: VERB_FR[item.verb] ?? item.verb, target: item.target };
   return { verb: verbInEnglish(item.verb), target: targetInEnglish(item.target) };
 }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { NDF5_FULL, NDF5_MARK } from "./logo-paths";
 
 /** The NDF5 mark ("NDF5" only), traced from the official logo. Color follows `currentColor`. */
@@ -18,14 +19,14 @@ export function Ndf5Logo({ className, title = "NDF5 Productions" }: { className?
   );
 }
 
-/** Sidebar lockup: red NDF5 mark + VAULT wordmark. */
+/** Sidebar lockup: red NDF5 mark + the room's word, VAULT or COFFRE. */
 /** `onDark` is for a dark ground: the word and the rule between turn light. */
 export function VaultLockup({ onDark }: { onDark?: boolean } = {}) {
   return (
     <span className="flex items-center gap-2.5">
       <Ndf5Mark className="h-[18px] w-auto text-brand" />
       <span className={onDark ? "h-4 w-px bg-white/25" : "h-4 w-px bg-neutral-300"} aria-hidden />
-      <span className={onDark ? "text-[13px] font-semibold tracking-[0.18em] text-white" : "text-[13px] font-semibold tracking-[0.18em] text-ink"}>VAULT</span>
+      <span className={onDark ? "text-[13px] font-semibold tracking-[0.18em] text-white" : "text-[13px] font-semibold tracking-[0.18em] text-ink"}>{t("COFFRE", "VAULT")}</span>
     </span>
   );
 }

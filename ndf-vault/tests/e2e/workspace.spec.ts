@@ -167,8 +167,8 @@ test.describe("notifications", () => {
     await bell(page).click();
     await expect(notices(page).getByRole("menuitem").filter({ hasText: "Aucune sauvegarde chiffrée" })).toBeVisible();
     // Each notice leads to what settles it.
-    await notices(page).getByRole("menuitem").filter({ hasText: "Le Vault n’est pas protégé" }).click();
-    await expect(page.getByRole("dialog", { name: "Protéger le Vault" })).toBeVisible();
+    await notices(page).getByRole("menuitem").filter({ hasText: "Le Coffre n’est pas protégé" }).click();
+    await expect(page.getByRole("dialog", { name: "Protéger le Coffre" })).toBeVisible();
   });
 });
 

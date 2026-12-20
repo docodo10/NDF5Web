@@ -104,7 +104,7 @@ export function RecoveryCodeCard({ code }: { code: string }) {
   const copy = async () => setCopied(await copySecret(code));
   const save = () => {
     const text = t(
-      `NDF Vault — code de récupération\r\n\r\n${code}\r\n\r\nCréé le ${formatMoment(new Date())}.\r\nCe code permet de choisir une nouvelle phrase secrète si la vôtre est oubliée.\r\nGardez-le hors de l’appareil qui contient le Vault.\r\n`,
+      `Coffre NFD — code de récupération\r\n\r\n${code}\r\n\r\nCréé le ${formatMoment(new Date())}.\r\nCe code permet de choisir une nouvelle phrase secrète si la vôtre est oubliée.\r\nGardez-le hors de l’appareil qui contient le Coffre.\r\n`,
       `NDF Vault — recovery code\r\n\r\n${code}\r\n\r\nCreated on ${formatMoment(new Date())}.\r\nThis code lets you choose a new passphrase if you forget yours.\r\nKeep it off the device that holds the Vault.\r\n`,
     );
     void saveToDisk(t("code-de-recuperation-ndf-vault.txt", "ndf-vault-recovery-code.txt"), new Blob([text], { type: "text/plain" }));

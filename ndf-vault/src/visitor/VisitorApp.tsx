@@ -29,9 +29,9 @@ function Screen() {
 
   if (me === undefined) {
     return (
-      <div className="flex h-full items-center justify-center bg-subtle" aria-busy="true" aria-label={t("Chargement de NDF Vault", "Loading NDF Vault")}>
-        <span className="opacity-40">
-          <VaultLockup />
+      <div className="flex h-full items-center justify-center bg-[#0B0806]" aria-busy="true" aria-label={t("Chargement du Coffre NFD", "Loading NDF Vault")}>
+        <span className="opacity-60">
+          <VaultLockup onDark />
         </span>
       </div>
     );

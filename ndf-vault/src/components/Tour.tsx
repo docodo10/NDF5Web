@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   {
     target: null,
     icon: CompassIcon,
-    get title() { return t("Bienvenue dans NDF Vault", "Welcome to NDF Vault"); },
+    get title() { return t("Bienvenue dans le Coffre NFD", "Welcome to NDF Vault"); },
     get text() { return t("Votre espace pour classer, consulter et protéger les documents de la saga. Voici l’essentiel en quelques étapes, en une minute.", "Your space to organize, view and protect the saga’s documents. Here are the essentials in a few steps, in one minute."); },
   },
   {
@@ -38,7 +38,7 @@ const STEPS: Step[] = [
   {
     target: "folders",
     icon: FolderIcon,
-    get title() { return t("L’index du Vault", "The Vault index"); },
+    get title() { return t("L’index du Coffre", "The Vault index"); },
     get text() { return t("Tout est rangé dans des dossiers numérotés de 00 à 10. Cliquez sur un dossier pour l’ouvrir, ou sur + pour en créer un.", "Everything is filed in folders numbered 00 to 10. Click a folder to open it, or + to create one."); },
     sidebar: true,
     maxHeight: 330,
@@ -65,8 +65,8 @@ const STEPS: Step[] = [
   {
     target: "lock",
     icon: LockKeyIcon,
-    get title() { return t("Protégez le Vault", "Protect the Vault"); },
-    get text() { return t("Ajoutez une phrase secrète : tout ce qui est stocké est alors chiffré, et le Vault se verrouille seul après une période d’inactivité.", "Add a passphrase: everything stored is then encrypted, and the Vault locks itself after a period of inactivity."); },
+    get title() { return t("Protégez le Coffre", "Protect the Vault"); },
+    get text() { return t("Ajoutez une phrase secrète : tout ce qui est stocké est alors chiffré, et le Coffre se verrouille seul après une période d’inactivité.", "Add a passphrase: everything stored is then encrypted, and the Vault locks itself after a period of inactivity."); },
   },
   {
     target: "help",

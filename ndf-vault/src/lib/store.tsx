@@ -568,7 +568,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
       if (n > 0) notify(t(`${count(n, "tentative")} de déverrouillage ${n > 1 ? "échouées" : "échouée"} depuis votre dernière ouverture.`, `${count(n, "failed unlock attempt")} since you last opened the Vault.`));
     }
     if (boot.notice) notify(boot.notice);
-    if (boot.unreadable) notify(t("Les données enregistrées sont illisibles : le Vault repart des données d’exemple.", "The saved data is unreadable: the Vault is starting over from the sample data."));
+    if (boot.unreadable) notify(t("Les données enregistrées sont illisibles : le Coffre repart des données d’exemple.", "The saved data is unreadable: the Vault is starting over from the sample data."));
     if (!tourSeen()) setTourOpen(true);
   }, [boot, log, notify]);
 
@@ -715,7 +715,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
     };
     const s = (ids: string[]) => (ids.length > 1 ? "s" : "");
     const unreadable = (status: OriginalResult["status"]) =>
-      status === "missing" ? t("Original introuvable dans ce navigateur.", "Original not found in this browser.") : status === "locked" ? t("Le Vault est verrouillé.", "The Vault is locked.") : t("Ce fichier a été altéré : il ne peut pas être ouvert ni téléchargé.", "This file has been altered: it cannot be opened or downloaded.");
+      status === "missing" ? t("Original introuvable dans ce navigateur.", "Original not found in this browser.") : status === "locked" ? t("Le Coffre est verrouillé.", "The Vault is locked.") : t("Ce fichier a été altéré : il ne peut pas être ouvert ni téléchargé.", "This file has been altered: it cannot be opened or downloaded.");
     const pathOf = (f: VaultFile) => zipPath([...folderPath(folders, f.folderId).filter((d) => d.parentId !== null).map((d) => (d.index ? `${d.index} ${d.name}` : d.name)), fullName(f)]);
     const security: SecurityState = { available: persistent && cryptoAvailable(), protected: meta.protected, autoLockMinutes: meta.autoLockMinutes, recoveryAt: meta.recovery ? (meta.recoveryAt ?? "") : null, wipeAfter: meta.wipeAfter ?? 0 };
 
@@ -878,7 +878,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
         judge(true);
         setMeta(await db.readMeta());
         log("a activé la protection par phrase secrète", "", null, "security");
-        notify(t("Vault protégé : tout ce qui est stocké est maintenant chiffré.", "Vault protected: everything stored is now encrypted."));
+        notify(t("Coffre protégé : tout ce qui est stocké est maintenant chiffré.", "Vault protected: everything stored is now encrypted."));
         return true;
       },
       disableProtection: async (passphrase) => {
@@ -887,7 +887,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
         if (!judge(await db.disableProtection(passphrase))) return false;
         setMeta(await db.readMeta());
         log("a désactivé la protection par phrase secrète", "", null, "security");
-        notify(t("Protection désactivée : le Vault n’est plus chiffré.", "Protection turned off: the Vault is no longer encrypted."));
+        notify(t("Protection désactivée : le Coffre n’est plus chiffré.", "Protection turned off: the Vault is no longer encrypted."));
         return true;
       },
       changePassphrase: async (current, next) => {
@@ -952,7 +952,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
           backup = await sealBackup(passphrase, latest.current, blobs);
         } catch {
           // Typically memory: every original is encrypted before the file can be handed over.
-          notify(t("La sauvegarde n’a pas pu être créée : le Vault est peut-être trop volumineux pour cet appareil.", "The backup could not be created: the Vault may be too large for this device."));
+          notify(t("La sauvegarde n’a pas pu être créée : le Coffre est peut-être trop volumineux pour cet appareil.", "The backup could not be created: the Vault may be too large for this device."));
           return false;
         }
         const result = await saveToDisk(`ndf-vault-${nowIso().slice(0, 10)}.${BACKUP_EXTENSION}`, backup);
@@ -1397,7 +1397,7 @@ function VaultSession({ boot, relock, reload, children }: { boot: Ready; relock:
         setProfileState(db.DEFAULT_PROFILE);
         setPreview(null);
         navigate({ view: "home" });
-        notify(t("Vault réinitialisé : les données d’exemple sont de retour.", "Vault reset: the sample data is back."));
+        notify(t("Coffre réinitialisé : les données d’exemple sont de retour.", "Vault reset: the sample data is back."));
       },
     };
   }, [files, folders, projects, activity, route, navigate, sidebarOpen, watermark, personalMark, privacy, defaultProtection, lastBackupAt, lastAuditAt, infoFileId, profile, paletteOpen, dialog, preview, toast, notify, dismissToast, persistent, tourOpen, startTour, endTour, meta, lockNow, saveNow, readOriginal, log, patchMany, reload, searchContent, indexable, indexedCount, judge, lang]);

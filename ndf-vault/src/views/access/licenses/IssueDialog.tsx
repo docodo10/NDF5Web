@@ -295,7 +295,7 @@ export function IssueDialog({ types, settings, delivery, onClose, onIssued, onKe
 
 function keysFile(issued: IssuedKeys): string {
   const head = t(
-    `NDF Vault — clés de licence\r\nCréées le ${formatInstant(issued.at)} · Type : ${say(issued.typeName)}\r\n\r\nChaque clé laisse entrer une personne, une seule fois : elle la saisit à l’entrée, avec son nom et son adresse courriel.\r\nCes clés ne peuvent pas être affichées de nouveau.\r\n\r\n`,
+    `Coffre NFD — clés de licence\r\nCréées le ${formatInstant(issued.at)} · Type : ${say(issued.typeName)}\r\n\r\nChaque clé laisse entrer une personne, une seule fois : elle la saisit à l’entrée, avec son nom et son adresse courriel.\r\nCes clés ne peuvent pas être affichées de nouveau.\r\n\r\n`,
     `NDF Vault — license keys\r\nCreated on ${formatInstant(issued.at)} · Type: ${say(issued.typeName)}\r\n\r\nEach key lets one person in, once: they type it at the entrance, with their name and email address.\r\nThese keys cannot be displayed again.\r\n\r\n`,
   );
   return head + issued.items.map((item) => `${item.number}    ${item.key}`).join("\r\n") + "\r\n";
@@ -346,8 +346,8 @@ export function KeysDialog({ issued, onDone }: { issued: IssuedKeys; onDone: () 
       <div data-issued-keys className={TAP}>
         <Banner tone="warn" title={n > 1 ? t("Copiez-les ou enregistrez-les maintenant", "Copy or save them now") : t("Copiez-la ou enregistrez-la maintenant", "Copy or save it now")}>
           {n > 1
-            ? t("Ces clés ne s’affichent que cette fois. Une fois cette fenêtre fermée, elles ne peuvent plus être affichées : le Vault n’en garde aucune copie lisible. Chaque clé sert une seule fois, pour une seule personne.", "These keys are shown this once. After this window is closed they cannot be displayed again: the Vault keeps no readable copy. Each key works once, for one person.")
-            : t("Cette clé ne s’affiche que cette fois. Une fois cette fenêtre fermée, elle ne peut plus être affichée : le Vault n’en garde aucune copie lisible. Elle sert une seule fois, pour une seule personne.", "This key is shown this once. After this window is closed it cannot be displayed again: the Vault keeps no readable copy. It works once, for one person.")}
+            ? t("Ces clés ne s’affichent que cette fois. Une fois cette fenêtre fermée, elles ne peuvent plus être affichées : le Coffre n’en garde aucune copie lisible. Chaque clé sert une seule fois, pour une seule personne.", "These keys are shown this once. After this window is closed they cannot be displayed again: the Vault keeps no readable copy. Each key works once, for one person.")
+            : t("Cette clé ne s’affiche que cette fois. Une fois cette fenêtre fermée, elle ne peut plus être affichée : le Coffre n’en garde aucune copie lisible. Elle sert une seule fois, pour une seule personne.", "This key is shown this once. After this window is closed it cannot be displayed again: the Vault keeps no readable copy. It works once, for one person.")}
         </Banner>
 
         <ul className="mt-4 divide-y divide-hair rounded-xl border border-line">

@@ -218,7 +218,7 @@ export function InfoPanel() {
                 }}
                 className="text-right underline-offset-2 hover:underline"
               >
-                {folder ? folder.name : "NDF Vault"}
+                {folder ? folder.name : t("Coffre NFD", "NDF Vault")}
               </button>
             </Fact>
             {project && <Fact label={t("Projet", "Project")}>{project.code}</Fact>}

@@ -54,7 +54,7 @@ export interface FolderRules {
 /** What may be done to a folder. The root and the numbered index are structural and stay in place. */
 export function folderRules(folder: Folder, folders: Folder[], files: VaultFile[], projects: Project[]): FolderRules {
   if (folder.parentId === null) {
-    const why = t("La racine du Vault ne peut pas être modifiée.", "The root of the Vault cannot be changed.");
+    const why = t("La racine du Coffre ne peut pas être modifiée.", "The root of the Vault cannot be changed.");
     return { renamable: false, moveBlocked: why, deleteBlocked: why };
   }
   if (folder.index) {

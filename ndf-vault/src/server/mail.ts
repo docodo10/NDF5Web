@@ -75,22 +75,22 @@ function write(kind: MailKind, lang: Lang, d: MailData): Parts {
 
   switch (kind) {
     case "code.signin":
-      return { subject: L("Votre code de connexion NDF Vault", "Your NDF Vault sign-in code"), intro: L("Voici le code pour vous connecter à NDF Vault :", "Here is the code to sign in to NDF Vault:"), lines: [...code, valid, ignore] };
+      return { subject: L("Votre code de connexion au Coffre NFD", "Your NDF Vault sign-in code"), intro: L("Voici le code pour vous connecter au Coffre NFD :", "Here is the code to sign in to NDF Vault:"), lines: [...code, valid, ignore] };
     case "code.apply":
-      return { subject: L("Confirmez votre adresse courriel", "Confirm your email address"), intro: L("Voici le code pour confirmer votre demande d’accès à NDF Vault :", "Here is the code to confirm your request for access to NDF Vault:"), lines: [...code, valid, ignore] };
+      return { subject: L("Confirmez votre adresse courriel", "Confirm your email address"), intro: L("Voici le code pour confirmer votre demande d’accès au Coffre NFD :", "Here is the code to confirm your request for access to NDF Vault:"), lines: [...code, valid, ignore] };
     case "code.redeem":
-      return { subject: L("Confirmez votre adresse pour activer votre licence", "Confirm your address to activate your license"), intro: L("Voici le code pour activer votre licence NDF Vault :", "Here is the code to activate your NDF Vault license:"), lines: [...code, valid, ignore] };
+      return { subject: L("Confirmez votre adresse pour activer votre licence", "Confirm your address to activate your license"), intro: L("Voici le code pour activer votre licence du Coffre NFD :", "Here is the code to activate your NDF Vault license:"), lines: [...code, valid, ignore] };
     case "apply.received":
       return {
         subject: L(`Nous avons reçu votre demande (${d.reference})`, `We received your request (${d.reference})`),
-        intro: L("Votre demande d’accès à NDF Vault est dans la file d’attente.", "Your request for access to NDF Vault is in the queue."),
+        intro: L("Votre demande d’accès au Coffre NFD est dans la file d’attente.", "Your request for access to NDF Vault is in the queue."),
         lines: [L(`Référence : ${d.reference}`, `Reference: ${d.reference}`), L("Vous recevrez un courriel dès qu’une décision sera prise.", "You will receive an email as soon as a decision is made.")],
         action: L("Suivre ma demande", "Follow my request"),
       };
     case "apply.approved":
-      return { subject: L("Votre accès à NDF Vault est approuvé", "Your access to NDF Vault is approved"), intro: L("Votre demande d’accès a été approuvée.", "Your request for access has been approved."), lines: [...said, ...access], action: L("Se connecter", "Sign in") };
+      return { subject: L("Votre accès au Coffre NFD est approuvé", "Your access to NDF Vault is approved"), intro: L("Votre demande d’accès a été approuvée.", "Your request for access has been approved."), lines: [...said, ...access], action: L("Se connecter", "Sign in") };
     case "apply.declined":
-      return { subject: L("À propos de votre demande d’accès à NDF Vault", "About your request for access to NDF Vault"), intro: L("Nous ne pouvons pas donner suite à votre demande d’accès pour le moment.", "We are not able to grant your request for access at this time."), lines: said };
+      return { subject: L("À propos de votre demande d’accès au Coffre NFD", "About your request for access to NDF Vault"), intro: L("Nous ne pouvons pas donner suite à votre demande d’accès pour le moment.", "We are not able to grant your request for access at this time."), lines: said };
     case "apply.info":
       return {
         subject: L(`Une question sur votre demande (${d.reference})`, `A question about your request (${d.reference})`),
@@ -99,46 +99,46 @@ function write(kind: MailKind, lang: Lang, d: MailData): Parts {
         action: L("Répondre", "Answer"),
       };
     case "license.issued":
-      return { subject: L("Un accès à NDF Vault vous a été accordé", "You have been given access to NDF Vault"), intro: L("Un accès à NDF Vault vous a été accordé.", "You have been given access to NDF Vault."), lines: [...said, ...access], action: L("Se connecter", "Sign in") };
+      return { subject: L("Un accès au Coffre NFD vous a été accordé", "You have been given access to NDF Vault"), intro: L("Un accès au Coffre NFD vous a été accordé.", "You have been given access to NDF Vault."), lines: [...said, ...access], action: L("Se connecter", "Sign in") };
     case "license.expiring":
       return {
-        subject: L(`Votre accès à NDF Vault se termine dans ${d.days} jour${(d.days ?? 0) > 1 ? "s" : ""}`, `Your access to NDF Vault ends in ${d.days} day${d.days === 1 ? "" : "s"}`),
-        intro: L(`Votre accès à NDF Vault se termine le ${formatDay(d.until ?? "", lang)}.`, `Your access to NDF Vault ends on ${formatDay(d.until ?? "", lang)}.`),
+        subject: L(`Votre accès au Coffre NFD se termine dans ${d.days} jour${(d.days ?? 0) > 1 ? "s" : ""}`, `Your access to NDF Vault ends in ${d.days} day${d.days === 1 ? "" : "s"}`),
+        intro: L(`Votre accès au Coffre NFD se termine le ${formatDay(d.until ?? "", lang)}.`, `Your access to NDF Vault ends on ${formatDay(d.until ?? "", lang)}.`),
         lines: [L("Vous pouvez demander une prolongation depuis l’espace documentaire.", "You can ask for more time from inside the document room.")],
-        action: L("Ouvrir NDF Vault", "Open NDF Vault"),
+        action: L("Ouvrir le Coffre NFD", "Open NDF Vault"),
       };
     case "license.expired":
-      return { subject: L("Votre accès à NDF Vault a pris fin", "Your access to NDF Vault has ended"), intro: L("Votre accès à NDF Vault est arrivé à son terme.", "Your access to NDF Vault has reached its end."), lines: [L("Pour le prolonger, répondez à ce message.", "To extend it, reply to this message.")] };
+      return { subject: L("Votre accès au Coffre NFD a pris fin", "Your access to NDF Vault has ended"), intro: L("Votre accès au Coffre NFD est arrivé à son terme.", "Your access to NDF Vault has reached its end."), lines: [L("Pour le prolonger, répondez à ce message.", "To extend it, reply to this message.")] };
     case "license.suspended":
-      return { subject: L("Votre accès à NDF Vault est suspendu", "Your access to NDF Vault is suspended"), intro: L("Votre accès à NDF Vault est suspendu pour le moment.", "Your access to NDF Vault is suspended for the moment."), lines: said };
+      return { subject: L("Votre accès au Coffre NFD est suspendu", "Your access to NDF Vault is suspended"), intro: L("Votre accès au Coffre NFD est suspendu pour le moment.", "Your access to NDF Vault is suspended for the moment."), lines: said };
     case "license.revoked":
-      return { subject: L("Votre accès à NDF Vault a été retiré", "Your access to NDF Vault has been withdrawn"), intro: L("Votre accès à NDF Vault a été retiré.", "Your access to NDF Vault has been withdrawn."), lines: said };
+      return { subject: L("Votre accès au Coffre NFD a été retiré", "Your access to NDF Vault has been withdrawn"), intro: L("Votre accès au Coffre NFD a été retiré.", "Your access to NDF Vault has been withdrawn."), lines: said };
     case "license.extended":
       return {
-        subject: L("Votre accès à NDF Vault est prolongé", "Your access to NDF Vault has been extended"),
-        intro: d.until ? L(`Votre accès à NDF Vault est prolongé jusqu’au ${formatDay(d.until, lang)}.`, `Your access to NDF Vault has been extended until ${formatDay(d.until, lang)}.`) : L("Votre accès à NDF Vault n’a plus de date de fin.", "Your access to NDF Vault no longer has an end date."),
+        subject: L("Votre accès au Coffre NFD est prolongé", "Your access to NDF Vault has been extended"),
+        intro: d.until ? L(`Votre accès au Coffre NFD est prolongé jusqu’au ${formatDay(d.until, lang)}.`, `Your access to NDF Vault has been extended until ${formatDay(d.until, lang)}.`) : L("Votre accès au Coffre NFD n’a plus de date de fin.", "Your access to NDF Vault no longer has an end date."),
         lines: [],
-        action: L("Ouvrir NDF Vault", "Open NDF Vault"),
+        action: L("Ouvrir le Coffre NFD", "Open NDF Vault"),
       };
     case "question.answered":
-      return { subject: L("Une réponse à votre question", "An answer to your question"), intro: L(`Voici la réponse à votre question « ${d.subject} » :`, `Here is the answer to your question “${d.subject}”:`), lines: said, action: L("Ouvrir NDF Vault", "Open NDF Vault") };
+      return { subject: L("Une réponse à votre question", "An answer to your question"), intro: L(`Voici la réponse à votre question « ${d.subject} » :`, `Here is the answer to your question “${d.subject}”:`), lines: said, action: L("Ouvrir le Coffre NFD", "Open NDF Vault") };
     case "signin.new_device":
       return {
-        subject: L("Nouvelle connexion à votre accès NDF Vault", "New sign-in to your NDF Vault access"),
-        intro: L("Votre accès à NDF Vault vient d’être utilisé depuis un navigateur qui ne s’y était jamais connecté.", "Your access to NDF Vault was just used from a browser that had not signed in with it before."),
+        subject: L("Nouvelle connexion à votre accès au Coffre NFD", "New sign-in to your NDF Vault access"),
+        intro: L("Votre accès au Coffre NFD vient d’être utilisé depuis un navigateur qui ne s’y était jamais connecté.", "Your access to NDF Vault was just used from a browser that had not signed in with it before."),
         lines: [...(d.lines ?? []), L("Si c’était vous, il n’y a rien à faire. Sinon, répondez à ce message sans attendre : l’accès pourra être coupé.", "If this was you, there is nothing to do. If it was not, reply to this message right away: the access can be cut.")],
       };
     case "signin.none":
       return {
-        subject: L("Aucun accès à NDF Vault pour cette adresse", "No access to NDF Vault for this address"),
-        intro: L("Quelqu’un, probablement vous, a tenté de se connecter à NDF Vault avec cette adresse. Aucun accès actif n’y est associé.", "Someone, probably you, tried to sign in to NDF Vault with this address. There is no active access for it."),
+        subject: L("Aucun accès au Coffre NFD pour cette adresse", "No access to NDF Vault for this address"),
+        intro: L("Quelqu’un, probablement vous, a tenté de se connecter au Coffre NFD avec cette adresse. Aucun accès actif n’y est associé.", "Someone, probably you, tried to sign in to NDF Vault with this address. There is no active access for it."),
         lines: [L("Si vous souhaitez un accès, vous pouvez en faire la demande.", "If you would like access, you can request it.")],
         action: L("Demander un accès", "Request access"),
       };
     case "owner.application":
       return {
         subject: L(`${d.band === "high" ? "[Prioritaire] " : ""}Nouvelle demande d’accès : ${d.name}${d.company ? `, ${d.company}` : ""}`, `${d.band === "high" ? "[High] " : ""}New request for access: ${d.name}${d.company ? `, ${d.company}` : ""}`),
-        intro: L(`${d.name} demande un accès à NDF Vault.`, `${d.name} is asking for access to NDF Vault.`),
+        intro: L(`${d.name} demande un accès au Coffre NFD.`, `${d.name} is asking for access to NDF Vault.`),
         lines: [
           L(`Référence : ${d.reference}`, `Reference: ${d.reference}`),
           L(`Courriel : ${d.email}`, `Email: ${d.email}`),
@@ -154,9 +154,9 @@ function write(kind: MailKind, lang: Lang, d: MailData): Parts {
     case "owner.question":
       return { subject: L(`Question de ${d.name} : ${d.subject}`, `Question from ${d.name}: ${d.subject}`), intro: L(`${d.name} (${d.email}) a écrit depuis l’espace documentaire :`, `${d.name} (${d.email}) wrote from the document room:`), lines: said, action: L("Répondre", "Answer") };
     case "owner.alert":
-      return { subject: L(`Alerte de sécurité NDF Vault : ${d.subject}`, `NDF Vault security alert: ${d.subject}`), intro: L("Un événement inhabituel a été relevé dans NDF Vault :", "Something unusual was noticed in NDF Vault:"), lines: d.lines ?? [], action: L("Ouvrir le journal", "Open the log") };
+      return { subject: L(`Alerte de sécurité du Coffre NFD : ${d.subject}`, `NDF Vault security alert: ${d.subject}`), intro: L("Un événement inhabituel a été relevé dans le Coffre NFD :", "Something unusual was noticed in NDF Vault:"), lines: d.lines ?? [], action: L("Ouvrir le journal", "Open the log") };
     case "owner.digest":
-      return { subject: L("NDF Vault : ce qui demande votre attention", "NDF Vault: what needs your attention"), intro: L("Voici où en est l’accès à NDF Vault :", "Here is where access to NDF Vault stands:"), lines: d.lines ?? [], action: L("Ouvrir la console d’accès", "Open the access console") };
+      return { subject: L("Coffre NFD : ce qui demande votre attention", "NDF Vault: what needs your attention"), intro: L("Voici où en est l’accès au Coffre NFD :", "Here is where access to NDF Vault stands:"), lines: d.lines ?? [], action: L("Ouvrir la console d’accès", "Open the access console") };
   }
 }
 
@@ -206,7 +206,7 @@ export function renderMail(kind: MailKind, lang: Lang, data: MailData, settings:
   const html =
     `<div style="margin:0;padding:24px 12px;background:#F4F4F5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">` +
     `<div style="max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #E4E4E7;background:#ffffff">` +
-    `<div style="background:#0B0806;padding:18px 28px;border-bottom:2px solid #C5A065"><span style="color:#E11D2E;font-weight:800;font-size:15px;letter-spacing:0.02em">NDF5</span><span style="color:#6b6257;padding:0 10px">|</span><span style="color:#ffffff;font-weight:600;font-size:12px;letter-spacing:0.2em">VAULT</span></div>` +
+    `<div style="background:#0B0806;padding:18px 28px;border-bottom:2px solid #C5A065"><span style="color:#E11D2E;font-weight:800;font-size:15px;letter-spacing:0.02em">NDF5</span><span style="color:#6b6257;padding:0 10px">|</span><span style="color:#ffffff;font-weight:600;font-size:12px;letter-spacing:0.2em">${tr(lang, "COFFRE", "VAULT")}</span></div>` +
     `<div style="padding:28px;font-size:15px;line-height:23px;color:#0a0a0a">` +
     [greeting, intro].filter(Boolean).map(paragraph).join("") +
     parts.lines

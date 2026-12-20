@@ -532,7 +532,7 @@ export function PreviewModal() {
   const index = preview.listIds.indexOf(file.id);
   const prevId = index > 0 ? preview.listIds[index - 1] : null;
   const nextId = index >= 0 && index < preview.listIds.length - 1 ? preview.listIds[index + 1] : null;
-  const folderName = v.folders.find((d) => d.id === file.folderId)?.name ?? "NDF Vault";
+  const folderName = v.folders.find((d) => d.id === file.folderId)?.name ?? t("Coffre NFD", "NDF Vault");
   const step = (dir: 1 | -1) => {
     setFit(null);
     setZoom((z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((z + dir * 0.1) * 10) / 10)));

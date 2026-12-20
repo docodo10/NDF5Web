@@ -148,7 +148,7 @@ const SEEDS: Seed[] = [
   ["Premier traitement", "pdf", "story", null, "u-story", "2026-03-14", "Archived", 720, 4, ["traitement"], "a"],
   ["Ébauche de budget remplacée", "xlsx", "business", "pb1", "u-fin", "2026-05-20", "Archived", 502, 3, ["budget"], "a"],
   ["Mot de bienvenue", "pdf", "start", null, "u-admin", "2026-11-13", "Final", 84, 1, ["bienvenue"]],
-  ["Comment utiliser le Vault", "pdf", "start", null, "u-admin", "2026-11-12", "Approved", 126, 2, ["guide"]],
+  ["Comment utiliser le Coffre", "pdf", "start", null, "u-admin", "2026-11-12", "Approved", 126, 2, ["guide"]],
   ["Bible de la saga", "pdf", "overview", null, "u-story", "2026-11-06", "Approved", 4180, 6, ["bible", "saga"], "f"],
 ];
 
