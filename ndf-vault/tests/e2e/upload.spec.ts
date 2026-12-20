@@ -41,6 +41,24 @@ test("refuses files it should not accept, and says why", async ({ page }) => {
   await expect(d.locator("button[type=submit]")).toBeDisabled();
 });
 
+test("lets the phone offer every file, says which formats are read, and how to convert the others", async ({ page }) => {
+  await openVault(page);
+  await main(page).getByRole("button", { name: "Téléverser" }).first().click();
+  const d = dialog(page);
+  // No type filter on the button: an iPhone would turn it into its own idea of file types and grey out files the vault takes.
+  await expect(d.locator("#upload-input")).not.toHaveAttribute("accept", /.*/);
+  await expect(d.locator("[data-upload-formats]")).toContainText("PDF · Word (.docx)");
+  await d.locator("#upload-input").setInputFiles([
+    { name: "Scénario.fdx", mimeType: "application/xml", buffer: Buffer.from('<?xml version="1.0"?><FinalDraft/>') },
+    { name: "Notes.doc", mimeType: "application/msword", buffer: Buffer.from("old word") },
+    { name: "Budget.numbers", mimeType: "application/octet-stream", buffer: Buffer.from("numbers") },
+  ]);
+  const list = d.getByRole("list", { name: "Fichiers choisis" });
+  await expect(list.getByRole("listitem").filter({ hasText: "Scénario.fdx" })).toContainText("exportez le scénario en PDF");
+  await expect(list.getByRole("listitem").filter({ hasText: "Notes.doc" })).toContainText("enregistrez le fichier en .docx ou en PDF");
+  await expect(list.getByRole("listitem").filter({ hasText: "Budget.numbers" })).toContainText("enregistrez le fichier en .xlsx ou en PDF");
+});
+
 test("points out a file the vault already holds", async ({ page }) => {
   await openVault(page);
   const contract = await pdfFile("Contrat.pdf");
