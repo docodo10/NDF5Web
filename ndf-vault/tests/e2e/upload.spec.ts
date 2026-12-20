@@ -48,10 +48,6 @@ test("lets the phone offer every file, says which formats are read, and how to c
   // No type filter on the button: an iPhone would turn it into its own idea of file types and grey out files the vault takes.
   await expect(d.locator("#upload-input")).not.toHaveAttribute("accept", /.*/);
   await expect(d.locator("[data-upload-formats]")).toContainText("PDF · Word (.docx)");
-  // On a computer both ways stay: files, and a whole folder.
-  await expect(d.locator("#upload-browse")).toHaveText("Parcourir", { useInnerText: true });
-  await expect(d.locator("#upload-choose-folder")).toBeVisible();
-  await expect(d.locator("[data-upload-touch]")).toBeHidden();
   await d.locator("#upload-input").setInputFiles([
     { name: "Scénario.fdx", mimeType: "application/xml", buffer: Buffer.from('<?xml version="1.0"?><FinalDraft/>') },
     { name: "Notes.doc", mimeType: "application/msword", buffer: Buffer.from("old word") },

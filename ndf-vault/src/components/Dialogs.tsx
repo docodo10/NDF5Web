@@ -612,10 +612,8 @@ function UploadDialog({ folderId, initial, picked }: { folderId: string | null; 
         <span className="mb-3 flex size-10 items-center justify-center rounded-[10px] border border-line bg-white text-neutral-500 shadow-xs">
           <CloudUpload className="size-[18px]" strokeWidth={1.75} />
         </span>
-        {/* A phone or a tablet has nothing to drag from, and its folder picker only takes folders: it greys out every file, which reads as "no file can be sent". There, one button chooses files. */}
-        <p className="text-[13.5px] font-medium text-ink pointer-coarse:hidden">{t("Glissez vos fichiers ou un dossier ici", "Drag your files or a folder here")}</p>
-        <p className="mt-1 text-[12.5px] text-neutral-500 pointer-coarse:hidden">{t("ou choisissez-les sur votre ordinateur — un dossier garde ses sous-dossiers", "or choose them on your computer — a folder keeps its subfolders")}</p>
-        <p data-upload-touch className="hidden text-[13.5px] font-medium text-ink pointer-coarse:block">{t("Choisissez les fichiers à envoyer", "Choose the files to send")}</p>
+        <p className="text-[13.5px] font-medium text-ink">{t("Glissez vos fichiers ou un dossier ici", "Drag your files or a folder here")}</p>
+        <p className="mt-1 text-[12.5px] text-neutral-500">{t("ou choisissez-les sur votre ordinateur — un dossier garde ses sous-dossiers", "or choose them on your computer — a folder keeps its subfolders")}</p>
         <p data-upload-formats className="mt-2 max-w-[420px] text-[11.5px] leading-[17px] text-neutral-400">{ACCEPTED_LABEL}</p>
         <input
           ref={input}
@@ -642,11 +640,8 @@ function UploadDialog({ folderId, initial, picked }: { folderId: string | null; 
           }}
         />
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Button id="upload-browse" onClick={() => input.current?.click()}>
-            <span className="pointer-coarse:hidden">{t("Parcourir", "Browse")}</span>
-            <span className="hidden pointer-coarse:inline">{t("Choisir des fichiers", "Choose files")}</span>
-          </Button>
-          <Button id="upload-choose-folder" icon={FolderUp} className="pointer-coarse:hidden" onClick={() => folderInput.current?.click()}>
+          <Button onClick={() => input.current?.click()}>{t("Parcourir", "Browse")}</Button>
+          <Button icon={FolderUp} onClick={() => folderInput.current?.click()}>
             {t("Choisir un dossier", "Choose a folder")}
           </Button>
         </div>
