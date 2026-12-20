@@ -2,7 +2,9 @@
 
 Ce guide met en ligne le Vault **avec son serveur d'accès** : demandes d'accès, licences, connexion par code, salle de documents pour les invités. Tant que ces étapes ne sont pas faites, le Vault fonctionne en **démonstration** : la page est son propre serveur, rien ne quitte le navigateur et aucun courriel n'est envoyé.
 
-> **État au 2026-11-28.** Tout ce qui suit a été testé sur le moteur Cloudflare local (`workerd`, avec une vraie base D1 et un vrai stockage R2 sur la machine de test), pas encore sur un compte Cloudflare réel : la première mise en ligne reste à faire. Les limites des offres gratuites citées ici viennent de la documentation publique et sont à vérifier le jour venu.
+> **État au 2026-12-20.** Le Vault est en ligne à l'adresse https://vault.ndf5.com, sur le compte Cloudflare du propriétaire. La base, le stockage, le domaine et les deux secrets de départ sont en place. Reste : le ménage périodique (à poser une fois le sous-domaine `workers.dev` du compte créé), la clé du service de courriels, la première connexion du propriétaire. Les limites des offres gratuites citées ici viennent de la documentation publique. Les étapes ci-dessous servent à refaire la mise en ligne ailleurs ou à comprendre ce qui a été fait.
+>
+> La page voyage maintenant **dans** le Worker (`worker/standalone.ts`) : il n'y a plus de téléversement séparé de ses fichiers, et `OWNER_EMAIL` se pose comme un secret (`wrangler secret put OWNER_EMAIL`), pas dans `wrangler.jsonc`, parce que ce dépôt est public.
 
 ## Ce qu'il faut
 
