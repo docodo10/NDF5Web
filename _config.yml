@@ -1,0 +1,5 @@
+# GitHub Pages publishes this repository as www.ndf5.com.
+# The Vault's source code lives in ndf-vault/ and is published on its own, at vault.ndf5.com:
+# it is not part of the website, and is left out of it here.
+exclude:
+  - ndf-vault
