@@ -11,9 +11,9 @@ import type { AccessSettings, Application, ApplicationStatusView, ApplyInput, As
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse, personName } from "./check";
 import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, personLabel, placeAllowed, refuse, sendMail, unprovenMail, type Ctx } from "./core";
-import { hmac, randomId, randomReference, sameText } from "./crypto";
+import { hmac, randomId, randomSuffix, sameText } from "./crypto";
 import type { ApplicationRow, ChallengeRow } from "./db";
-import { pick } from "./lang";
+import { pick, roomDay } from "./lang";
 import { assessLater } from "./analysis";
 import { startChallenge, upsertPerson } from "./auth";
 import { aged, bandOf, blend, scoreApplication } from "./priority";
@@ -169,8 +169,10 @@ export async function confirmApplication(ctx: Ctx, challenge: ChallengeRow): Pro
     return { token: await statusToken(ctx, merged.id), status: await statusView(ctx, merged) };
   }
 
-  // Drawn at random, like a license's number: an applicant who reads "request 5" would know there were four before.
-  const reference = `R-${randomReference()}`;
+  // Like a license's number: the day it was received, then four characters drawn at random, "R-20261219-7K3M".
+  // Never a place in a series: an applicant who reads "request 5" would know there were four before.
+  let reference = `R-${roomDay(ctx.now)}-${randomSuffix()}`;
+  for (let attempt = 0; attempt < 5 && (await ctx.db.count("applications", { reference })) > 0; attempt++) reference = `R-${roomDay(ctx.now)}-${randomSuffix()}`;
   await ctx.db.update("applications", { id: row.id, status: "unverified" }, { status: "pending", reference, verified_at: ctx.iso, ...fresh });
   row = (await ctx.db.get("applications", { id: row.id }))!;
   await logEvent(ctx, { action: "application.submitted", actor: applicant, target: { type: "application", id: row.id, label: reference }, detail: { priority: score.priority, category: row.category, flags: score.flags.join(",") } });

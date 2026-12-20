@@ -12,12 +12,12 @@ import type { Bi, Device, License, LicenseTerms, LicenseTiming, LicenseType, Log
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { addDays, iso, link, logEvent, readNote, refuse, sendMail, writeNote, type Ctx } from "./core";
-import { hmac, normalizeLicenseKey, randomId, randomLicenseKey, randomReference } from "./crypto";
+import { hmac, normalizeLicenseKey, randomId, randomLicenseKey, randomSuffix } from "./crypto";
 import type { ApplicationRow, LicenseRow, LicenseTypeRow } from "./db";
 import { devices, effectiveStatus, endDevice, endSessions } from "./auth";
 import type { Decision } from "./applications";
 import { entryView } from "./log";
-import { pick } from "./lang";
+import { pick, roomDay } from "./lang";
 import { defaultLicenseTypes } from "./settings";
 
 /* ------------------------------------------------------------------ Terms */
@@ -143,8 +143,9 @@ interface NewLicense {
 
 async function writeLicense(ctx: Ctx, input: NewLicense): Promise<LicenseRow> {
   const settings = await ctx.settings();
-  // A license is not numbered in order: its number is drawn at random, so that holding one says nothing of how many there are.
-  const number = () => `${settings.licenses.numberPrefix}-L-${randomReference()}`;
+  // A license's number says the day it was issued, then, after one hyphen, four letters and digits drawn at random: "NDF5-L-20261219-7K3M".
+  // It is never a place in a series: holding one says nothing of how many there are.
+  const number = () => `${settings.licenses.numberPrefix}-L-${roomDay(ctx.now)}-${randomSuffix()}`;
   const row: LicenseRow = {
     id: input.id ?? randomId("lic"),
     number: number(),
@@ -157,7 +158,7 @@ async function writeLicense(ctx: Ctx, input: NewLicense): Promise<LicenseRow> {
     expires_at: input.timing.starts === "issue" && input.timing.durationDays ? iso(addDays(ctx.now, input.timing.durationDays)) : null,
     suspended_at: null, revoked_at: null, reason: "", application_id: input.applicationId, note: input.note, reminded: "[]", last_seen_at: null,
   };
-  // Two licenses cannot bear the same number. Should chance draw one already given (one in a million million), another is drawn.
+  // Two licenses cannot bear the same number. Should chance draw one already given that day (one in a million), another is drawn.
   for (let attempt = 0; attempt < 6; attempt++) {
     if (await ctx.db.insert("licenses", row)) return row;
     if (await ctx.db.get("licenses", { id: row.id })) break;

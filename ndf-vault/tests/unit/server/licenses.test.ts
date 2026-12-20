@@ -424,32 +424,43 @@ describe("agreements", () => {
 });
 
 describe("what a license and a request are called", () => {
-  it("says nothing of how many there are: numbers are drawn at random, never taken in order", async () => {
+  it("a license's number says the day it was issued, with nothing between year, month and day, then one hyphen and four characters drawn at random: never a place in a series", async () => {
     const w = await world();
-    const token = await w.owner();
-    const issued = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "key", typeId: "type_guest", count: 10 }, { token })).body.licenses.map((l) => l.number);
-    const first = await w.apply();
-    const second = await w.apply();
-    const shape = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
-    for (const number of issued) expect(number.replace(/^NDF5-L-/, "")).toMatch(shape);
-    for (const reference of [first.reference, second.reference]) expect(reference.replace(/^R-/, "")).toMatch(shape);
-    // All different, and nothing in them counts: no year, no run of zeros, no "1" then "2".
+    // (The owner signs in again when hours have gone by: a session left idle ends.)
+    const issue = async (count: number) => (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "key", typeId: "type_guest", count }, { token: await w.owner() })).body.licenses.map((l) => l.number);
+    // The test's clock reads 2026-11-28, 15:00 in Greenwich: the same day where the owner is.
+    const issued = await issue(10);
+    for (const number of issued) expect(number).toMatch(/^NDF5-L-20261128-[0-9A-HJKMNP-TV-Z]{4}$/);
+    // All different, and nothing after the day counts: the ten are not in the order they were made.
     expect(new Set(issued).size).toBe(10);
-    expect(first.reference).not.toBe(second.reference);
-    expect([...issued, first.reference, second.reference].join(" ")).not.toMatch(/20\d\d-\d{4}|000\d/);
-    const sorted = [...issued].sort();
-    expect(issued).not.toEqual(sorted);
-    // Nothing in the store counts them either.
+    expect(issued).not.toEqual([...issued].sort());
+    // The day is the owner's day. At 9 in the evening in Quebec it is already tomorrow in Greenwich: the number says today.
+    w.advance(11 * 3_600_000);
+    expect(new Date(w.now()).toISOString()).toMatch(/^2026-11-29T02/);
+    expect((await issue(1))[0]).toMatch(/^NDF5-L-20261128-/);
+    w.advance(4 * 3_600_000);
+    expect((await issue(1))[0]).toMatch(/^NDF5-L-20261129-/);
+    // One hyphen before the four characters, and none inside the day.
+    expect(issued[0].replace(/^NDF5-L-/, "").split("-")).toHaveLength(2);
+    // Nothing in the store counts licenses.
     expect((await w.db.find("counters")).filter((c) => c.key.startsWith("seq:"))).toEqual([]);
   });
 
-  it("draws again when chance gives a number already taken", async () => {
+  it("a request's reference has the same form: the day it was received, one hyphen, four characters drawn at random", async () => {
+    const w = await world();
+    const first = await w.apply();
+    const second = await w.apply();
+    for (const reference of [first.reference, second.reference]) expect(reference).toMatch(/^R-20261128-[0-9A-HJKMNP-TV-Z]{4}$/);
+    expect(first.reference).not.toBe(second.reference);
+  });
+
+  it("draws again when chance gives a number already taken that day", async () => {
     const w = await world();
     const token = await w.owner();
-    // Every draw gives the same number at first: the second license must still get one of its own.
+    // Every draw gives the same four characters at first: the second license must still get a number of its own.
     const real = crypto.getRandomValues.bind(crypto);
     let rigged = 0;
-    crypto.getRandomValues = ((array: Uint8Array) => (array.length === 5 && rigged++ < 3 ? array.fill(7) : real(array))) as typeof crypto.getRandomValues;
+    crypto.getRandomValues = ((array: Uint8Array) => (array.length === 3 && rigged++ < 3 ? array.fill(7) : real(array))) as typeof crypto.getRandomValues;
     try {
       const a = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "email", typeId: "type_guest", email: "a@studio.test", notify: false }, { token })).body.licenses[0].number;
       const b = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "email", typeId: "type_guest", email: "b@studio.test", notify: false }, { token })).body.licenses[0].number;
@@ -460,4 +471,3 @@ describe("what a license and a request are called", () => {
     }
   });
 });
-

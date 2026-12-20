@@ -12,6 +12,19 @@ export const pick = (lang: Lang, text: Bi | null | undefined): string => (!text 
 const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]; // i18n-ok: paired with MONTHS_EN
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+/** Where the room's owner is: the day a license is issued is the day it is there, not the day it is in Greenwich. */
+export const ROOM_TIME_ZONE = "America/Toronto";
+
+/** The calendar day of an instant where the owner is, as the numbers of licenses and requests carry it: "20261219", year, month, day, with nothing between. */
+export function roomDay(now: number): string {
+  try {
+    // The Canadian form of a date is year, month, day.
+    return new Intl.DateTimeFormat("en-CA", { timeZone: ROOM_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now)).replace(/\D/g, "");
+  } catch {
+    return new Date(now).toISOString().slice(0, 10).replace(/\D/g, "");
+  }
+}
+
 /** "November 28, 2026" or "28 novembre 2026", from an instant, in UTC. */
 export function formatDay(iso: string, lang: Lang): string {
   const d = new Date(iso);

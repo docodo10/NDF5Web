@@ -67,8 +67,8 @@ export const LicensesSection = memo(function LicensesSection({ value, onChange, 
             htmlFor={fieldId("licenses.numberPrefix")}
             label={prefix}
             hint={t(
-              `Un numéro de licence se lit ${value.numberPrefix || "…"}-L-7K3M-9QXD : ce début, puis huit lettres et chiffres tirés au hasard. Il n’est pas attribué dans l’ordre : qui en tient un ne peut pas en déduire combien de personnes ont un accès. Lettres et chiffres seulement. Un changement vaut pour les licences émises ensuite.`,
-              `A license number reads ${value.numberPrefix || "…"}-L-7K3M-9QXD: this start, then eight letters and digits drawn at random. It is not given in order: whoever holds one cannot work out from it how many people have access. Letters and digits only. A change applies to the licenses issued from then on.`,
+              `Un numéro de licence se lit ${value.numberPrefix || "…"}-L-20261219-7K3M : ce début, le jour où la licence est émise, puis quatre lettres et chiffres tirés au hasard. Il n’est pas attribué dans l’ordre : qui en tient un ne peut pas en déduire combien de personnes ont un accès. Lettres et chiffres seulement. Un changement vaut pour les licences émises ensuite.`,
+              `A license number reads ${value.numberPrefix || "…"}-L-20261219-7K3M: this start, the day the license is issued, then four letters and digits drawn at random. It is not given in order: whoever holds one cannot work out from it how many people have access. Letters and digits only. A change applies to the licenses issued from then on.`,
             )}
           >
             {/* The server keeps capitals and digits only: what it would drop is not let in, so that what is shown is what is saved. */}

@@ -59,15 +59,13 @@ export function randomDigits(length: number): string {
 }
 
 /**
- * What a license or a request is called, "7K3M-9QXD": eight letters and
- * digits drawn at random, in letters that survive a phone call. Drawn, not
+ * Four letters and digits drawn at random, "7K3M", in letters that survive
+ * a phone call: what tells apart the licenses issued, or the requests
+ * received, on one day. Over a million possibilities a day. Drawn, not
  * counted: a number in a series would tell whoever holds one how many were
  * given before it, and so how many people have access.
  */
-export function randomReference(): string {
-  const body = base32(randomBytes(5), CROCKFORD).slice(0, 8);
-  return `${body.slice(0, 4)}-${body.slice(4, 8)}`;
-}
+export const randomSuffix = (): string => base32(randomBytes(3), CROCKFORD).slice(0, 4);
 
 /** A license key, "NDF5-XXXXX-XXXXX-XXXXX": 75 random bits, in letters that survive a phone call. */
 export function randomLicenseKey(): string {

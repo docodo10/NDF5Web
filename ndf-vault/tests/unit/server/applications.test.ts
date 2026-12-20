@@ -16,9 +16,9 @@ async function settings(w: World, change: (s: AccessSettings) => void): Promise<
 
 const queue = async (w: World) => (await w.call<{ queue: Application[]; decided: Application[]; unverified: number }>("GET", "/api/admin/applications", undefined, { token: await w.owner() })).body;
 
-/** What a request and a license are called: letters and digits drawn at random, never a place in a series. */
-const REF = /^R-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
-const LICENSE = /^NDF5-L-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+/** What a request and a license are called: the day, one hyphen, four letters and digits drawn at random. Never a place in a series. */
+const REF = /^R-20261128-[0-9A-HJKMNP-TV-Z]{4}$/;
+const LICENSE = /^NDF5-L-20261128-[0-9A-HJKMNP-TV-Z]{4}$/;
 
 describe("how important a request is", () => {
   const s = defaultSettings();
