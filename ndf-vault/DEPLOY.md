@@ -47,7 +47,7 @@ Dans `worker/wrangler.jsonc` :
 - coller le `database_id` affiché ;
 - `ORIGIN` : l'adresse publique, sans barre finale (`https://vault.ndf5.com`) ;
 - `OWNER_EMAIL` : **l'adresse du propriétaire**. Quiconque reçoit le courrier de cette adresse possède la salle ;
-- `MAIL_FROM` : l'adresse d'expédition (`vault@ndf5.com`), sur un domaine vérifié chez Resend.
+- `MAIL_FROM` : l'adresse d'expédition, déjà réglée sur `vault@mail.ndf5.com`. Le domaine `mail.ndf5.com` est vérifié chez Resend depuis le 2026-12-20 (région North Virginia), et un envoi d'essai par le code du Vault y a été accepté.
 
 ```bash
 # 2. Les tables

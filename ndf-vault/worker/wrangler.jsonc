@@ -23,7 +23,7 @@
     // Whoever receives mail at this address owns the room.
     "OWNER_EMAIL": "",
     // The address mail comes from, on a domain set up with the mail service.
-    "MAIL_FROM": ""
+    "MAIL_FROM": "vault@mail.ndf5.com"
   },
   "observability": { "enabled": true }
 }
