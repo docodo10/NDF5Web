@@ -46,7 +46,7 @@ export function ActivityView() {
     <div className="space-y-6">
       <PageHeader
         title={t("Activité", "Activity")}
-        description={t("Le journal du Vault : ouvertures, téléchargements, changements et événements de sécurité.", "The Vault’s activity log: openings, downloads, changes and security events.")}
+        description={t("Le journal du Coffre : ouvertures, téléchargements, changements et événements de sécurité.", "The Vault’s activity log: openings, downloads, changes and security events.")}
         actions={
           <Button icon={Download} disabled={shown.length === 0} onClick={() => void exportJournal(shown)}>
             {t("Exporter (CSV)", "Export (CSV)")}

@@ -140,6 +140,14 @@ describe("the journal", () => {
     expect(journalText(entry("a téléversé", "Contrat.pdf"))).toEqual({ verb: "a téléversé", target: "Contrat.pdf" });
   });
 
+  it("names the room by its French name in French, without rewriting what was recorded", () => {
+    const stored = entry("a déverrouillé le Vault", "après 2 tentatives échouées");
+    expect(journalText(stored)).toEqual({ verb: "a déverrouillé le Coffre", target: "après 2 tentatives échouées" });
+    expect(journalText(entry("a verrouillé le Vault")).verb).toBe("a verrouillé le Coffre");
+    expect(journalText(entry("a vérifié l’intégrité du Vault :", "3 originaux intacts")).verb).toBe("a vérifié l’intégrité du Coffre :");
+    expect(stored.verb).toBe("a déverrouillé le Vault");
+  });
+
   it("is shown in English, entry by entry", () => {
     const en = (verb: string, target = "") => inEnglish(() => journalText(entry(verb, target)));
     expect(en("a téléversé", "Contrat.pdf")).toEqual({ verb: "uploaded", target: "Contrat.pdf" });

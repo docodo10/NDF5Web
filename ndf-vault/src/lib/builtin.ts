@@ -93,6 +93,8 @@ const FILE: Record<string, string> = {
   "Ébauche de budget remplacée": "Superseded Budget Draft",
   "Mot de bienvenue": "Welcome Note",
   "Comment utiliser le Vault": "How to Use the Vault",
+  // The same guide under the room's French name; listed last, so that the English name leads back to it.
+  "Comment utiliser le Coffre": "How to Use the Vault",
   "Bible de la saga": "Saga Bible",
 };
 

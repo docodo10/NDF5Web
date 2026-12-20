@@ -59,7 +59,10 @@ export function localized<K extends string>(labels: Record<K, readonly [fr: stri
 
 function apply(lang: Lang): void {
   current = lang;
-  if (typeof document !== "undefined") document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
+    document.title = lang === "fr" ? "Coffre NFD" : "NDF Vault"; // i18n-ok: the room's name in each language
+  }
 }
 
 /** Switch language, remember it, and keep the address in step so that a reload does not undo the choice. */

@@ -79,13 +79,13 @@ test("copies, pins and stars a file", async ({ page }) => {
   await rowMenu(page, "Mot de bienvenue", "Copier");
   await expect(row(page, "Mot de bienvenue (copie)")).toBeVisible();
 
-  await rowMenu(page, "Comment utiliser le Vault", "Épingler à l’accueil");
-  await row(page, "Comment utiliser le Vault").hover();
-  await row(page, "Comment utiliser le Vault").locator("button[aria-pressed]").click();
+  await rowMenu(page, "Comment utiliser le Coffre", "Épingler à l’accueil");
+  await row(page, "Comment utiliser le Coffre").hover();
+  await row(page, "Comment utiliser le Coffre").locator("button[aria-pressed]").click();
   await expect(toast(page)).toHaveText(/Ajouté aux favoris/);
 
   await sidebar(page).getByRole("button", { name: "Favoris" }).click();
-  await expect(row(page, "Comment utiliser le Vault")).toBeVisible();
+  await expect(row(page, "Comment utiliser le Coffre")).toBeVisible();
   await sidebar(page).getByRole("button", { name: "Accueil" }).click();
   await expect(page.getByRole("list", { name: "Fichiers épinglés" }).getByRole("listitem")).toHaveCount(4);
 });
@@ -93,9 +93,9 @@ test("copies, pins and stars a file", async ({ page }) => {
 test("archives, deletes, restores and permanently deletes", async ({ page }) => {
   await rowMenu(page, "Mot de bienvenue", "Archiver");
   await expect(toast(page)).toHaveText(/archivé/);
-  await rowMenu(page, "Comment utiliser le Vault", "Supprimer");
+  await rowMenu(page, "Comment utiliser le Coffre", "Supprimer");
   await dialog(page).getByRole("button", { name: "Supprimer", exact: true }).click();
-  await expect(row(page, "Comment utiliser le Vault")).toBeHidden();
+  await expect(row(page, "Comment utiliser le Coffre")).toBeHidden();
 
   await sidebar(page).getByRole("button", { name: "Fichiers archivés" }).click();
   await expect(row(page, "Mot de bienvenue")).toBeVisible();
@@ -104,15 +104,15 @@ test("archives, deletes, restores and permanently deletes", async ({ page }) => 
 
   await page.getByRole("tab", { name: /Supprimés/ }).click();
   await expect(rows(page)).toHaveCount(1);
-  await rowMenu(page, "Comment utiliser le Vault", "Restaurer");
+  await rowMenu(page, "Comment utiliser le Coffre", "Restaurer");
   await expect(rows(page)).toHaveCount(0);
 
   await go(page, "files");
-  await rowMenu(page, "Comment utiliser le Vault", "Supprimer");
+  await rowMenu(page, "Comment utiliser le Coffre", "Supprimer");
   await dialog(page).getByRole("button", { name: "Supprimer", exact: true }).click();
   await go(page, "archived");
   await page.getByRole("tab", { name: /Supprimés/ }).click();
-  await rowMenu(page, "Comment utiliser le Vault", "Supprimer définitivement");
+  await rowMenu(page, "Comment utiliser le Coffre", "Supprimer définitivement");
   await dialog(page).getByRole("button", { name: "Supprimer définitivement" }).click();
   await expect(toast(page)).toHaveText(/supprimé définitivement/);
   await expect(rows(page)).toHaveCount(0);
@@ -123,13 +123,13 @@ test("archives, deletes, restores and permanently deletes", async ({ page }) => 
 
 test("acts on several files at once", async ({ page }) => {
   await row(page, "Mot de bienvenue").getByRole("checkbox").click();
-  await row(page, "Comment utiliser le Vault").getByRole("checkbox").click();
+  await row(page, "Comment utiliser le Coffre").getByRole("checkbox").click();
   const bar = page.getByRole("toolbar", { name: "Actions groupées" });
   await expect(bar).toContainText("2 sélectionnés");
   await bar.getByRole("button", { name: /Statut/ }).click();
   await page.getByRole("menuitem", { name: "En révision" }).click();
   await expect(row(page, "Mot de bienvenue")).toContainText("En révision");
-  await expect(row(page, "Comment utiliser le Vault")).toContainText("En révision");
+  await expect(row(page, "Comment utiliser le Coffre")).toContainText("En révision");
   await expect(bar).toBeHidden();
 
   await row(page, "Mot de bienvenue").getByRole("checkbox").click();
@@ -140,7 +140,7 @@ test("acts on several files at once", async ({ page }) => {
 
 test("the command palette finds files, folders and projects", async ({ page }) => {
   await page.keyboard.press("Control+k");
-  const palette = page.getByRole("dialog", { name: "Rechercher dans NDF Vault" });
+  const palette = page.getByRole("dialog", { name: "Rechercher dans le Coffre NFD" });
   await palette.getByRole("textbox").fill("investisseurs");
   await expect(palette).toContainText("Présentation aux investisseurs.pptx");
   await palette.getByRole("textbox").fill("pb2");

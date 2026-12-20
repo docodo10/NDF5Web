@@ -23,7 +23,7 @@ const RECENT_COUNT = 20;
 const modes = (): Record<FilesMode, { title: string; description: string; emptyTitle: string; emptyHint: string }> => ({
   files: {
     title: t("Tous les fichiers", "All files"),
-    description: t("Tous les documents du Vault, tous projets et dossiers confondus.", "Every document in the Vault, across all projects and folders."),
+    description: t("Tous les documents du Coffre, tous projets et dossiers confondus.", "Every document in the Vault, across all projects and folders."),
     emptyTitle: t("Aucun fichier ne correspond", "No files match"),
     emptyHint: t("Essayez un autre type, effacez la recherche ou réinitialisez les filtres.", "Try another type, clear the search or reset the filters."),
   },

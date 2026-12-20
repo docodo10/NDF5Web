@@ -29,10 +29,10 @@ import { ATTENTION, compareWithVault, folderTrail, notInRoom, type Compared, typ
 
 const STATE_LABEL: Record<VaultState, string> = localized({
   current: ["À jour", "Up to date"],
-  changed: ["Modifié dans le Vault depuis", "Changed in the Vault since"],
-  moved: ["Renommé ou déplacé dans le Vault", "Renamed or moved in the Vault"],
-  trashed: ["Dans la corbeille du Vault", "In the Vault’s trash"],
-  gone: ["Plus dans le Vault", "No longer in the Vault"],
+  changed: ["Modifié dans le Coffre depuis", "Changed in the Vault since"],
+  moved: ["Renommé ou déplacé dans le Coffre", "Renamed or moved in the Vault"],
+  trashed: ["Dans la corbeille du Coffre", "In the Vault’s trash"],
+  gone: ["Plus dans le Coffre", "No longer in the Vault"],
 });
 const STATE_TONE: Record<VaultState, Tone> = { current: "green", changed: "amber", moved: "amber", trashed: "amber", gone: "red" };
 
@@ -84,7 +84,7 @@ export function DocumentsTab({ focusId }: TabProps) {
         }
       >
         {t(
-          "Ce qui est publié dans la salle. Le Vault est votre espace de travail, où personne d’autre n’entre ; la salle est ce que voient vos invités. Un document n’y apparaît que lorsque vous le publiez.",
+          "Ce qui est publié dans la salle. Le Coffre est votre espace de travail, où personne d’autre n’entre ; la salle est ce que voient vos invités. Un document n’y apparaît que lorsque vous le publiez.",
           "What is published to the room. The Vault is your own working space, where nobody else comes in; the room is what your guests see. A document only appears there once you publish it.",
         )}
       </TabIntro>
@@ -125,7 +125,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
         <EmptyState
           icon={FileUp}
           title={t("Rien n’est publié pour l’instant", "Nothing is published yet")}
-          hint={t("Vos invités ne voient que ce que vous publiez ici. Choisissez « Publier des documents » pour envoyer dans la salle des documents de votre Vault.", "Your guests only see what you publish here. Choose “Publish documents” to send documents from your Vault to the room.")}
+          hint={t("Vos invités ne voient que ce que vous publiez ici. Choisissez « Publier des documents » pour envoyer dans la salle des documents de votre Coffre.", "Your guests only see what you publish here. Choose “Publish documents” to send documents from your Vault to the room.")}
         />
       </Panel>
     );
@@ -162,7 +162,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                 {t("Dernière ouverture", "Last opened")}
               </th>
               <th scope="col" className={`${TH} hidden w-[236px] @min-[560px]:table-cell`}>
-                {t("Par rapport au Vault", "Against the Vault")}
+                {t("Par rapport au Coffre", "Against the Vault")}
               </th>
               <th scope="col" className="w-[52px]">
                 <span className="sr-only">{t("Actions", "Actions")}</span>
@@ -185,7 +185,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                         </p>
                         {!doc.stored && (
                           <p data-not-stored className="mt-1">
-                            <Badge tone="red" title={t("La salle connaît ce document, mais son contenu n’est jamais arrivé : aucun invité ne le voit. Publiez-le de nouveau depuis le Vault.", "The room knows of this document, but its content never arrived: no guest sees it. Publish it again from the Vault.")}>
+                            <Badge tone="red" title={t("La salle connaît ce document, mais son contenu n’est jamais arrivé : aucun invité ne le voit. Publiez-le de nouveau depuis le Coffre.", "The room knows of this document, but its content never arrived: no guest sees it. Publish it again from the Vault.")}>
                               {t("Envoi interrompu : à publier de nouveau", "Sending interrupted: publish again")}
                             </Badge>
                           </p>
@@ -216,7 +216,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                   <td className={`${TD} hidden text-right tabular-nums @min-[1040px]:table-cell`}>{doc.readers}</td>
                   <td className={`${TD} hidden pl-5 @min-[900px]:table-cell`}>{doc.lastOpenedAt ? <When iso={doc.lastOpenedAt} /> : <span className="text-neutral-400">{t("Jamais", "Never")}</span>}</td>
                   <td className={`${TD} hidden pr-1 @min-[560px]:table-cell`}>
-                    <Badge tone={STATE_TONE[state]} title={file && state === "changed" ? t(`Version du Vault : ${formatInstant(file.versionAt ?? file.modifiedAt)}`, `The Vault’s version: ${formatInstant(file.versionAt ?? file.modifiedAt)}`) : undefined}>
+                    <Badge tone={STATE_TONE[state]} title={file && state === "changed" ? t(`Version du Coffre : ${formatInstant(file.versionAt ?? file.modifiedAt)}`, `The Vault’s version: ${formatInstant(file.versionAt ?? file.modifiedAt)}`) : undefined}>
                       {STATE_LABEL[state]}
                     </Badge>
                     {stale && (
@@ -243,7 +243,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                           )}
                           {file && !file.deleted && (
                             <Dropdown.Item className={MENU_ITEM} onSelect={() => v.navigate({ view: "folder", id: file.folderId })}>
-                              <FolderOpen className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Voir dans le Vault", "Show in the Vault")}
+                              <FolderOpen className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Voir dans le Coffre", "Show in the Vault")}
                             </Dropdown.Item>
                           )}
                           <Dropdown.Separator className={MENU_SEPARATOR} />
@@ -262,7 +262,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
       )}
       <p className="mt-3 text-[12.5px] text-neutral-500" data-documents-count>
         {shown.length === rows.length ? t(`${count(rows.length, "document")} dans la salle`, `${count(rows.length, "document")} in the room`) : t(`${shown.length} sur ${count(rows.length, "document")} dans la salle`, `${shown.length} of ${count(rows.length, "document")} in the room`)}
-        {tally("current") > 0 && tally("current") < rows.length && <> · {t(`${tally("current")} à jour avec le Vault`, `${tally("current")} up to date with the Vault`)}</>}
+        {tally("current") > 0 && tally("current") < rows.length && <> · {t(`${tally("current")} à jour avec le Coffre`, `${tally("current")} up to date with the Vault`)}</>}
         {tally("current") === rows.length && <> · {t(rows.length > 1 ? "tous à jour avec le Vault" : "à jour avec le Vault", rows.length === 1 ? "up to date with the Vault" : "all up to date with the Vault")}</>}
       </p>
     </>
@@ -290,29 +290,29 @@ function Mismatch({ rows }: { rows: { doc: AdminDocument; compared: Compared }[]
               <>{name} a changé dans le Vault depuis sa publication. Publiez le nouveau contenu pour mettre la salle à jour.</>,
               <>{name} changed in the Vault since it was published. Publish the new content to bring the room up to date.</>,
             )
-          : t(`${n} documents ont changé dans le Vault depuis leur publication. Publiez leur nouveau contenu pour mettre la salle à jour.`, `${n} documents changed in the Vault since they were published. Publish their new content to bring the room up to date.`);
+          : t(`${n} documents ont changé dans le Coffre depuis leur publication. Publiez leur nouveau contenu pour mettre la salle à jour.`, `${n} documents changed in the Vault since they were published. Publish their new content to bring the room up to date.`);
       case "moved":
         return n === 1
           ? t(
               <>{name} a été renommé ou déplacé dans le Vault. La salle garde l’ancien nom et l’ancien dossier tant que vous ne la mettez pas à jour.</>,
               <>{name} was renamed or moved in the Vault. The room keeps the earlier name and folder until you update it.</>,
             )
-          : t(`${n} documents ont été renommés ou déplacés dans le Vault. La salle garde les anciens noms et dossiers tant que vous ne la mettez pas à jour.`, `${n} documents were renamed or moved in the Vault. The room keeps the earlier names and folders until you update it.`);
+          : t(`${n} documents ont été renommés ou déplacés dans le Coffre. La salle garde les anciens noms et dossiers tant que vous ne la mettez pas à jour.`, `${n} documents were renamed or moved in the Vault. The room keeps the earlier names and folders until you update it.`);
       case "trashed":
         return n === 1
           ? t(<>{name} est dans la corbeille du Vault. Restaurez-le dans le Vault, ou retirez-le de la salle.</>, <>{name} is in the Vault’s trash. Restore it in the Vault, or take it out of the room.</>)
-          : t(`${n} documents sont dans la corbeille du Vault. Restaurez-les dans le Vault, ou retirez-les de la salle.`, `${n} documents are in the Vault’s trash. Restore them in the Vault, or take them out of the room.`);
+          : t(`${n} documents sont dans la corbeille du Coffre. Restaurez-les dans le Coffre, ou retirez-les de la salle.`, `${n} documents are in the Vault’s trash. Restore them in the Vault, or take them out of the room.`);
       case "gone":
         return n === 1
           ? t(<>{name} n’est plus dans le Vault. Retirez-le de la salle s’il ne doit plus être partagé.</>, <>{name} is no longer in the Vault. Take it out of the room if it should no longer be shared.</>)
-          : t(`${n} documents ne sont plus dans le Vault. Retirez-les de la salle s’ils ne doivent plus être partagés.`, `${n} documents are no longer in the Vault. Take them out of the room if they should no longer be shared.`);
+          : t(`${n} documents ne sont plus dans le Coffre. Retirez-les de la salle s’ils ne doivent plus être partagés.`, `${n} documents are no longer in the Vault. Take them out of the room if they should no longer be shared.`);
     }
   };
   // A document that was only renamed or moved still reads the same: guests are not affected by it.
   const affectsGuests = lines.some((line) => line.state !== "moved");
   return (
     <div className="mb-4" data-vault-mismatch>
-      <Banner tone="warn" title={t("La salle et votre Vault ne disent plus la même chose", "The room and your Vault no longer match")}>
+      <Banner tone="warn" title={t("La salle et votre Coffre ne disent plus la même chose", "The room and your Vault no longer match")}>
         <ul className={lines.length > 1 ? "list-disc space-y-1 pl-4" : undefined}>
           {lines.map(({ state, names }) => (
             <li key={state} data-mismatch={state}>
@@ -324,7 +324,7 @@ function Mismatch({ rows }: { rows: { doc: AdminDocument; compared: Compared }[]
           <p className="mt-2" data-mismatch-guests={mode}>
             {mode === "demo"
               ? t(
-                  "Dans cette démonstration, la salle ne garde pas de copie : elle lit directement dans votre Vault. Les invités ne peuvent donc pas ouvrir un document qui y a changé ou qui en est sorti. Sur un vrai serveur, ils continueraient de lire ce qui a été publié.",
+                  "Dans cette démonstration, la salle ne garde pas de copie : elle lit directement dans votre Coffre. Les invités ne peuvent donc pas ouvrir un document qui y a changé ou qui en est sorti. Sur un vrai serveur, ils continueraient de lire ce qui a été publié.",
                   "In this demonstration the room keeps no copy of its own: it reads straight from your Vault. So guests cannot open a document that has changed there or has left it. On a real server they would keep reading what was published.",
                 )
               : t("En attendant, les invités continuent de lire ce qui a été publié : la salle en garde sa propre copie.", "Meanwhile, guests keep reading what was published: the room keeps its own copy.")}
@@ -357,12 +357,12 @@ function RemoveConfirm({ doc, state, onClose, reload }: { doc: AdminDocument; st
       <p data-consequences>
         {state === "gone"
           ? mode === "demo"
-            ? t("Il n’est plus dans votre Vault : il ne pourra pas être publié de nouveau.", "It is no longer in your Vault: it cannot be published again.")
+            ? t("Il n’est plus dans votre Coffre : il ne pourra pas être publié de nouveau.", "It is no longer in your Vault: it cannot be published again.")
             : t(
-                "Il n’est plus dans votre Vault : la salle en garde la dernière copie, et la retirer supprime cette copie. Il ne pourra pas être publié de nouveau.",
+                "Il n’est plus dans votre Coffre : la salle en garde la dernière copie, et la retirer supprime cette copie. Il ne pourra pas être publié de nouveau.",
                 "It is no longer in your Vault: the room holds the last copy of it, and taking it out deletes that copy. It cannot be published again.",
               )
-          : t("Il reste dans votre Vault, et vous pourrez le publier de nouveau.", "It stays in your Vault, and you can publish it again.")}
+          : t("Il reste dans votre Coffre, et vous pourrez le publier de nouveau.", "It stays in your Vault, and you can publish it again.")}
       </p>
       <p>{t("Le journal garde la trace de qui l’a ouvert.", "The log keeps the record of who opened it.")}</p>
     </Confirm>
@@ -420,7 +420,7 @@ function UpdateConfirm({ doc, compared, onClose, reload }: { doc: AdminDocument;
         {content && (
           <p>
             {t(
-              `Les invités liront la version qui est dans votre Vault (${formatSize(file.size)}, du ${formatInstant(file.versionAt ?? file.modifiedAt)}), à la place de celle publiée le ${formatDay(doc.updatedAt)}.`,
+              `Les invités liront la version qui est dans votre Coffre (${formatSize(file.size)}, du ${formatInstant(file.versionAt ?? file.modifiedAt)}), à la place de celle publiée le ${formatDay(doc.updatedAt)}.`,
               `Guests will read the version that is in your Vault (${formatSize(file.size)}, from ${formatInstant(file.versionAt ?? file.modifiedAt)}), in place of the one published ${formatDay(doc.updatedAt)}.`,
             )}
           </p>
@@ -436,7 +436,7 @@ function UpdateConfirm({ doc, compared, onClose, reload }: { doc: AdminDocument;
       {unreadable && (
         <Banner tone="error">
           {t(
-            "Le Vault n’a pas pu lire ce fichier : il est introuvable, ou son contenu ne correspond plus à son empreinte. Le contenu de la salle n’a pas été remplacé.",
+            "Le Coffre n’a pas pu lire ce fichier : il est introuvable, ou son contenu ne correspond plus à son empreinte. Le contenu de la salle n’a pas été remplacé.",
             "The Vault could not read this file: it is missing, or its content no longer matches its fingerprint. The room’s content was not replaced.",
           )}
         </Banner>

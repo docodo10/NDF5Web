@@ -136,7 +136,7 @@ export async function protect(page: Page, passphrase = PASS): Promise<string> {
   return code;
 }
 
-export const lockScreen = (page: Page): Locator => page.getByRole("heading", { name: "Vault verrouillé" });
+export const lockScreen = (page: Page): Locator => page.getByRole("heading", { name: "Coffre verrouillé" });
 
 export async function unlock(page: Page, passphrase = PASS): Promise<void> {
   await page.fill("#unlock-passphrase", passphrase);

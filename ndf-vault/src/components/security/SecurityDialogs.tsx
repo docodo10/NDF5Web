@@ -29,7 +29,7 @@ function RecoveryStep({ code, title, description }: { code: string; title: strin
       <RecoveryCodeCard code={code} />
       <NotedCheckbox checked={noted} onChange={setNoted} />
       <div className="mt-4">
-        <Note>{t("Si vous oubliez votre phrase secrète, ce code vous laisse en choisir une nouvelle. Quiconque possède ce code et cet appareil peut ouvrir le Vault : ne le gardez pas avec lui.", "If you forget your passphrase, this code lets you choose a new one. Anyone who has this code and this device can open the Vault: do not keep the code with the device.")}</Note>
+        <Note>{t("Si vous oubliez votre phrase secrète, ce code vous laisse en choisir une nouvelle. Quiconque possède ce code et cet appareil peut ouvrir le Coffre : ne le gardez pas avec lui.", "If you forget your passphrase, this code lets you choose a new one. Anyone who has this code and this device can open the Vault: do not keep the code with the device.")}</Note>
       </div>
     </Modal>
   );
@@ -43,10 +43,10 @@ export function ProtectDialog() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const ready = acceptable(value, confirm) && understood && !busy;
-  if (code) return <RecoveryStep code={code} title={t("Notez votre code de récupération", "Write down your recovery code")} description={t("Le Vault est maintenant chiffré. Ce code est votre seule issue si la phrase secrète est oubliée.", "The Vault is now encrypted. This code is your only way back in if the passphrase is forgotten.")} />;
+  if (code) return <RecoveryStep code={code} title={t("Notez votre code de récupération", "Write down your recovery code")} description={t("Le Coffre est maintenant chiffré. Ce code est votre seule issue si la phrase secrète est oubliée.", "The Vault is now encrypted. This code is your only way back in if the passphrase is forgotten.")} />;
   return (
     <Modal
-      title={t("Protéger le Vault", "Protect the Vault")}
+      title={t("Protéger le Coffre", "Protect the Vault")}
       description={t("Tout ce qui est stocké sera chiffré avec votre phrase secrète.", "Everything stored will be encrypted with your passphrase.")}
       width={480}
       onSubmit={async () => {
@@ -182,7 +182,7 @@ export function UnprotectDialog() {
   return (
     <Modal
       title={t("Désactiver la protection ?", "Turn off protection?")}
-      description={t("Le Vault ne sera plus chiffré : toute personne ayant accès à cet appareil pourra l’ouvrir.", "The Vault will no longer be encrypted: anyone with access to this device will be able to open it.")}
+      description={t("Le Coffre ne sera plus chiffré : toute personne ayant accès à cet appareil pourra l’ouvrir.", "The Vault will no longer be encrypted: anyone with access to this device will be able to open it.")}
       onSubmit={async () => {
         if (!current || busy) return;
         setBusy(true);
@@ -223,7 +223,7 @@ export function BackupDialog() {
   return (
     <Modal
       title={t("Créer une sauvegarde chiffrée", "Create an encrypted backup")}
-      description={t("Tout le Vault dans un seul fichier, à garder hors de cet appareil.", "The whole Vault in a single file, to keep off this device.")}
+      description={t("Tout le Coffre dans un seul fichier, à garder hors de cet appareil.", "The whole Vault in a single file, to keep off this device.")}
       width={480}
       onSubmit={async () => {
         if (!ready) return;
@@ -254,9 +254,9 @@ export function BackupDialog() {
 // Answers in the current language each time it is read (see `localized`).
 const RESTORE_ERROR: Partial<Record<RestoreOutcome, string>> = localized({
   "wrong-passphrase": ["Phrase secrète incorrecte.", "Incorrect passphrase."],
-  "not-a-backup": ["Ce fichier n’est pas une sauvegarde NDF Vault.", "This file is not an NDF Vault backup."],
+  "not-a-backup": ["Ce fichier n’est pas une sauvegarde du Coffre NFD.", "This file is not an NDF Vault backup."],
   damaged: ["Cette sauvegarde est endommagée ou a été modifiée : rien n’a été remplacé.", "This backup is damaged or has been modified: nothing was replaced."],
-  unsupported: ["Cette sauvegarde vient d’une version de NDF Vault que celle-ci ne sait pas lire.", "This backup comes from a version of NDF Vault that this one cannot read."],
+  unsupported: ["Cette sauvegarde vient d’une version du Coffre NFD que celle-ci ne sait pas lire.", "This backup comes from a version of NDF Vault that this one cannot read."],
   "no-space": ["Il n’y a pas assez d’espace sur cet appareil pour cette sauvegarde : rien n’a été remplacé.", "There is not enough space on this device for this backup: nothing was replaced."],
   failed: ["La restauration n’a pas pu commencer : rien n’a été remplacé.", "The restore could not start: nothing was replaced."],
 });
@@ -289,7 +289,7 @@ export function RestoreDialog() {
   return (
     <Modal
       title={t("Restaurer une sauvegarde", "Restore a backup")}
-      description={t("Remplace le contenu du Vault sur cet appareil par celui d’une sauvegarde.", "Replaces the content of the Vault on this device with that of a backup.")}
+      description={t("Remplace le contenu du Coffre sur cet appareil par celui d’une sauvegarde.", "Replaces the content of the Vault on this device with that of a backup.")}
       width={480}
       onSubmit={async () => {
         if (!ready || !file) return;
@@ -297,7 +297,7 @@ export function RestoreDialog() {
         setError("");
         // Replacing a protected vault takes its own passphrase, not only the backup's.
         if (!(await verifyPassphrase(own))) {
-          setError(t("Phrase secrète du Vault incorrecte.", "Incorrect Vault passphrase."));
+          setError(t("Phrase secrète du Coffre incorrecte.", "Incorrect Vault passphrase."));
           return setBusy(false);
         }
         const outcome = await restoreBackup(file, passphrase);
@@ -343,7 +343,7 @@ export function RestoreDialog() {
         )}
       </Field>
       {security.protected && (
-        <Field label={t("Phrase secrète du Vault", "Vault passphrase")} hint={t("Demandée parce que la restauration remplace un Vault protégé.", "Asked for because the restore replaces a protected Vault.")}>
+        <Field label={t("Phrase secrète du Coffre", "Vault passphrase")} hint={t("Demandée parce que la restauration remplace un Coffre protégé.", "Asked for because the restore replaces a protected Vault.")}>
           <PassphraseInput id="restore-own-passphrase" value={own} onChange={setOwn} autoComplete="current-password" />
           <p role="alert" className="mt-1.5 min-h-[18px] text-[12px] text-red-600">
             {error}
@@ -373,8 +373,8 @@ export function ExportVaultDialog() {
   const [wrong, setWrong] = useState(false);
   return (
     <Modal
-      title={t("Exporter tout le Vault", "Export the whole Vault")}
-      description={t("L’archive ZIP n’est pas chiffrée : une fois exportés, vos originaux ne sont plus protégés par le Vault.", "The ZIP archive is not encrypted: once exported, your originals are no longer protected by the Vault.")}
+      title={t("Exporter tout le Coffre", "Export the whole Vault")}
+      description={t("L’archive ZIP n’est pas chiffrée : une fois exportés, vos originaux ne sont plus protégés par le Coffre.", "The ZIP archive is not encrypted: once exported, your originals are no longer protected by the Vault.")}
       onSubmit={async () => {
         if (!current || busy) return;
         setBusy(true);

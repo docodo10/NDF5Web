@@ -120,7 +120,7 @@ async function findInsights(ctx: Ctx, p: Picture): Promise<Insight[]> {
     add({
       kind: "security.alerts", severity: "urgent", count: alerts.length, tab: "log",
       title: bi(`${pluriel(alerts.length, "alerte")} de sécurité cette semaine`, `${plural(alerts.length, "security alert")} this week`),
-      detail: bi(`La plus récente concerne ${alerts[0].target || alerts[0].actor || "le Vault"}.`, `The most recent is about ${alerts[0].target || alerts[0].actor || "the Vault"}.`),
+      detail: bi(`La plus récente concerne ${alerts[0].target || alerts[0].actor || "le Coffre"}.`, `The most recent is about ${alerts[0].target || alerts[0].actor || "the Vault"}.`),
     });
   }
   const dayAgo = new Date(now - DAY).toISOString();

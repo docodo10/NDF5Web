@@ -299,7 +299,7 @@ function SetupSteps({ replacing, onClose, onEnabled, onDone, started }: { replac
   if (codes) {
     const save = () => {
       const text = t(
-        `NDF Vault — codes de secours du propriétaire\r\n\r\n${codes.join("\r\n")}\r\n\r\nCréés le ${formatMoment(new Date())}.\r\nChaque code remplace une fois le code de l’application d’authentification.\r\nGardez-les ailleurs que sur votre téléphone.\r\n`,
+        `Coffre NFD — codes de secours du propriétaire\r\n\r\n${codes.join("\r\n")}\r\n\r\nCréés le ${formatMoment(new Date())}.\r\nChaque code remplace une fois le code de l’application d’authentification.\r\nGardez-les ailleurs que sur votre téléphone.\r\n`,
         `NDF Vault — the owner’s recovery codes\r\n\r\n${codes.join("\r\n")}\r\n\r\nCreated on ${formatMoment(new Date())}.\r\nEach code stands in once for the code of the authenticator app.\r\nKeep them somewhere other than your phone.\r\n`,
       );
       void saveToDisk(t("codes-de-secours-ndf-vault.txt", "ndf-vault-recovery-codes.txt"), new Blob([text], { type: "text/plain" }));

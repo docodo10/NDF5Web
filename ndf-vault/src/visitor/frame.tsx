@@ -10,7 +10,8 @@ import { Check, Hourglass, ScrollText, UserCheck } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { VaultLockup } from "@/components/brand/Brand";
-import { t } from "@/lib/i18n";
+import { getLang, t } from "@/lib/i18n";
+import { CONNECTED } from "@/lib/access/provider";
 
 /* ----------------------------------------------------------------- Routes */
 
@@ -109,6 +110,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------------ Pages */
 
+/** The home page of the public site, in each language. */
+const SITE_HOME = { en: "https://www.ndf5.com/", fr: "https://www.ndf5.com/index.fr.html" } as const;
+
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
 /**
@@ -123,15 +127,28 @@ export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, b
     [ScrollText, t("Tout est consigné", "Everything is on record"), t("Chaque document ouvert est inscrit au journal, au nom de la personne qui l’ouvre.", "Each document opened is written to the log, under the name of whoever opens it.")],
   ];
   return (
-    <div className="relative flex min-h-full flex-col bg-subtle lg:flex-row">
+    <div data-entrance className="relative flex min-h-full flex-col bg-[#0B0806] lg:flex-row">
+      {/* The ground around the card is the site's own: near-black, with its gold rising from a corner. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_65%_at_100%_100%,rgba(197,160,101,0.30)_0%,rgba(197,160,101,0.09)_42%,transparent_72%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_100%_0%,rgba(197,160,101,0.16)_0%,transparent_70%)]" />
       {/* The brand's own ground, as on the site: dark, with its warm gold. Beside the form on a wide screen, a band above it on a narrow one. */}
       <aside data-entrance-brand className="relative shrink-0 overflow-hidden bg-[#0B0806] text-white lg:flex lg:w-[42%] lg:max-w-[560px] lg:flex-col lg:justify-between">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgba(197,160,101,0.20)_0%,rgba(197,160,101,0.05)_45%,transparent_72%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/60 to-transparent lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-auto lg:w-px lg:bg-gradient-to-b" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/80 to-transparent lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-auto lg:w-px lg:bg-gradient-to-b" />
         <div className="relative flex items-center justify-between px-5 py-4 lg:px-12 lg:pt-12">
-          <VaultLockup onDark />
+          {/* The mark leads back to the site the visitor came from, on its French side for whoever reads French. */}
+          <a
+            data-site-home
+            href={SITE_HOME[getLang()]}
+            {...(CONNECTED ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+            aria-label={t("Retour au site de NDF5 Productions", "Back to the NDF5 Productions website")}
+            title={t("Retour au site de NDF5 Productions", "Back to the NDF5 Productions website")}
+            className="-m-2 rounded-lg p-2 transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A065]"
+          >
+            <VaultLockup onDark />
+          </a>
           {/* Whoever cannot read the page must be able to change its language before anything else. */}
-          <LanguageSwitch className="lg:hidden" />
+          <LanguageSwitch onDark className="lg:hidden" />
         </div>
         <div className="relative hidden px-12 lg:block">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C5A065]">NDF5 Productions</p>
@@ -153,9 +170,10 @@ export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, b
         <p className="relative hidden px-12 pb-10 text-[11.5px] tracking-[0.02em] text-white/40 lg:block">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
       </aside>
       <div className="relative flex min-h-0 flex-1 flex-col items-center px-4 py-8 lg:overflow-y-auto lg:py-12">
-        <LanguageSwitch className="absolute right-5 top-5 max-lg:hidden" />
+        <LanguageSwitch onDark className="absolute right-5 top-5 max-lg:hidden" />
       <div className="my-auto flex w-full flex-col items-center">
-        <main id="visitor-main" className={clsx("w-full rounded-2xl border border-line bg-white p-6 shadow-menu sm:p-8", wide ? "max-w-[560px]" : "max-w-[440px]")}>
+        <main id="visitor-main" className={clsx("relative w-full rounded-2xl border border-[#C5A065]/70 bg-white p-6 shadow-[0_30px_90px_-24px_rgba(0,0,0,0.9),0_0_0_6px_rgba(197,160,101,0.10),0_0_70px_-12px_rgba(197,160,101,0.38)] sm:p-8", wide ? "max-w-[560px]" : "max-w-[440px]")}>
+          <span aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#C5A065] to-transparent" />
           {Icon && (
             <span className="flex size-11 items-center justify-center rounded-xl bg-[#0B0806] text-[#C5A065]">
               <Icon className="size-5" strokeWidth={1.75} />
@@ -166,16 +184,16 @@ export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, b
           <div className="mt-6">{children}</div>
         </main>
         {(back || footer) && (
-          <div className="mt-5 flex w-full max-w-[420px] flex-col items-center gap-2 text-center text-[12.5px] text-neutral-500">
+          <div data-entrance-links className="mt-5 flex w-full max-w-[420px] flex-col items-center gap-2 text-center text-[12.5px] text-white/55 [&_a:hover]:text-[#C5A065] [&_a]:text-white/75 [&_button:enabled:hover]:text-[#C5A065] [&_button:enabled]:text-white/75">
             {back && (
-              <button type="button" onClick={back.onClick} className="font-medium text-neutral-600 underline-offset-2 hover:text-ink hover:underline">
+              <button type="button" onClick={back.onClick} className="font-medium underline-offset-2 hover:underline">
                 {back.label}
               </button>
             )}
             {footer}
           </div>
         )}
-        <p className="mt-8 text-[11.5px] text-neutral-400 lg:hidden">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
+        <p className="mt-8 text-[11.5px] text-white/40 lg:hidden">{t("Confidentiel · chaque accès est consigné", "Confidential · every access is logged")}</p>
       </div>
       </div>
     </div>

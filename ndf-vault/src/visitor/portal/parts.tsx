@@ -80,7 +80,7 @@ export function TopBar({ me, section, go, onSignOut }: { me: Me; section: Sectio
       {/* The same ground as the entrance, and its line of gold: the room is one place, from the door in. */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/60 to-transparent" />
       <div className={clsx(PAGE, "flex h-14 items-center gap-2")}>
-        <button type="button" onClick={() => go(HOME)} aria-label={t("NDF Vault — Accueil", "NDF Vault — Home")} className="-ml-1.5 flex h-9 items-center rounded-md px-1.5">
+        <button type="button" onClick={() => go(HOME)} aria-label={t("Coffre NFD — Accueil", "NDF Vault — Home")} className="-ml-1.5 flex h-9 items-center rounded-md px-1.5">
           <VaultLockup onDark />
         </button>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">

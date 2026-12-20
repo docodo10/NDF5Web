@@ -57,7 +57,7 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
 
   const refused = (attempts: number, wiped?: boolean) => {
     // One attempt too many, with the erase option on: the vault is gone, and the screen says so once it reopens empty.
-    if (wiped) return void wipe(t("Trop de tentatives échouées : le Vault a été effacé de cet appareil.", "Too many failed attempts: the Vault has been erased from this device."));
+    if (wiped) return void wipe(t("Trop de tentatives échouées : le Coffre a été effacé de cet appareil.", "Too many failed attempts: the Vault has been erased from this device."));
     setFailed(attempts);
     setLastFailedAt(Date.now());
     setNow(Date.now());
@@ -107,7 +107,7 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
   const left = meta.wipeAfter ? meta.wipeAfter - failed : null;
   const warning = left !== null && failed > 0 && (
     <span data-wipe-warning className={left <= 3 ? "block font-medium text-red-600" : "block text-neutral-600"}>
-      {t(`${left > 1 ? `Encore ${left} tentatives` : "Encore une tentative"} avant l’effacement du Vault.`, left > 1 ? `${left} attempts left before the Vault is erased.` : "One attempt left before the Vault is erased.")}
+      {t(`${left > 1 ? `Encore ${left} tentatives` : "Encore une tentative"} avant l’effacement du Coffre.`, left > 1 ? `${left} attempts left before the Vault is erased.` : "One attempt left before the Vault is erased.")}
     </span>
   );
   const attempts =
@@ -122,10 +122,10 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
     ) : null;
 
   const heading = {
-    unlock: t("Vault verrouillé", "Vault locked"),
+    unlock: t("Coffre verrouillé", "Vault locked"),
     recover: t("Phrase secrète oubliée", "Forgotten passphrase"),
     newCode: t("Nouvelle phrase secrète enregistrée", "New passphrase saved"),
-    wipe: t("Effacer le Vault", "Erase the Vault"),
+    wipe: t("Effacer le Coffre", "Erase the Vault"),
   }[mode];
   const lead = {
     unlock: t("Entrez votre phrase secrète pour déchiffrer vos documents.", "Enter your passphrase to decrypt your documents."),
@@ -133,11 +133,11 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
     newCode: t("Le code que vous venez d’utiliser ne fonctionne plus. Notez celui-ci à sa place.", "The code you just used no longer works. Write this one down in its place."),
     wipe: hasCode
       ? t(
-          "Sans la phrase secrète ni le code de récupération, le contenu ne peut pas être déchiffré. La seule issue est d’effacer le Vault et tout ce qu’il contient sur cet appareil.",
+          "Sans la phrase secrète ni le code de récupération, le contenu ne peut pas être déchiffré. La seule issue est d’effacer le Coffre et tout ce qu’il contient sur cet appareil.",
           "Without the passphrase or the recovery code, the content cannot be decrypted. The only way out is to erase the Vault and everything it contains on this device.",
         )
       : t(
-          "Aucun code de récupération n’a été créé pour ce Vault, et personne d’autre ne connaît la phrase secrète. La seule issue est d’effacer le Vault et tout ce qu’il contient sur cet appareil.",
+          "Aucun code de récupération n’a été créé pour ce Coffre, et personne d’autre ne connaît la phrase secrète. La seule issue est d’effacer le Coffre et tout ce qu’il contient sur cet appareil.",
           "No recovery code was created for this Vault, and no one else knows the passphrase. The only way out is to erase the Vault and everything it contains on this device.",
         ),
   }[mode];
@@ -221,7 +221,7 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
               <RecoveryCodeCard code={newCode} />
               <NotedCheckbox checked={noted} onChange={setNoted} />
               <div role="alert" className="min-h-[22px] pt-1.5 text-[12.5px]">
-                {wrong && <span className="text-red-600">{t("Le Vault n’a pas pu être ouvert. Rechargez la page et entrez votre nouvelle phrase secrète.", "The Vault could not be opened. Reload the page and enter your new passphrase.")}</span>}
+                {wrong && <span className="text-red-600">{t("Le Coffre n’a pas pu être ouvert. Rechargez la page et entrez votre nouvelle phrase secrète.", "The Vault could not be opened. Reload the page and enter your new passphrase.")}</span>}
               </div>
               <Button variant="primary" disabled={!noted || busy} className="mt-1 !h-10 w-full !text-[14px]" onClick={() => void open()}>
                 {busy ? (
@@ -229,7 +229,7 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
                     <LoaderCircle className="size-4 animate-spin" strokeWidth={2} /> {t("Ouverture…", "Opening…")}
                   </>
                 ) : (
-                  t("Ouvrir le Vault", "Open the Vault")
+                  t("Ouvrir le Coffre", "Open the Vault")
                 )}
               </Button>
             </div>
@@ -244,7 +244,7 @@ export function LockScreen({ meta, unlock, recover, wipe }: LockScreenProps) {
               <div className="mt-3 flex gap-2">
                 <Button onClick={() => go("unlock")}>{t("Annuler", "Cancel")}</Button>
                 <Button variant="primary" disabled={word.trim() !== WIPE_WORD} className="!bg-red-600 hover:!bg-red-700" onClick={() => void wipe()}>
-                  {t("Effacer le Vault", "Erase the Vault")}
+                  {t("Effacer le Coffre", "Erase the Vault")}
                 </Button>
               </div>
             </div>

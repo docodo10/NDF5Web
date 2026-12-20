@@ -36,7 +36,7 @@ function checks(r: ReadinessFacts, go: TabProps["go"]): Check[] {
           ok: false,
           label: t("Aucun serveur n’est connecté", "No server is connected"),
           hint: t(
-            "C’est une démonstration : la page est son propre serveur, et rien ne quitte ce navigateur. Le branchement à un serveur se fait à la mise en ligne du Vault, pas depuis cette page.",
+            "C’est une démonstration : la page est son propre serveur, et rien ne quitte ce navigateur. Le branchement à un serveur se fait à la mise en ligne du Coffre, pas depuis cette page.",
             "This is a demonstration: the page is its own server, and nothing leaves this browser. Connecting a server is done when the Vault is put online, not from this page.",
           ),
         },
@@ -104,7 +104,7 @@ function checks(r: ReadinessFacts, go: TabProps["go"]): Check[] {
           id: "documents",
           ok: false,
           label: t("Aucun document n’est publié", "No document is published"),
-          hint: t("La salle est vide : un invité qui entre n’y trouverait rien. Publiez depuis votre Vault ce que vous voulez montrer.", "The room is empty: a guest coming in would find nothing. Publish from your Vault what you want to show."),
+          hint: t("La salle est vide : un invité qui entre n’y trouverait rien. Publiez depuis votre Coffre ce que vous voulez montrer.", "The room is empty: a guest coming in would find nothing. Publish from your Vault what you want to show."),
           action: [TAB_LABEL.documents, () => go("documents")],
         },
     // Only a real server has a schedule to keep; a demonstration tidies up when the owner looks.

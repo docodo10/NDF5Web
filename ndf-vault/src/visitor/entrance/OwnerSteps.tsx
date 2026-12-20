@@ -174,7 +174,7 @@ function RecoveryCodes({ codes, me }: { codes: string[]; me: Me }) {
   const save = () => {
     const list = codes.join("\r\n");
     const text = t(
-      `NDF Vault — codes de secours\r\n\r\n${list}\r\n\r\nCréés le ${formatInstant(new Date().toISOString())} pour ${me.person.email}.\r\nChaque code remplace une fois le code de l’application d’authentification.\r\nGardez-les ailleurs que sur le téléphone où se trouve l’application.\r\n`,
+      `Coffre NFD — codes de secours\r\n\r\n${list}\r\n\r\nCréés le ${formatInstant(new Date().toISOString())} pour ${me.person.email}.\r\nChaque code remplace une fois le code de l’application d’authentification.\r\nGardez-les ailleurs que sur le téléphone où se trouve l’application.\r\n`,
       `NDF Vault — recovery codes\r\n\r\n${list}\r\n\r\nCreated on ${formatInstant(new Date().toISOString())} for ${me.person.email}.\r\nEach code takes the place of the authenticator app’s code, once.\r\nKeep them somewhere other than the phone the app is on.\r\n`,
     );
     void saveToDisk(t("codes-de-secours-ndf-vault.txt", "ndf-vault-recovery-codes.txt"), new Blob([text], { type: "text/plain" }));
@@ -291,7 +291,7 @@ export function Enroll({ me, onLost }: { me: Me; onLost: (why: Lost) => void }) 
                   1
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-[13.5px] font-semibold leading-6 text-ink">{t("Ajoutez NDF Vault dans votre application d’authentification", "Add NDF Vault to your authenticator app")}</h2>
+                  <h2 className="text-[13.5px] font-semibold leading-6 text-ink">{t("Ajoutez le Coffre NFD dans votre application d’authentification", "Add NDF Vault to your authenticator app")}</h2>
                   <p className="mt-0.5 text-[12.5px] leading-[18px] text-neutral-600">
                     {t("Sur le téléphone où l’application est installée, le bouton l’ouvre directement. Sinon, choisissez dans l’application d’entrer une clé à la main, et recopiez celle-ci.", "On the phone where the app is installed, the button opens it directly. Otherwise, choose to enter a key by hand in the app, and copy this one.")}
                   </p>

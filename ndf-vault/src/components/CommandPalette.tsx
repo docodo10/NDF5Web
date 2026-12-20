@@ -138,7 +138,7 @@ export function CommandPalette() {
           aria-describedby={undefined}
           className="fixed left-1/2 top-[12vh] z-[81] flex max-h-[70vh] w-[calc(100vw-32px)] max-w-[600px] -translate-x-1/2 animate-pop flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-modal focus:outline-none"
         >
-          <Dialog.Title className="sr-only">{t("Rechercher dans NDF Vault", "Search NDF Vault")}</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("Rechercher dans le Coffre NFD", "Search NDF Vault")}</Dialog.Title>
           <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-line px-4">
             <Search className="size-[18px] shrink-0 text-neutral-400" strokeWidth={1.75} />
             <input
@@ -161,7 +161,7 @@ export function CommandPalette() {
                 }
               }}
               placeholder={t("Nom, dossier, projet, étiquette… ou un mot du contenu", "Name, folder, project, tag… or a word from the content")}
-              aria-label={t("Rechercher dans NDF Vault", "Search NDF Vault")}
+              aria-label={t("Rechercher dans le Coffre NFD", "Search NDF Vault")}
               className="h-full min-w-0 flex-1 bg-transparent text-[14.5px] text-ink placeholder:text-neutral-400"
             />
             <Kbd>Esc</Kbd>

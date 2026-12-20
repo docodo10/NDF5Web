@@ -31,7 +31,7 @@ test.describe("integrity check of the whole vault", () => {
     await expect(report).toContainText("Les 3 originaux sont intacts");
     await expect(report.getByRole("list")).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await expect(await securityJournal(page)).toContainText("a vérifié l’intégrité du Vault : 3 originaux intacts");
+    await expect(await securityJournal(page)).toContainText("a vérifié l’intégrité du Coffre : 3 originaux intacts");
   });
 
   test("names the file that was altered on disk, in clear and when encrypted", async ({ page }) => {
@@ -120,7 +120,7 @@ test.describe("sensitive actions in a protected vault", () => {
     await main(page).getByRole("button", { name: "Réinitialiser" }).click();
     await page.fill("#reset-passphrase", PASS);
     await dialog(page).locator("button[type=submit]").click();
-    await expect(toast(page)).toContainText("Vault réinitialisé");
+    await expect(toast(page)).toContainText("Coffre réinitialisé");
     await go(page, "folder-legal");
     await expect(row(page, "Entente secrète")).toHaveCount(0);
   });
@@ -141,7 +141,7 @@ test.describe("lock journal", () => {
     await page.clock.install();
     await seeded(page);
     await protect(page);
-    await page.getByRole("button", { name: "Verrouiller le Vault" }).click();
+    await page.getByRole("button", { name: "Verrouiller le Coffre" }).click();
     await expect(lockScreen(page)).toBeVisible();
     await unlock(page);
 
@@ -152,7 +152,7 @@ test.describe("lock journal", () => {
     await unlock(page);
 
     const journal = await securityJournal(page);
-    await expect(journal.getByText("a verrouillé le Vault")).toHaveCount(2);
+    await expect(journal.getByText("a verrouillé le Coffre")).toHaveCount(2);
     await expect(journal.getByText("automatiquement, après une période sans activité")).toHaveCount(1);
   });
 });

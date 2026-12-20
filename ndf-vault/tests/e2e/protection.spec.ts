@@ -310,7 +310,7 @@ test.describe("last-resort defenses", () => {
     for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
     await expect(lockScreen(page)).toBeVisible();
     await unlock(page);
-    await expect(await securityJournal(page)).toContainText("a verrouillé le Vault");
+    await expect(await securityJournal(page)).toContainText("a verrouillé le Coffre");
   });
 
   test("Escape pressed now and then, as one does to close things, locks nothing", async ({ page }) => {
@@ -353,13 +353,13 @@ test.describe("last-resort defenses", () => {
       await page.keyboard.press("Enter");
     };
     await wrong();
-    await expect(page.locator("[data-wipe-warning]")).toHaveText("Encore 2 tentatives avant l’effacement du Vault.");
+    await expect(page.locator("[data-wipe-warning]")).toHaveText("Encore 2 tentatives avant l’effacement du Coffre.");
     await wrong();
-    await expect(page.locator("[data-wipe-warning]")).toHaveText("Encore une tentative avant l’effacement du Vault.");
+    await expect(page.locator("[data-wipe-warning]")).toHaveText("Encore une tentative avant l’effacement du Coffre.");
     await wrong();
     // Gone: the vault reopens empty, says why, and nothing of it is left on disk.
     await expect(main(page)).toBeVisible({ timeout: 20_000 });
-    await expect(toast(page)).toContainText("Trop de tentatives échouées : le Vault a été effacé de cet appareil.");
+    await expect(toast(page)).toContainText("Trop de tentatives échouées : le Coffre a été effacé de cet appareil.");
     await go(page, "folder-legal");
     // (A sample file of that folder also has "entente" in its name: look for the uploads that do not.)
     await expect(main(page).getByText("Modèle de contrat d’option")).toBeVisible();

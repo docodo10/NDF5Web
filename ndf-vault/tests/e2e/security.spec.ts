@@ -81,7 +81,7 @@ test.describe("protection by passphrase", () => {
     await expect(toast(page)).toHaveText("3 tentatives de déverrouillage échouées depuis votre dernière ouverture.");
     await go(page, "activity");
     await page.getByRole("tab", { name: /Sécurité/ }).click();
-    await expect(main(page)).toContainText("a déverrouillé le Vault après 3 tentatives échouées");
+    await expect(main(page)).toContainText("a déverrouillé le Coffre après 3 tentatives échouées");
     await expect(main(page)).toContainText("a activé la protection par phrase secrète");
   });
 
@@ -113,7 +113,7 @@ test.describe("protection by passphrase", () => {
   test("locks on demand", async ({ page }) => {
     await seeded(page);
     await protect(page);
-    await page.getByRole("button", { name: "Verrouiller le Vault" }).click();
+    await page.getByRole("button", { name: "Verrouiller le Coffre" }).click();
     await expect(lockScreen(page)).toBeVisible();
     await expect(page.locator("#vault-main")).toHaveCount(0);
     await unlock(page);
@@ -188,7 +188,7 @@ test.describe("protection by passphrase", () => {
     // The recovery code is offered first; erasing is what remains without it.
     await expect(page.locator("#recovery-code")).toBeVisible();
     await page.getByRole("button", { name: "Je n’ai pas ce code" }).click();
-    const erase = page.getByRole("button", { name: "Effacer le Vault" });
+    const erase = page.getByRole("button", { name: "Effacer le Coffre" });
     await expect(erase).toBeDisabled();
     await page.fill("#wipe-word", "effacer");
     await expect(erase).toBeDisabled();

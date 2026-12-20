@@ -42,7 +42,7 @@ export function buildNotices({ files, protected: isProtected, canProtect, hasRec
   }
 
   const uploaded = files.some((f) => !f.sample);
-  if (uploaded && !isProtected && canProtect) out.push({ id: "protect", tone: "alert", title: t("Le Vault n’est pas protégé", "The Vault is not protected"), detail: t("Vos fichiers sont lisibles par quiconque ouvre ce navigateur.", "Your files can be read by anyone who opens this browser."), action: { kind: "dialog", dialog: "protect" } });
+  if (uploaded && !isProtected && canProtect) out.push({ id: "protect", tone: "alert", title: t("Le Coffre n’est pas protégé", "The Vault is not protected"), detail: t("Vos fichiers sont lisibles par quiconque ouvre ce navigateur.", "Your files can be read by anyone who opens this browser."), action: { kind: "dialog", dialog: "protect" } });
   if (isProtected && !hasRecoveryCode) out.push({ id: "recovery", tone: "warn", title: t("Aucun code de récupération", "No recovery code"), detail: t("Une phrase secrète oubliée rendrait le contenu irrécupérable.", "A forgotten passphrase would make the content unrecoverable."), action: { kind: "dialog", dialog: "recovery" } });
   if (uploaded) {
     const age = lastBackupAt ? Math.floor((now.getTime() - Date.parse(lastBackupAt)) / DAY) : null;

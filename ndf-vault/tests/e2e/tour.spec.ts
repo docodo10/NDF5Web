@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { main, openVault } from "./helpers";
 
-const STEPS = ["Vos vues", "L’index du Vault", "Recherche globale", "Ajoutez vos documents", "Vos fichiers", "Protégez le Vault", "Besoin d’un rappel ?"];
+const STEPS = ["Vos vues", "L’index du Coffre", "Recherche globale", "Ajoutez vos documents", "Vos fichiers", "Protégez le Coffre", "Besoin d’un rappel ?"];
 
 test("the tour starts on the first visit and walks through every step", async ({ page }) => {
   await openVault(page, "home", { tour: true });
   const tour = page.getByRole("dialog");
-  await expect(page.locator("#tour-title")).toHaveText("Bienvenue dans NDF Vault");
+  await expect(page.locator("#tour-title")).toHaveText("Bienvenue dans le Coffre NFD");
   await tour.getByRole("button", { name: /Commencer la visite/ }).click();
   for (const [i, title] of STEPS.entries()) {
     await expect(page.locator("#tour-title")).toHaveText(title);
@@ -26,7 +26,7 @@ test("the tour can be skipped, relaunched and closed from the keyboard", async (
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.getByRole("button", { name: "Visite guidée" }).click();
-  await expect(page.locator("#tour-title")).toHaveText("Bienvenue dans NDF Vault");
+  await expect(page.locator("#tour-title")).toHaveText("Bienvenue dans le Coffre NFD");
   // The tour always runs from the home page, where its targets are.
   await expect(page).toHaveURL(/#home$/);
   await page.keyboard.press("ArrowRight");

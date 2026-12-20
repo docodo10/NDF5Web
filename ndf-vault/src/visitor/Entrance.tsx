@@ -24,14 +24,14 @@ function Way({ id, icon: Icon, title, hint, onClick }: { id: string; icon: IconT
         onClick={onClick}
         className="group flex w-full items-center gap-3.5 rounded-xl border border-line bg-white px-3.5 py-3 text-left shadow-xs transition-colors duration-150 hover:border-neutral-300 hover:bg-subtle active:bg-fill"
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-fill text-ink">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0B0806] text-[#C5A065]">
           <Icon className="size-[18px]" strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-semibold text-ink">{title}</span>
           <span className="mt-0.5 block text-[12.5px] leading-[18px] text-neutral-500">{hint}</span>
         </span>
-        <ChevronRight className="size-4 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" strokeWidth={1.75} />
+        <ChevronRight className="size-4 shrink-0 text-[#C5A065] transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.75} />
       </button>
     </li>
   );

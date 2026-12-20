@@ -66,7 +66,7 @@ export function VaultApp() {
   useSyncExternalStore(subscribeLang, getLang, getLang);
 
   const splash = (
-    <div className="flex h-full items-center justify-center bg-white" aria-busy="true" aria-label={t("Chargement de NDF Vault", "Loading NDF Vault")}>
+    <div className="flex h-full items-center justify-center bg-white" aria-busy="true" aria-label={t("Chargement du Coffre NFD", "Loading NDF Vault")}>
       <span className="opacity-40">
         <VaultLockup />
       </span>

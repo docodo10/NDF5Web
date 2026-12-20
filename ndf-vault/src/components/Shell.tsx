@@ -126,7 +126,7 @@ function Notifications() {
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} aria-label="Notifications" className={clsx(MENU_CONTENT, "w-[340px] max-w-[calc(100vw-24px)]")}>
           <p className="px-2.5 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-400">Notifications</p>
-          {notices.length === 0 && <p className="px-2.5 pb-3 pt-1 text-[13px] text-neutral-500">{t("Rien à signaler : aucune échéance proche, et le Vault est en ordre.", "Nothing to report: no due date coming up, and the Vault is in order.")}</p>}
+          {notices.length === 0 && <p className="px-2.5 pb-3 pt-1 text-[13px] text-neutral-500">{t("Rien à signaler : aucune échéance proche, et le Coffre est en ordre.", "Nothing to report: no due date coming up, and the Vault is in order.")}</p>}
           <div className="scroll-quiet max-h-[52vh] overflow-y-auto">
             {notices.map((n) => (
               <Dropdown.Item key={n.id} onSelect={() => run(n)} className={clsx(MENU_ITEM, "!h-auto !items-start gap-2.5 py-2")}>
@@ -224,7 +224,7 @@ function Sidebar() {
   return (
     <div className="flex h-full w-[264px] flex-col border-r border-line bg-subtle">
       <div className="flex h-14 shrink-0 items-center justify-between pl-5 pr-3">
-        <button type="button" onClick={() => navigate({ view: "home" })} aria-label={t("NDF Vault — Accueil", "NDF Vault — Home")} className="rounded-md py-1">
+        <button type="button" onClick={() => navigate({ view: "home" })} aria-label={t("Coffre NFD — Accueil", "NDF Vault — Home")} className="rounded-md py-1">
           <VaultLockup />
         </button>
         <IconButton icon={PanelLeftClose} label={t("Réduire le menu", "Collapse the menu")} variant="ghost" size="sm" onClick={() => setSidebarOpen(false)} />
@@ -305,7 +305,7 @@ function Topbar() {
         type="button"
         data-tour="search"
         onClick={() => setPaletteOpen(true)}
-        aria-label={t("Rechercher dans le Vault", "Search the Vault")}
+        aria-label={t("Rechercher dans le Coffre", "Search the Vault")}
         className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-white px-3 text-left text-[13px] text-neutral-400 shadow-xs transition-colors duration-150 hover:border-neutral-300 sm:max-w-[340px]"
       >
         <Search className="size-4 shrink-0" strokeWidth={1.75} />
@@ -318,9 +318,9 @@ function Topbar() {
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <span data-tour="lock">
           {security.protected ? (
-            <IconButton icon={LockKeyhole} label={t("Verrouiller le Vault", "Lock the Vault")} onClick={() => void lockNow()} />
+            <IconButton icon={LockKeyhole} label={t("Verrouiller le Coffre", "Lock the Vault")} onClick={() => void lockNow()} />
           ) : (
-            <IconButton icon={ShieldAlert} label={t("Vault non protégé : ajouter une phrase secrète", "Vault not protected: add a passphrase")} disabled={!security.available} onClick={() => openDialog({ type: "protect" })} />
+            <IconButton icon={ShieldAlert} label={t("Coffre non protégé : ajouter une phrase secrète", "Vault not protected: add a passphrase")} disabled={!security.available} onClick={() => openDialog({ type: "protect" })} />
           )}
         </span>
         <LanguageSwitch className="!h-9 max-sm:hidden" />

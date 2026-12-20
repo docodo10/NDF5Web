@@ -294,12 +294,12 @@ function ShareDialog({ file }: { file: VaultFile }) {
     >
       <div className="space-y-2">
         {option("private", Lock, t("Privé", "Private"), t("Vous seul pouvez ouvrir ce fichier.", "Only you can open this file."))}
-        {option("team", Users, t("Espace de travail", "Workspace"), t("Toutes les personnes de l’espace NDF Vault.", "Everyone in the NDF Vault workspace."))}
+        {option("team", Users, t("Espace de travail", "Workspace"), t("Toutes les personnes de l’espace du Coffre NFD.", "Everyone in the NDF Vault workspace."))}
       </div>
       <div className="mt-4">
         <Note>
           {t(
-            "Ce réglage ne concerne que votre Vault. Pour qu’un invité puisse lire ce document, publiez-le dans la salle : c’est là que les licences donnent accès.",
+            "Ce réglage ne concerne que votre Coffre. Pour qu’un invité puisse lire ce document, publiez-le dans la salle : c’est là que les licences donnent accès.",
             "This setting only concerns your Vault. For a guest to read this document, publish it to the room: that is where licenses give access.",
           )}
         </Note>
@@ -920,7 +920,7 @@ function ResetDialog() {
   const [wrong, setWrong] = useState(false);
   return (
     <Modal
-      title={t("Réinitialiser le Vault ?", "Reset the Vault?")}
+      title={t("Réinitialiser le Coffre ?", "Reset the Vault?")}
       onSubmit={async () => {
         if (busy || (security.protected && !current)) return;
         setBusy(true);
