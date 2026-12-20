@@ -9,7 +9,7 @@ Ce guide met en ligne le Vault **avec son serveur d'accès** : demandes d'accès
 | Quoi | Pourquoi | Coût annoncé |
 |---|---|---|
 | Un compte Cloudflare | Héberge la page, le serveur, la base (D1) et les documents (R2) | Gratuit aux volumes visés (50 à 200 personnes). R2 demande d'enregistrer une carte, même pour rester dans les 10 Go gratuits |
-| Un service d'envoi de courriels (Resend) | Les codes de connexion et les avis partent par courriel. **Sans lui, personne ne peut entrer** | Offre gratuite annoncée : quelques milliers de courriels par mois |
+| Un service d'envoi de courriels (Resend) | Les codes de connexion et les avis partent par courriel. **Sans lui, personne ne peut entrer**. Pourquoi pas celui de Cloudflare : son envoi de courriels n'est pas offert sur le plan gratuit (documentation d'août 2026) | Offre gratuite annoncée : 100 courriels par jour, 3 000 par mois |
 | L'accès aux réglages DNS de `ndf5.com` | Pour l'adresse `vault.ndf5.com` et pour autoriser l'envoi de courriels au nom du domaine | — |
 | Une application d'authentification (téléphone) | Deuxième étape de connexion du propriétaire | Gratuit |
 

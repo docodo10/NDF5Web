@@ -10,8 +10,8 @@
 import type { AccessSettings, Application, ApplicationStatusView, ApplyInput, Assessment, Challenge, LicenseTerms, LicenseTiming, ScorePart, ThreadMessage } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse, personName } from "./check";
-import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, nextNumber, personLabel, placeAllowed, refuse, sendMail, unprovenMail, type Ctx } from "./core";
-import { hmac, randomId, sameText } from "./crypto";
+import { byIds, fingerprint, HttpError, limit, link, logEvent, mailboxOf, personLabel, placeAllowed, refuse, sendMail, unprovenMail, type Ctx } from "./core";
+import { hmac, randomId, randomReference, sameText } from "./crypto";
 import type { ApplicationRow, ChallengeRow } from "./db";
 import { pick } from "./lang";
 import { assessLater } from "./analysis";
@@ -169,7 +169,8 @@ export async function confirmApplication(ctx: Ctx, challenge: ChallengeRow): Pro
     return { token: await statusToken(ctx, merged.id), status: await statusView(ctx, merged) };
   }
 
-  const reference = `R-${await nextNumber(ctx, "application")}`;
+  // Drawn at random, like a license's number: an applicant who reads "request 5" would know there were four before.
+  const reference = `R-${randomReference()}`;
   await ctx.db.update("applications", { id: row.id, status: "unverified" }, { status: "pending", reference, verified_at: ctx.iso, ...fresh });
   row = (await ctx.db.get("applications", { id: row.id }))!;
   await logEvent(ctx, { action: "application.submitted", actor: applicant, target: { type: "application", id: row.id, label: reference }, detail: { priority: score.priority, category: row.category, flags: score.flags.join(",") } });

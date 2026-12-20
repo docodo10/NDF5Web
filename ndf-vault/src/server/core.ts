@@ -181,15 +181,6 @@ export async function limit(ctx: Ctx, name: string, who: string, max: number, wi
   if (count > max) throw new HttpError(429, "rate_limited", `too many attempts: ${name}`, { retryAfter: Math.max(1, (window + 1) * windowSeconds - Math.floor(ctx.now / 1000)) });
 }
 
-/** The next numbers in a series, taken in one step however many are asked for: 2026-0001, 2026-0002… */
-export async function nextNumbers(ctx: Pick<Ctx, "db" | "now">, series: string, count: number): Promise<string[]> {
-  const year = new Date(ctx.now).getUTCFullYear();
-  const last = await ctx.db.bump(`seq:${series}:${year}`, 0, FOREVER, count);
-  return Array.from({ length: count }, (_, i) => `${year}-${String(last - count + 1 + i).padStart(4, "0")}`);
-}
-
-export const nextNumber = async (ctx: Pick<Ctx, "db" | "now">, series: string): Promise<string> => (await nextNumbers(ctx, series, 1))[0];
-
 /**
  * Rows by their ids, in as few statements as the database allows: it takes a
  * limited number of values per statement, and a limited number of statements

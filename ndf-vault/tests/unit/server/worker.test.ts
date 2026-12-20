@@ -102,7 +102,7 @@ describe("the Worker", () => {
     expect(applied.status).toBe(200);
     expect(mailbox.at(-1)).toMatchObject({ to: email, subject: "Confirm your email address", from: "NDF Vault <vault@ndf5.test>" });
     const confirmed = await visitor.call("POST", "/api/auth/verify", { challengeId: applied.body.challengeId, code: codeFor(email) });
-    expect(confirmed.body).toMatchObject({ kind: "application", status: { status: "pending", reference: expect.stringMatching(/^R-\d{4}-0001$/) } });
+    expect(confirmed.body).toMatchObject({ kind: "application", status: { status: "pending", reference: expect.stringMatching(/^R-[0-9A-Z]{4}-[0-9A-Z]{4}$/) } });
     expect(mailbox.some((m) => m.to === OWNER && m.subject.includes("New request for access: Avery Chen"))).toBe(true);
     // The code never sits readable in the database on a real server.
     const stored = await (await mf.getD1Database("DB")).prepare("SELECT body FROM mail WHERE kind = 'code.apply'").all<{ body: string }>();

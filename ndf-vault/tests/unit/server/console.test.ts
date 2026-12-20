@@ -25,7 +25,7 @@ describe("the log", () => {
     const all = (await w.call<{ entries: LogEntry[]; next: number | null }>("GET", "/api/admin/log", undefined, { token })).body;
     expect(all.entries.map((e) => e.seq)).toEqual([...all.entries.map((e) => e.seq)].sort((a, b) => b - a));
     const signin = all.entries.find((e) => e.action === "auth.signin" && e.actorType === "guest")!;
-    expect(signin).toMatchObject({ actor: "Guest 1 <guest@studio.test>", country: "CA", device: "Chrome · Windows", detail: { role: "guest", license: "NDF5-L-2026-0001" } });
+    expect(signin).toMatchObject({ actor: "Guest 1 <guest@studio.test>", country: "CA", device: "Chrome · Windows", detail: { role: "guest", license: expect.stringMatching(/^NDF5-L-[0-9A-Z]{4}-[0-9A-Z]{4}$/) } });
     const licenses = (await w.call<{ entries: LogEntry[] }>("GET", "/api/admin/log?group=licenses", undefined, { token })).body.entries;
     expect(licenses.map((e) => e.action)).toEqual(["license.activated", "license.issued"]);
     expect((await w.call<{ entries: LogEntry[] }>("GET", `/api/admin/log?actor=${signin.actorId}`, undefined, { token })).body.entries.every((e) => e.actorId === signin.actorId)).toBe(true);

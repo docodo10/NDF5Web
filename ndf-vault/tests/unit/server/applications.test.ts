@@ -16,6 +16,10 @@ async function settings(w: World, change: (s: AccessSettings) => void): Promise<
 
 const queue = async (w: World) => (await w.call<{ queue: Application[]; decided: Application[]; unverified: number }>("GET", "/api/admin/applications", undefined, { token: await w.owner() })).body;
 
+/** What a request and a license are called: letters and digits drawn at random, never a place in a series. */
+const REF = /^R-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+const LICENSE = /^NDF5-L-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+
 describe("how important a request is", () => {
   const s = defaultSettings();
   const base = { email: "a@studio.test", category: "other", company: "", title: "", message: "", referral: "", invitationCode: "", previous: 0, declinedBefore: 0 };
@@ -138,25 +142,25 @@ describe("asking for access", () => {
     expect((await w.lastMail(FORM.email))?.kind).toBe("code.apply");
 
     const verify = await w.call<{ kind: string; token: string; status: { reference: string; status: string; position: number | null } }>("POST", "/api/auth/verify", { challengeId: start.body.challengeId, code: await w.code(FORM.email) });
-    expect(verify.body).toMatchObject({ kind: "application", status: { reference: "R-2026-0001", status: "pending", position: null } });
+    expect(verify.body).toMatchObject({ kind: "application", status: { reference: expect.stringMatching(REF), status: "pending", position: null } });
     // Confirming an address signs nobody in.
     expect(verify.headers.get("set-cookie")).toBeNull();
     const q = await queue(w);
     expect(q.queue).toHaveLength(1);
-    expect(q.queue[0]).toMatchObject({ reference: "R-2026-0001", name: "Jane Doe", status: "pending", priority: 75, band: "high", prioritySource: "rules", previous: 0 });
+    expect(q.queue[0]).toMatchObject({ reference: expect.stringMatching(REF), name: "Jane Doe", status: "pending", priority: 75, band: "high", prioritySource: "rules", previous: 0 });
   });
 
   it("tells the owner by email, with what they need to decide, and the applicant how to follow the request", async () => {
     const w = await world();
-    const { token } = await w.apply({ ...FORM });
+    const { token, reference } = await w.apply({ ...FORM });
     const toOwner = await w.lastMail(OWNER, "owner.application");
     expect(toOwner?.subject).toBe("[High] New request for access: Jane Doe, Studio");
-    expect(toOwner?.body).toContain("Reference: R-2026-0001");
+    expect(toOwner?.body).toContain(`Reference: ${reference}`);
     expect(toOwner?.body).toContain("Category: Studio or streamer");
     expect(toOwner?.body).toContain("Importance: 75 out of 100");
     expect(toOwner?.body).toContain("https://vault.test/#access-requests");
     const toApplicant = await w.lastMail(FORM.email, "apply.received");
-    expect(toApplicant?.subject).toBe("We received your request (R-2026-0001)");
+    expect(toApplicant?.subject).toBe(`We received your request (${reference})`);
     expect(toApplicant?.body).toContain(`https://vault.test/#status-${token}`);
   });
 
@@ -224,7 +228,7 @@ describe("following a request", () => {
   it("shows its state to whoever holds its link, and nothing to anyone else", async () => {
     const w = await world();
     const { token, id } = await w.apply();
-    expect((await w.call("POST", "/api/apply/status", { token })).body).toMatchObject({ reference: "R-2026-0001", status: "pending", thread: [] });
+    expect((await w.call("POST", "/api/apply/status", { token })).body).toMatchObject({ reference: expect.stringMatching(REF), status: "pending", thread: [] });
     for (const bad of ["", "nope", `${id}.${"0".repeat(40)}`, `${id}`, `app_other.${token.split(".")[1]}`]) {
       expect((await w.call("POST", "/api/apply/status", { token: bad })).status, bad).toBe(404);
     }
@@ -325,10 +329,10 @@ describe("deciding", () => {
     const approved = await w.call<Application>("POST", `/api/admin/applications/${id}/approve`, { typeId: "type_business", message: "Welcome aboard." }, { token });
     expect(approved.body).toMatchObject({ status: "approved", licenseId: expect.stringMatching(/^lic_/) });
     const license = (await w.call<{ license: Record<string, unknown> }>("GET", `/api/admin/licenses/${approved.body.licenseId}`, undefined, { token })).body.license;
-    expect(license).toMatchObject({ number: "NDF5-L-2026-0001", email: FORM.email, holderName: "Jane Doe", level: 2, status: "issued", requireNda: true, durationDays: 30, starts: "activation", applicationId: id });
+    expect(license).toMatchObject({ number: expect.stringMatching(LICENSE), email: FORM.email, holderName: "Jane Doe", level: 2, status: "issued", requireNda: true, durationDays: 30, starts: "activation", applicationId: id });
     const mail = await w.lastMail(FORM.email, "apply.approved");
     expect(mail?.body).toContain("> Welcome aboard.");
-    expect(mail?.body).toContain("License: Business (NDF5-L-2026-0001)");
+    expect(mail?.body).toContain(`License: Business (${license.number})`);
     expect(mail?.body).toContain("Access for 30 days from your first sign-in.");
     expect(mail?.body).toContain("https://vault.test/#signin");
     expect((await w.call("POST", "/api/apply/status", { token: status })).body).toMatchObject({ status: "approved", email: FORM.email });

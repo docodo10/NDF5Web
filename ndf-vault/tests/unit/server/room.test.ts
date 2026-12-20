@@ -177,7 +177,7 @@ describe("opening a document", () => {
     expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
     const [entry] = await w.db.find("events", { action: "document.opened" });
     expect(entry).toMatchObject({ actor_type: "guest", actor: "Guest 1 <guest@studio.test>", target: "Résumé du projet.txt" });
-    expect(JSON.parse(entry.detail)).toEqual({ code, license: "NDF5-L-2026-0001" });
+    expect(JSON.parse(entry.detail)).toEqual({ code, license: expect.stringMatching(/^NDF5-L-[0-9A-Z]{4}-[0-9A-Z]{4}$/) });
     const [doc] = (await w.call<{ documents: AdminDocument[] }>("GET", "/api/admin/documents", undefined, { token: await w.owner() })).body.documents;
     expect(doc).toMatchObject({ opens: 1, readers: 1, lastOpenedAt: expect.any(String) });
   });

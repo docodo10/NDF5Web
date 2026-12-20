@@ -72,7 +72,7 @@ export type LicenseStatus = "issued" | "active" | "suspended" | "revoked" | "exp
 
 export interface License extends LicenseTerms {
   id: string;
-  /** The reference people quote: "NDF5-L-2026-0007". */
+  /** The reference people quote: "NDF5-L-7K3M-9QXD". Drawn at random, never in a series: it says nothing of how many licenses exist. */
   number: string;
   typeId: string | null;
   typeName: Bi;
@@ -158,7 +158,7 @@ export interface ThreadMessage {
 
 export interface Application {
   id: string;
-  /** "R-2026-0042" */
+  /** "R-7K3M-9QXD": drawn at random, never in a series. */
   reference: string;
   email: string;
   name: string;

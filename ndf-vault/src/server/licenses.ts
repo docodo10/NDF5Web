@@ -11,8 +11,8 @@
 import type { Bi, Device, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
-import { addDays, iso, link, logEvent, nextNumber, nextNumbers, readNote, refuse, sendMail, writeNote, type Ctx } from "./core";
-import { hmac, normalizeLicenseKey, randomId, randomLicenseKey } from "./crypto";
+import { addDays, iso, link, logEvent, readNote, refuse, sendMail, writeNote, type Ctx } from "./core";
+import { hmac, normalizeLicenseKey, randomId, randomLicenseKey, randomReference } from "./crypto";
 import type { ApplicationRow, LicenseRow, LicenseTypeRow } from "./db";
 import { devices, effectiveStatus, endDevice, endSessions } from "./auth";
 import type { Decision } from "./applications";
@@ -127,8 +127,6 @@ const MAX_KEYS = LIMITS.keysPerRequest;
 
 interface NewLicense {
   id?: string;
-  /** A number already taken for it, "2026-0042"; the next one otherwise. */
-  number?: string;
   typeId: string | null;
   typeName: Bi;
   terms: LicenseTerms;
@@ -145,9 +143,11 @@ interface NewLicense {
 
 async function writeLicense(ctx: Ctx, input: NewLicense): Promise<LicenseRow> {
   const settings = await ctx.settings();
+  // A license is not numbered in order: its number is drawn at random, so that holding one says nothing of how many there are.
+  const number = () => `${settings.licenses.numberPrefix}-L-${randomReference()}`;
   const row: LicenseRow = {
     id: input.id ?? randomId("lic"),
-    number: `${settings.licenses.numberPrefix}-L-${input.number ?? (await nextNumber(ctx, "license"))}`,
+    number: number(),
     type_id: input.typeId, type_name: JSON.stringify(input.typeName), person_id: input.personId, email: input.email, holder_name: input.name, holder_company: input.company, key_hash: input.keyHash, key_hint: input.keyHint,
     ...termsColumns(input.terms),
     status: "issued", starts: input.timing.starts, duration_days: input.timing.durationDays, issued_at: ctx.iso,
@@ -157,8 +157,13 @@ async function writeLicense(ctx: Ctx, input: NewLicense): Promise<LicenseRow> {
     expires_at: input.timing.starts === "issue" && input.timing.durationDays ? iso(addDays(ctx.now, input.timing.durationDays)) : null,
     suspended_at: null, revoked_at: null, reason: "", application_id: input.applicationId, note: input.note, reminded: "[]", last_seen_at: null,
   };
-  if (!(await ctx.db.insert("licenses", row))) throw refuse.conflict("this license already exists");
-  return row;
+  // Two licenses cannot bear the same number. Should chance draw one already given (one in a million million), another is drawn.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    if (await ctx.db.insert("licenses", row)) return row;
+    if (await ctx.db.get("licenses", { id: row.id })) break;
+    row.number = number();
+  }
+  throw refuse.conflict("this license already exists");
 }
 
 /** What an email says about the access it announces. */
@@ -205,12 +210,9 @@ export async function issueLicenses(ctx: Ctx): Promise<{ licenses: License[]; ke
   if (person?.blocked) throw refuse.conflict("this person is blocked");
   const rows: LicenseRow[] = [];
   const keys: string[] = [];
-  // The numbers are taken together, in one step, however many licenses are issued.
-  const numbers = await nextNumbers(ctx, "license", count);
   for (let i = 0; i < count; i++) {
     const key = mode === "key" ? randomLicenseKey() : null;
     const row = await writeLicense(ctx, {
-      number: numbers[i],
       typeId: type.id, typeName: type.name, terms, timing, email: email || null, personId: person?.id ?? null, name: name || person?.name || "", company: company || person?.company || "", applicationId: null, note,
       keyHash: key ? await hmac(ctx.config.secret, `key:${key}`) : null, keyHint: key ? key.slice(-5) : null,
     });

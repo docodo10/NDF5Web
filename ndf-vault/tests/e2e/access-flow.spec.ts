@@ -61,7 +61,8 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   await page.locator("#apply-code-submit").click();
   // The request is in, and can be followed.
   await expect(page.locator("[data-request-status=pending]")).toBeVisible();
-  await expect(page.getByText(/R-\d{4}-0001/).first()).toBeVisible();
+  // The request has a reference to quote. It is drawn at random: it says nothing of how many requests came before.
+  await expect(page.getByText(/R-[0-9A-Z]{4}-[0-9A-Z]{4}/).first()).toBeVisible();
 
   /* ---- The owner ---- */
   await toConsole(page, "requests");

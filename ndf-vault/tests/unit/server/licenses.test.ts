@@ -422,3 +422,42 @@ describe("agreements", () => {
     expect(me).toMatchObject({ stage: "agreements", agreements: [{ version: "2027-01", text: { en: "The real terms." } }] });
   });
 });
+
+describe("what a license and a request are called", () => {
+  it("says nothing of how many there are: numbers are drawn at random, never taken in order", async () => {
+    const w = await world();
+    const token = await w.owner();
+    const issued = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "key", typeId: "type_guest", count: 10 }, { token })).body.licenses.map((l) => l.number);
+    const first = await w.apply();
+    const second = await w.apply();
+    const shape = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+    for (const number of issued) expect(number.replace(/^NDF5-L-/, "")).toMatch(shape);
+    for (const reference of [first.reference, second.reference]) expect(reference.replace(/^R-/, "")).toMatch(shape);
+    // All different, and nothing in them counts: no year, no run of zeros, no "1" then "2".
+    expect(new Set(issued).size).toBe(10);
+    expect(first.reference).not.toBe(second.reference);
+    expect([...issued, first.reference, second.reference].join(" ")).not.toMatch(/20\d\d-\d{4}|000\d/);
+    const sorted = [...issued].sort();
+    expect(issued).not.toEqual(sorted);
+    // Nothing in the store counts them either.
+    expect((await w.db.find("counters")).filter((c) => c.key.startsWith("seq:"))).toEqual([]);
+  });
+
+  it("draws again when chance gives a number already taken", async () => {
+    const w = await world();
+    const token = await w.owner();
+    // Every draw gives the same number at first: the second license must still get one of its own.
+    const real = crypto.getRandomValues.bind(crypto);
+    let rigged = 0;
+    crypto.getRandomValues = ((array: Uint8Array) => (array.length === 5 && rigged++ < 3 ? array.fill(7) : real(array))) as typeof crypto.getRandomValues;
+    try {
+      const a = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "email", typeId: "type_guest", email: "a@studio.test", notify: false }, { token })).body.licenses[0].number;
+      const b = (await w.call<{ licenses: { number: string }[] }>("POST", "/api/admin/licenses", { mode: "email", typeId: "type_guest", email: "b@studio.test", notify: false }, { token })).body.licenses[0].number;
+      expect(a).not.toBe(b);
+      expect(rigged).toBeGreaterThanOrEqual(3);
+    } finally {
+      crypto.getRandomValues = real;
+    }
+  });
+});
+
