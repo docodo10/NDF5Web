@@ -395,7 +395,7 @@
           <span id="lang-btn">FR</span>
         </button>
 
-        <a href="vault/Vault-L2.html"
+        <a href="https://vault.ndf5.com/" data-vault-link
           class="flex items-center gap-2 text-xs font-mono font-bold bg-ndf-gold text-ndf-deep px-6 py-2 hover:bg-white transition-all duration-500 uppercase tracking-widest">
           <span class="hidden md:block" data-i18n="nav_vault">Vault</span>
           <i data-lucide="lock" class="w-3 h-3"></i>
@@ -1405,7 +1405,7 @@
         <div class="col-span-1 md:col-span-2">
           <h4 class="text-3xl font-serif tracking-tight mb-8" data-i18n="footer_tagline">Join the Drago world.</h4>
 
-          <a href="vault/Vault-L2.html"
+          <a href="https://vault.ndf5.com/" data-vault-link
             class="text-xl text-ndf-gold hover:text-white underline decoration-ndf-gold/30 underline-offset-8 transition-colors"
             data-i18n="footer_portal">
             Access Investor Portal
@@ -1492,9 +1492,9 @@
   </script>
 
 
-  <!-- Vault moved to dedicated page: vault/Vault-L2.html -->
+  <!-- The Vault is at https://vault.ndf5.com -->
 
-  <!-- Vault UI removed from homepage. Use vault/Vault-L2.html -->
+  <!-- Vault UI removed from homepage. -->
 
   <script>
     /* -------------------------------------------------------
@@ -1621,7 +1621,10 @@
         link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
       });
     });
-    /* Vault logic removed from homepage (moved to vault/Vault-L2.html). */
+    /* The Vault lives at vault.ndf5.com. It speaks English and French: a visitor reading this page in French arrives there in French. */
+    if ((document.documentElement.lang || '').toLowerCase().startsWith('fr')) {
+      document.querySelectorAll('a[data-vault-link]').forEach(link => { link.href = 'https://vault.ndf5.com/?lang=fr'; });
+    }
   </script>
 
   <!-- ============================================================
