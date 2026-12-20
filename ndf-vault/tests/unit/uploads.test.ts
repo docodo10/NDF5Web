@@ -74,6 +74,10 @@ describe("checkUpload", () => {
   it("refuses unknown, missing and dangerous extensions", () => {
     expect(checkUpload(file("virus.exe", EXE)).error).toMatch(/\.exe/);
     expect(checkUpload(file("page.html", "<html>")).error).toMatch(/\.html/);
+    // A format people hold but the vault does not read says what to save it as.
+    expect(checkUpload(file("Scénario.fdx", "<FinalDraft/>")).error).toMatch(/PDF/);
+    expect(checkUpload(file("Lettre.doc", "x")).error).toMatch(/\.docx/);
+    expect(checkUpload(file("Photo.HEIC", "x")).error).toMatch(/JPG/);
     expect(checkUpload(file("image.svg", "<svg>")).error).toMatch(/\.svg/);
     expect(checkUpload(file("sans-extension", "x")).error).toMatch(/extension/);
     // The last extension is the one that counts.

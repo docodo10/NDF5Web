@@ -10,8 +10,30 @@ export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 export const ACCEPTED_EXTENSIONS = Object.keys(EXT_KIND);
 
-/** Value for <input type="file" accept>. */
-export const ACCEPT_ATTR = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(",");
+/**
+ * What the upload dialog says is accepted. The file inputs carry no `accept`
+ * list on purpose: an iPhone or iPad turns such a list into its own idea of
+ * file types and greys out files the vault would take. Every chosen file is
+ * checked here instead, and a refused one says why.
+ */
+export const ACCEPTED_LABEL = "PDF · Word (.docx) · Excel (.xlsx) · PowerPoint (.pptx) · TXT · CSV · PNG · JPG · WEBP · GIF";
+
+/** Formats people commonly hold that the vault does not read, with what to save them as instead. */
+const CONVERT_TO: Record<string, "pdf" | "docx" | "xlsx" | "pptx"> = {
+  doc: "docx", rtf: "docx", odt: "docx", pages: "docx",
+  fdx: "pdf", fadein: "pdf", celtx: "pdf", highland: "pdf", fountain: "pdf", wdz: "pdf",
+  xls: "xlsx", ods: "xlsx", numbers: "xlsx",
+  ppt: "pptx", odp: "pptx", key: "pptx",
+  heic: "pdf",
+};
+
+function refusedFormat(ext: string): string {
+  const to = CONVERT_TO[ext];
+  if (!to) return t(`Le format .${ext} n’est pas accepté.`, `The .${ext} format is not accepted.`);
+  if (ext === "heic") return t("Les photos .heic ne sont pas acceptées : enregistrez-la en JPG (dans Photos, « Exporter »), ou réglez l’appareil photo sur « Le plus compatible ».", "HEIC photos are not accepted: save it as JPG (in Photos, “Export”), or set the camera to “Most Compatible”.");
+  if (to === "pdf") return t(`Le format .${ext} n’est pas lu par le Coffre : exportez le scénario en PDF depuis votre logiciel d’écriture, puis téléversez le PDF. La mise en page y est conservée telle quelle.`, `The .${ext} format is not read by the Vault: export the screenplay as PDF from your writing software, then upload the PDF. Its layout is kept exactly.`);
+  return t(`Le format .${ext} n’est pas lu par le Coffre : enregistrez le fichier en .${to} ou en PDF, puis téléversez-le.`, `The .${ext} format is not read by the Vault: save the file as .${to} or as PDF, then upload it.`);
+}
 
 export interface UploadCheck {
   file: File;
@@ -104,7 +126,7 @@ export function checkUpload(file: File): UploadCheck {
   const name = sanitizeName(dot > 0 ? file.name.slice(0, dot) : file.name) || t("Sans titre", "Untitled");
   const kind = EXT_KIND[ext] ?? null;
   let error: string | null = null;
-  if (!kind) error = ext ? t(`Le format .${ext} n’est pas accepté.`, `The .${ext} format is not accepted.`) : t("Ce fichier n’a pas d’extension.", "This file has no extension.");
+  if (!kind) error = ext ? refusedFormat(ext) : t("Ce fichier n’a pas d’extension.", "This file has no extension.");
   else if (file.size === 0) error = t("Ce fichier est vide.", "This file is empty.");
   else if (file.size > MAX_UPLOAD_BYTES) error = t("Ce fichier dépasse la limite de 100 Mo.", "This file exceeds the 100 MB limit.");
   return { file, name, ext, kind, error };

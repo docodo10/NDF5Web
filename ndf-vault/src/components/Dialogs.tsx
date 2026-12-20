@@ -15,7 +15,7 @@ import { USERS } from "@/lib/sample-data";
 import { count, descendantIds, folderLabel, formatDate, formatSize, formatTime, fullName, STATUS_LABEL } from "@/lib/format";
 import { folderRules } from "@/lib/selectors";
 import { t } from "@/lib/i18n";
-import { ACCEPT_ATTR, inspectUpload, pickedFromDrop, pickedFromInput, type Picked, type UploadCheck } from "@/lib/uploads";
+import { ACCEPTED_LABEL, inspectUpload, pickedFromDrop, pickedFromInput, type Picked, type UploadCheck } from "@/lib/uploads";
 import { Avatar, Button, Chip, IconButton } from "./ui";
 import { Field, INPUT, Modal, Note, PassphraseInput, Toggle } from "./dialog-kit";
 
@@ -356,7 +356,6 @@ function VersionsDialog({ file }: { file: VaultFile }) {
         ref={input}
         id="version-input"
         type="file"
-        accept={`.${file.ext}`}
         className="sr-only"
         onChange={(e) => {
           void pick(e.target.files);
@@ -615,12 +614,12 @@ function UploadDialog({ folderId, initial, picked }: { folderId: string | null; 
         </span>
         <p className="text-[13.5px] font-medium text-ink">{t("Glissez vos fichiers ou un dossier ici", "Drag your files or a folder here")}</p>
         <p className="mt-1 text-[12.5px] text-neutral-500">{t("ou choisissez-les sur votre ordinateur — un dossier garde ses sous-dossiers", "or choose them on your computer — a folder keeps its subfolders")}</p>
+        <p data-upload-formats className="mt-2 max-w-[420px] text-[11.5px] leading-[17px] text-neutral-400">{ACCEPTED_LABEL}</p>
         <input
           ref={input}
           id="upload-input"
           type="file"
           multiple
-          accept={ACCEPT_ATTR}
           className="sr-only"
           onChange={(e) => {
             add(pickedFromInput(e.target.files));
