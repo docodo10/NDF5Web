@@ -215,6 +215,19 @@ describe("settings", () => {
     for (const line of told.text.split("\n").filter((l) => l && !l.startsWith(">"))) expect(told.html.replace(/&#39;|&rsquo;/g, "’")).toContain(line.replace(/&/g, "&amp;"));
   });
 
+  it("sends a guest's reply to the owner, or to the address the owner chose for replies, never to the address nobody reads", async () => {
+    const w = await world();
+    await w.approved(GUEST);
+    const toGuest = w.sent.filter((m) => m.to === GUEST);
+    expect(toGuest.length).toBeGreaterThan(0);
+    expect(toGuest.every((m) => m.replyTo === OWNER)).toBe(true);
+    // What the owner receives is not answered to the owner.
+    expect(w.sent.filter((m) => m.to === OWNER).every((m) => m.replyTo === "")).toBe(true);
+    await settings(w, (s) => void (s.mail.replyTo = "office@ndf5.test"));
+    await w.signIn(GUEST);
+    expect(w.sent.filter((m) => m.to === GUEST).at(-1)?.replyTo).toBe("office@ndf5.test");
+  });
+
   it("never lets what someone typed become markup in a message", () => {
     const html = renderMail("owner.application", "en", { name: `<img src=x onerror=alert(1)>`, email: "a@x.test", reference: "R-1", priority: 50, message: `"><script>alert(1)</script>`, link: `https://vault.test/#x"onmouseover="alert(1)` }, defaultSettings()).html;
     expect(html).not.toMatch(/<img|<script|"onmouseover/);

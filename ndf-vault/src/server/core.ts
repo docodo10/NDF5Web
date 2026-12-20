@@ -358,7 +358,10 @@ export async function sendMail(ctx: Pick<Ctx, "db" | "deps" | "config" | "iso" |
   const mailer = ctx.deps.mailer;
   await ctx.db.insert("mail", { id, at: ctx.iso, to_email: to, kind, lang, subject: mail.subject, body: ctx.config.exposeMail ? mail.text : maskCode(mail.text, data.code).replace(/(#status-[A-Za-z0-9_-]+\.)[a-f0-9]{16,}/g, "$1••••••••"), status: mailer ? "queued" : "demo", error: "" });
   if (!mailer) return;
-  const work = mailer.send({ to, fromName: settings.mail.fromName, replyTo: settings.mail.replyTo, subject: mail.subject, text: mail.text, html: mail.html }).then(
+  // Messages say "reply to this message", and nobody reads the address they are sent from: a reply goes to the address the owner
+  // chose for that, or, when none was chosen, to the owner. (The owner's own notices need no such thing.)
+  const replyTo = settings.mail.replyTo || (to === ctx.config.ownerEmail ? "" : ctx.config.ownerEmail);
+  const work = mailer.send({ to, fromName: settings.mail.fromName, replyTo, subject: mail.subject, text: mail.text, html: mail.html }).then(
     () => ctx.db.update("mail", { id }, { status: "sent" }),
     (e: unknown) => ctx.db.update("mail", { id }, { status: "failed", error: String((e as Error)?.message ?? e).slice(0, 300) }),
   );
