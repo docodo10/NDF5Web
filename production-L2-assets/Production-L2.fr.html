@@ -11,6 +11,8 @@
 
 <head>
   <meta name="ndf-route-locale" content="fr">
+  <script src="../assets/ndf-i18n.js"></script>
+  <script src="../assets/ndf-paths.js" defer></script>
   <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
   <link rel="canonical" href="https://www.ndf5.com/production-L2-assets/Production-L2.fr.html">
   <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/production-L2-assets/Production-L2.html">
@@ -54,7 +56,7 @@
               deep: '#0B0806',
               paper: '#F0EFE9',
               gold: '#C5A065',
-              red: '#8A1C1C',
+              red: '#F00014',
               twilight: '#13202B'
             }
           },
@@ -258,7 +260,7 @@
         <div class="flex items-center gap-4">
           <button type="button" class="shrink-0" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
             aria-label="Scroll to top">
-            <img src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_Red_png_noline.png"
+            <img src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_RedF00014_png_noline.png"
               alt="NDF5 Productions" class="h-14 md:h-14 w-auto block object-contain" decoding="async" />
           </button>
 
@@ -302,9 +304,7 @@
               <div class="kicker" data-i18n="kicker_top">The New Drago Family</div>
 
               <h1 class="reveal delay-100 text-4xl md:text-6xl font-serif italic tracking-tight text-ndf-deep"
-                data-i18n="title">
-                Production Blitz 1<br>planned for January 2029
-              </h1>
+                data-i18n="title">Blitz de production 1<br> prévu pour janvier 2029</h1>
               <p class="reveal delay-200 max-w-3xl text-base md:text-lg text-ndf-deep/80 leading-relaxed"
                 data-i18n="hero_sub">
                 PB1 livre 6 titres à partir d’une seule année de tournage : 2 films en deux parties et 2 saisons de série premium, lancés au cours des 2 années suivantes.
@@ -314,7 +314,7 @@
                 <span class="pill"><i data-lucide="map" class="w-4 h-4"></i><span data-i18n="pill_hub">Montréal
                     production hub</span></span>
                 <span class="pill"><i data-lucide="clapperboard" class="w-4 h-4"></i><span
-                    data-i18n="pill_sets">Reusable premium sets</span></span>
+                    data-i18n="pill_sets">Décors réutilisables</span></span>
                 <span class="pill"><i data-lucide="clapperboard" class="w-4 h-4"></i><span
                     data-i18n="pill_parallel">Tournage mené par le film + montage mené par la série</span></span>
                 <span class="pill"><i data-lucide="sparkles" class="w-4 h-4"></i><span
@@ -323,7 +323,7 @@
 
               <div class="reveal delay-450 flex flex-wrap gap-3 pt-2">
                 <a href="#how-we-shoot" class="hover:text-ndf-gold transition-colors" data-i18n="toc_how">Comment nous tournons</a>
-                <a href="#philosophy" class="btn-primary">
+                <a href="#how-we-shoot" class="btn-primary">
                   <span data-i18n="cta_start">Start</span>
                   <i data-lucide="arrow-down" class="w-4 h-4"></i>
                 </a>
@@ -342,20 +342,17 @@
             <div class="space-y-2">
               <div class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="m1_k">Production
                 philosophy</div>
-              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m1_v">Premium quality, built by disciplined
-                efficiency — writing-led and psychologically rich.</div>
+              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m1_v">Qualité portée par une efficacité disciplinée — écriture et psychologie au premier plan.</div>
             </div>
             <div class="space-y-2">
               <div class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="m2_k">Production plan
               </div>
-              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m2_v">
-                Un premier blitz, 4 lieux d’ancrage narratifs et physiques.<br>Environ 18 heures de matière narrative originale : environ 5,5 heures par réalisateur de film, 3,5 heures par showrunner.<br>Charge de tournage équivalente : deux saisons premium de 9 heures.<br>Six titres finis totalisant environ 27 heures : 9 heures de film, 18 heures de série.
-              </div>
+              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m2_v">Un seul blitz, quatre lieux d’ancrage.<br>Environ 18 heures tournées deviennent six titres finis, environ 27 heures.</div>
             </div>
             <div class="space-y-2">
               <div class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="m3_k">Authenticity
               </div>
-              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m3_v">Montréal base, reusable premium sets, and targeted real-world location units in Italy, Dominican Republic, New York, California, and Las Vegas.</div>
+              <div class="text-base md:text-lg text-ndf-deep" data-i18n="m3_v">Base à Montréal, décors réutilisables et unités de tournage ciblées dans des lieux réels en Italie, en République dominicaine, à New York, en Californie et à Las Vegas.</div>
             </div>
           </div>
         </div>
@@ -372,10 +369,7 @@
               <div class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="toc">On this page
               </div>
               <div class="mt-4 flex flex-col gap-3 text-sm">
-                <a href="#philosophy" class="hover:text-ndf-gold transition-colors" data-i18n="toc_1">Production
-                  philosophy</a>
-                <a href="#structure" class="hover:text-ndf-gold transition-colors" data-i18n="toc_structure">Franchise
-                  production structure</a>
+                <a href="#structure" class="hover:text-ndf-gold transition-colors" data-i18n="toc_structure">Pourquoi un seul blitz</a>
                 <a href="#hub" class="hover:text-ndf-gold transition-colors" data-i18n="toc_2">Montréal hub and
                   pipeline</a>
                 <a href="#sets" class="hover:text-ndf-gold transition-colors" data-i18n="toc_3">Reusable
@@ -466,80 +460,14 @@
               </div>
             </section>
 
-            <section id="philosophy" class="scroll-mt-28">
-              <div class="reveal card-soft p-7 md:p-8">
-                <div class="kicker" data-i18n="sec1_k">Foundation</div>
-                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="sec1_h">Production
-                  philosophy</h2>
-                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec1_p">Built to focus
-                  on what matters most.</p>
-                <div class="mt-6 grid md:grid-cols-2 gap-4">
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <i data-lucide="pen-tool" class="w-4 h-4"></i>
-                      <span data-i18n="sec1_b1_h">Writing and characters</span>
-                    </div>
-                    <p class="mt-3 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec1_b1_p">
-                      Strong writing and psychologically rich characters guide decisions in casting, staging, coverage,
-                      and editorial rhythm.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <i data-lucide="palette" class="w-4 h-4"></i>
-                      <span data-i18n="sec1_b2_h">Beauty, wealth, danger</span>
-                    </div>
-                    <p class="mt-3 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec1_b2_p">
-                      A visual style that balances sunlit elegance with darker consequences, supported by consistent
-                      color logic and art direction.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <i data-lucide="music" class="w-4 h-4"></i>
-                      <span data-i18n="sec1_b3_h">Sound and memory</span>
-                    </div>
-                    <p class="mt-3 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec1_b3_p">
-                      A sound and music landscape designed to support emotion, recall, and continuity across the saga’s
-                      entries.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                      <span data-i18n="sec1_b4_h">Consistency</span>
-                    </div>
-                    <p class="mt-3 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec1_b4_p">
-                      Clear standards for tone, craft, and delivery so the audience experience remains premium across
-                      both film and series formats.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
 
             <section id="structure" class="scroll-mt-28">
               <div class="reveal card-soft p-7 md:p-8">
                 <div class="kicker" data-i18n="secS_k">Structure</div>
-                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="secS_h">Blitz 1
-                  Production Structure</h2>
 
-                <div class="mt-4 space-y-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed">
-                  <p data-i18n="secS_p1">
-                    Deux tandems créatifs dirigés par des réalisateurs travaillent en parallèle dans un même blitz de production sur les cycles narratifs 2005 et 2006 afin de créer six titres : quatre parties de films et deux saisons TV. Sur l’ensemble de PB1, le tournage principal capte environ 18 heures de matière narrative originale. Les réalisateurs de film dirigent le tournage et en captent un peu plus de la moitié : les scènes des films, ainsi que les courtes extensions de série qui s’y prêtent. Les showrunners et leurs réalisateurs télé tournent les extensions substantielles et les scènes propres à la série. Au montage, les rôles s’inversent : les réalisateurs de film montent les quatre parties de films (environ 9 heures) et les showrunners montent les deux saisons (environ 18 heures). Les 9 heures de scènes des films forment une ossature narrative commune aux saisons, qui ajoutent 9 heures de métrage original, pour un total de 18 heures tournées produisant 27 heures de contenu fini, soit six œuvres livrées. La série complète les films en deux parties et en raconte deux fois plus.
-                  </p>
-                </div>
-                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="secG_k">Production
-                  comparison</h2>
+                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="secG_k">Pourquoi un seul blitz</h2>
+                <div class="mt-4 max-w-3xl text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="secG_single"><strong class="block font-semibold text-ndf-deep">Pourquoi pas un film à la fois?</strong><p class="mt-1">Avec une distribution d’ensemble de tout premier plan et un tournage dans quatre pays, un seul film ne serait viable ni commercialement ni financièrement. Il ne se ferait tout simplement pas.</p><p class="mt-3">En misant sur deux formats, le cinéma et la série, six titres tournés en un seul blitz et des préventes de la série, NDF5 a conçu l’investissement pour qu’il devienne potentiellement viable.</p><p class="mt-3">Deux blitz de production facilitent la disponibilité des talents pour les cinq années de sorties de la saga : les talents clés sont requis de six à douze mois pour le Blitz de production 1 (2029), et de trois à six mois pour le Blitz de production 2 (2031).</p><p class="mt-3">Le Blitz de production 2 complète la saga, avec un tournage à Montréal seulement, des environnements numériques 3D et l’appui de l’IA générative.</p></div>
 
-                <div class="mt-4 space-y-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed">
-                  <p data-i18n="secG_p1">
-                    PB1 capte environ 18 heures de matière narrative originale au cours d’une fenêtre de tournage principal de 12 mois. Pour les interprètes et leurs représentants, cette charge est comparable à celle de deux saisons premium de 9 heures, tandis que le partage sélectif de scènes soutient six titres finis totalisant environ 27 heures. Deux tandems en parallèle et une postproduction centrée sur Montréal soutiennent le calendrier.
-                  </p>
-                </div>
                 <div class="mt-7 space-y-3">
                   <details class="group rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
                     <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
@@ -555,17 +483,6 @@
                     </p>
                   </details>
 
-                  <details class="group rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
-                      <span class="text-sm md:text-base font-mono uppercase tracking-widest text-ndf-deep/60"
-                        data-i18n="secS_c2_t">Production Continuity and Premium Standards</span>
-                      <i data-lucide="chevron-down"
-                        class="w-4 h-4 opacity-70 transition-transform duration-200 group-open:rotate-180"></i>
-                    </summary>
-                    <p class="mt-3 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="secS_c2_p">
-                      La captation film d’abord est combinée à un récit original pour la série. Les mêmes acteurs, décors, éclairages, design de production et équipe caméra principale se prolongent d’un format à l’autre, assurant une cohérence visuelle haut de gamme. Le réalisateur de film dirige chaque scène partagée; les courtes extensions de série sont captées dans la même installation, tandis que les extensions substantielles et les blocs de série planifiés sont tournés par le showrunner et le réalisateur télé pour couvrir les points de vue, relations, révélations et conséquences propres à la série. Les acteurs jouent chaque scène de la même façon, quelle que soit sa destination finale. Ce modèle protège le temps, les coûts et la continuité tout en donnant à la série une fonction dramatique distincte.
-                    </p>
-                  </details>
 
                   <details class="group rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
                     <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
@@ -592,14 +509,6 @@
                   </details>
                 </div>
 
-                <div class="mt-7 rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                  <div class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="secS_note_k">Note
-                  </div>
-                  <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="secS_note_p">
-                    This structure is designed to stay premium while remaining operationally efficient: unified
-                    standards, centralized editorial/post, and clear canon decisions across film and series.
-                  </p>
-                </div>
 
                 <a id="worldStudiesLink" href="../locations-L2-assets/Locations-L2.html?lang=en#production-design"
                   class="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-ndf-deep/10 bg-ndf-deep text-ndf-paper p-5 hover:bg-ndf-gold hover:text-ndf-deep transition">
@@ -621,28 +530,6 @@
                 <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec2_p">
                   Shoot and post-produce a substantial portion of the saga in the Montréal area—competitive CAD costs,
                   supported by generous tax credits, within an integrated studio-to-post ecosystem.</p>
-                <div class="mt-6 rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                  <div class="flex items-start gap-3">
-                    <i data-lucide="workflow" class="w-5 h-5 mt-0.5"></i>
-                    <div>
-                      <div class="text-sm font-mono uppercase tracking-widest text-ndf-deep/60"
-                        data-i18n="sec2_blitz_h">Production Blitz 1 (of 2) - January 2029</div>
-                      <ul class="mt-3 space-y-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed">
-                        <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
-                            data-i18n="sec2_blitz_1">To produce 2 two-part films and 2 seasons</span></li>
-                        <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
-                            data-i18n="sec2_blitz_2">4 anchor locations rebuilt once at premium level</span>
-                        </li>
-                        <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
-                            data-i18n="sec2_blitz_3">Film and series designed to share sets, crews, and momentum</span>
-                        </li>
-                        <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
-                            data-i18n="sec2_blitz_4">2 tandems créatifs en parallèle, chacun dirigé par un réalisateur de film avec un showrunner et un réalisateur télé : Montréal pour l’univers de la Famille, É.-U./International pour le monde opposé</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
 
                 <div class="mt-6 space-y-4">
                   <div class="flex gap-4">
@@ -711,52 +598,11 @@
             <section id="sets" class="scroll-mt-28">
               <div class="reveal card-soft p-7 md:p-8">
                 <div class="kicker" data-i18n="sec3_k">World-building</div>
-                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="sec3_h">Reusable
-                  premium sets</h2>
+                <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="sec3_h">Décors réutilisables</h2>
 
-                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec3_p">
-                  Premium, reuse-first builds: key locations built once, reused across films and series for continuity
-                  and efficiency.
-                </p>
+                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec3_p">Des décors conçus pour la réutilisation : des lieux récurrents clés, à travers films et séries, pour continuité et efficacité.</p>
+                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec3_world_line">L’Île Drago, Dimansion, The Grande Paolo et le Château Drago de New York : <a href="../locations-L2-assets/Locations-L2.html" class="underline underline-offset-4 decoration-ndf-gold/60 hover:text-ndf-gold">les voir dans Le monde des Drago →</a></p>
 
-                <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <span data-i18n="sec3_s1">The Drago Island (TDI)</span>
-                    </div>
-                    <p class="mt-3 text-sm text-ndf-deep/75 leading-relaxed" data-i18n="sec3_s1_p">
-                      A signature environment designed to feel expansive and cinematic.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <span data-i18n="sec3_s2">Dimansion</span>
-                    </div>
-                    <p class="mt-3 text-sm text-ndf-deep/75 leading-relaxed" data-i18n="sec3_s2_p">
-                      A legacy estate set to support family intimacy, ritual, and the psychological cost of leadership.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <span data-i18n="sec3_s3">The Grande Paolo (TGP)</span>
-                    </div>
-                    <p class="mt-3 text-sm text-ndf-deep/75 leading-relaxed" data-i18n="sec3_s3_p">
-                      The command center: a sacred strategy office on the estate, to define power and create wealth.
-                    </p>
-                  </div>
-
-                  <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
-                    <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
-                      <span data-i18n="sec3_s4">New York Drago Castle (NYDC)</span>
-                    </div>
-                    <p class="mt-3 text-sm text-ndf-deep/75 leading-relaxed" data-i18n="sec3_s4_p">
-                      An East Coast fortress set for power, legacy, and high-stakes confrontation.
-                    </p>
-                  </div>
-
-                </div>
 
                 <div class="mt-7 rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
                   <div class="flex items-start gap-3">
@@ -816,10 +662,7 @@
                 <h2 class="mt-2 text-2xl md:text-3xl font-serif italic text-ndf-deep" data-i18n="sec5_h">Consistency and
                   quality control</h2>
 
-                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec5_p">
-                  The saga’s scale requires a framework that protects coherence, craftsmanship, and premium continuity
-                  across multiple titles, timelines, and creative teams.
-                </p>
+                <p class="mt-4 text-base md:text-lg text-ndf-deep/80 leading-relaxed" data-i18n="sec5_p">L’ampleur de la saga exige un cadre qui protège la cohérence, l’exigence artisanale et la continuité à travers plusieurs titres, temporalités et équipes créatives.</p>
                 <div class="mt-6 rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
                   <div class="flex items-start gap-3">
                     <i data-lucide="users" class="w-5 h-5 mt-0.5"></i>
@@ -827,13 +670,7 @@
                       <div class="text-sm font-mono uppercase tracking-widest text-ndf-deep/60" data-i18n="sec5_dual_k">
                         Dual-director creative logic
                       </div>
-                      <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_dual_p1">
-                        Deux tandems créatifs dirigés par des réalisateurs guident un langage visuel unifié, chacun exprimant une dimension complémentaire de La Dualité de l’Esprit Criminel. Le tandem de Montréal est ancré dans la famille, la stratégie et la loyauté; le tandem É.-U./International, dans l’opposition, la jalousie et des pulsions violentes plus sombres.
-                      </p>
-                      <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_dual_p2">
-                        These tonal and stylistic choices are defined by the film directors, with the approval of the
-                        creator and, where applicable, the studio or streamer and key financing partners.
-                      </p>
+                      <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_dual_p1">Les deux tandems partagent un même langage visuel, chacun exprimant une facette de la Dualité de l’Esprit Criminel, avec l’approbation du créateur et, selon le cas, du studio, du diffuseur et des principaux partenaires financiers.</p>
                       <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_cine_p">The visual language is intended for large-format digital capture with Sony VENICE 2 8.6K Open Gate, or equivalent.</p>
                     </div>
                   </div>
@@ -854,11 +691,7 @@
                         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                         <span data-i18n="sec5_q2_h">Shared benchmarks</span>
                       </div>
-                      <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_q2_p">
-                        Common standards for tone, visual language, lighting, color, sound, and editorial rhythm help
-                        ensure that each title feels premium and unmistakably NDF, even when perspective, tension, and
-                        dramatic emphasis shift.
-                      </p>
+                      <p class="mt-2 text-sm md:text-base text-ndf-deep/75 leading-relaxed" data-i18n="sec5_q2_p">Des standards communs en matière de ton, de langage visuel, d’éclairage, de couleur, de son et de rythme de montage contribuent à faire en sorte que chaque titre demeure immédiatement identifiable comme NFD.</p>
                     </div <div class="rounded-2xl border border-ndf-deep/10 bg-white/55 p-5">
                     <div class="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-ndf-deep/60">
                       <i data-lucide="clipboard-check" class="w-4 h-4"></i>
@@ -895,8 +728,6 @@
                           data-i18n="sec6_r1_2">Primary hub approach (Montréal) + targeted location units</span></li>
                       <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
                           data-i18n="sec6_r1_3">Craft and continuity standards across entries</span></li>
-                      <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-ndf-gold"></span><span
-                          data-i18n="sec6_r1_4">Les réalisateurs de film dirigent le tournage (scènes des films + extensions le même jour); les showrunners dirigent les extensions majeures de la série, les blocs propres à la série et le montage de la série</span></li>
                     </ul>
                   </div>
 
@@ -972,43 +803,35 @@
 
         kicker: "Production",
         kicker_top: "The New Drago Family",
-        title: "Production Blitz 1<br> planned for January 2029",
+        title: "Production Blitz 1<br> planned for January 2029",
         hero_sub: "PB1 delivers 6 titles from one year of shooting: 2 two-part films and 2 premium series seasons, released over the following 2 years.",
 
         pill_hub: "Montréal production hub",
-        pill_sets: "Reusable premium sets",
+        pill_sets: "Reusable sets",
         pill_parallel: "Film-led shoot + series-led edit",
         pill_consistency: "Consistency across the saga",
 
         m1_k: "Production philosophy",
-        m1_v: "Premium quality, built by disciplined efficiency — writing-led and psychologically rich.",
+        m1_v: "Quality built through disciplined efficiency — writing-led and psychologically rich.",
         m2_k: "Production plan",
-        m2_v: "A first blitz, 4 anchor storyline and physical locations.<br>About 18 hours of original narrative material: about 5.5 hours per film director, 3.5 hours per showrunner.<br>Equivalent shooting workload: two 9-hour premium seasons.<br>Six finished titles totaling about 27 hours: 9 hours of film, 18 hours of series.",
+        m2_v: "One blitz, four anchor locations.<br>About 18 hours shot become six finished titles, about 27 hours.",
         m3_k: "Authenticity",
-        m3_v: "Montréal base, reusable premium sets, and targeted real-world location units in Italy, Dominican Republic, New York, California, and Las Vegas.",
+        m3_v: "Montréal base, reusable sets, and targeted real-world location units in Italy, Dominican Republic, New York, California, and Las Vegas.",
 
         cta_start: "Start",
         cta_back_prod: "Back to Production section",
 
-        toc: "On this page",
-        toc_1: "Production philosophy",
+        toc: "On this page",
 
-        toc_structure: "Blitz 1 Production Structure",
-        secS_k: "Structure",
-        secS_h: "Blitz 1 Production Structure",
-        secS_p1: "Two director-led creative tandems work in parallel within one production blitz across the 2005 and 2006 story cycles to create six titles: four film parts and two TV seasons. Across PB1, principal photography captures about 18 hours of original narrative material. The film directors lead the shoot and capture slightly more than half of it: the film scenes, plus the suitable short series extensions. The showrunners and their TV directors shoot the substantial extensions and the series-only scenes. In the edit, the roles flip: the film directors cut the four film parts (about 9 hours) and the showrunners cut the two seasons (about 18 hours). The 9-hour film scenes provide a shared narrative spine inside the seasons that add 9 more hours of original footage to total 18 original shot hours yielding 27 hours of finished content, or six deliverables. The series complements and tells twice as much as the two-part films.",
+        toc_structure: "Why one blitz",
+        secS_k: "Structure",
         secS_c1_t: "Studio-facing advantages",
-        secS_c1_p: "Concentrated cycles increase deliverable volume per production window, stabilize release cadence, and strengthen packaging leverage across theatrical and premium streaming/TV. The model expands total franchise value without extending principal photography across multiple separate years.",
-        secS_c2_t: "Production Continuity and Premium Standards",
-        secS_c2_p: "Film-first capture is combined with original series storytelling. The same actors, sets, lighting, production design, and core camera crew carry across both formats, preserving a unified premium look. The film director leads every shared scene; short series extensions are captured in the same setup, while substantial extensions and planned series blocks are shot by the showrunner and TV director to cover original viewpoints, relationships, revelations, and consequences. Actors play each scene the same way, whatever its final destination. This model protects time, cost, and continuity while giving the series a distinct dramatic purpose.",
+        secS_c1_p: "Concentrated cycles increase deliverable volume per production window, stabilize release cadence, and strengthen packaging leverage across theatrical and premium streaming/TV. The model expands total franchise value without extending principal photography across multiple separate years.",
         secS_c3_t: "Schedule discipline and release runway",
         secS_c3_p: "Post-production begins immediately during principal photography, with editorial, VFX, music and finishing running in parallel to support a rolling delivery schedule. Releases are then staged across the following two years, with six titles delivered on a controlled cadence.",
         secS_c4_t: "Production Blitz 2: higher saga yield",
-        secS_c4_p: "Production Blitz 2 (2031) produces the last three chapters, FS3 to FS5, with a lighter physical shoot: selected live performances, 3D digital environment assets, and generative AI, used more extensively for the futuristic FS5 (2044). Building on the world and look established in PB1, it raises the saga’s yield to nine titles from one production year, with more finished minutes per production day, while reducing time, resources, and cost. AI use is subject to performer consent, applicable union agreements, and full stakeholder approval.",
-        secS_note_k: "Note",
-        secS_note_p: "This structure is designed to stay premium while remaining operationally efficient: unified standards, centralized editorial/post, and clear canon decisions across film and series.",
-        secG_p1: "PB1 captures approximately 18 hours of original narrative material within a 12-month principal-photography window. For cast and representatives, that is comparable to shooting two 9-hour premium seasons, while selected shared footage supports six finished titles totaling about 27 hours. Two parallel tandems and Montréal-centered post-production support the schedule.",
-        secG_k: "Production comparison",
+        secS_c4_p: "Production Blitz 2 (2031) produces the last three chapters, FS3 to FS5, with a lighter physical shoot: selected live performances, 3D digital environment assets, and generative AI, used more extensively for the futuristic FS5 (2044). Building on the world and look established in PB1, it raises the saga’s yield to nine titles from one production year, with more finished minutes per production day, while reducing time, resources, and cost. AI use is subject to performer consent, applicable union agreements, and full stakeholder approval.",
+        secG_k: "Why one blitz",
         toc_2: "Montréal hub and pipeline",
         toc_3: "Reusable world-building",
         toc_4: "Authentic locations",
@@ -1045,27 +868,11 @@
         secH_note: "Indicative planning figures. The Montréal tandem shoots slightly more than the US/Global tandem. Final allocation depends on script, schedule and production complexity.",
 
         side_note: "This page focuses on production design and execution logic. Business and financing are presented separately.",
-
-        sec1_k: "Foundation",
-        sec1_h: "Production philosophy",
-        sec1_p: "Built to focus on what matters most.",
-        sec1_b1_h: "Writing and characters",
-        sec1_b1_p: "Strong writing and psychologically rich characters guide decisions in casting, staging, coverage, and editorial rhythm.",
-        sec1_b2_h: "Beauty, wealth, danger",
-        sec1_b2_p: "A visual style that balances sunlit elegance with darker consequences, supported by consistent color logic and art direction.",
-        sec1_b3_h: "Sound and memory",
-        sec1_b3_p: "A sound and music landscape designed to support emotion, recall, and continuity across the saga’s entries.",
-        sec1_b4_h: "Consistency",
-        sec1_b4_p: "Clear standards for tone, craft, and delivery so the audience experience remains premium across both film and series formats.",
+
 
         sec2_k: "Execution",
         sec2_h: "Montréal hub and pipeline",
-        sec2_p: "Shoot and post-produce a substantial portion of the saga in the Montréal area—competitive CAD costs, supported by generous tax credits, within an integrated studio-to-post ecosystem.",
-        sec2_blitz_h: "Production Blitz 1 (of 2) - January 2029",
-        sec2_blitz_1: "To produce 2 two-part films and 2 seasons",
-        sec2_blitz_2: "4 anchor locations rebuilt once at premium level",
-        sec2_blitz_3: "Film and series designed to share sets, crews, and momentum",
-        sec2_blitz_4: "2 creative tandems in parallel, each led by a film director with a showrunner and a TV director: Montréal for the Family’s world, US/Global for the opposing world",
+        sec2_p: "Shoot and post-produce a substantial portion of the saga in the Montréal area—competitive CAD costs, supported by generous tax credits, within an integrated studio-to-post ecosystem.",
         sec2_i1_h: "Local collaboration",
         sec2_i1_p: "Partner with leading local studios, craftspeople, and union crews to scale production while maintaining high-end standards.",
         sec2_i2_h: "Post continuity",
@@ -1076,16 +883,8 @@
         sec2_note_p: "Montréal is also part of the story world, supporting cultural texture and continuity without forcing the saga into a “backlot-only” feel.",
 
         sec3_k: "World-building",
-        sec3_h: "Reusable premium sets",
-        sec3_p: "Premium, reuse-first builds: key locations built once, reused across films and series for continuity and efficiency.",
-        sec3_s1: "The Drago Island (TDI)",
-        sec3_s1_p: "A signature environment designed to feel expansive and cinematic.",
-        sec3_s2: "Dimansion",
-        sec3_s2_p: "A legacy estate set to support family intimacy, ritual, and the psychological cost of leadership.",
-        sec3_s3: "The Grande Paolo (TGP)",
-        sec3_s3_p: "The command center: a sacred strategy office on the estate, to define power and create wealth.",
-        sec3_s4: "New York Drago Castle (NYDC)",
-        sec3_s4_p: "An East Coast fortress set for power, legacy, and high-stakes confrontation.",
+        sec3_h: "Reusable sets",
+        sec3_p: "Reuse-first builds: key locations built once, reused across films and series for continuity and efficiency.",
         sec3_note_h: "Why it matters",
         sec3_note_p: "Reusable sets protect continuity, accelerate returns to the story world, and allow production to spend where it shows on screen.",
         sec3_world_h: "Explore the Drago World",
@@ -1101,16 +900,15 @@
 
         sec5_k: "Standards",
         sec5_h: "Consistency and quality control",
-        sec5_p: "The saga’s scale requires a framework that protects coherence, craftsmanship, and premium continuity across multiple titles, timelines, and creative teams.",
+        sec5_p: "The saga’s scale requires a framework that protects coherence, craftsmanship, and continuity across multiple titles, timelines, and creative teams.",
         sec5_q1_h: "Creative spine",
         sec5_q1_p: "A shared story bible, robust character arcs, and clear production rules keep the universe coherent while still leaving room for interpretation, elevation, and contrast by key creatives, including the showrunners and TV directors.",
         sec5_q2_h: "Shared benchmarks",
-        sec5_q2_p: "Common standards for tone, visual language, lighting, color, sound, and editorial rhythm help ensure that each title feels premium and unmistakably NDF, even when perspective, tension, and dramatic emphasis shift.",
+        sec5_q2_p: "Common standards for tone, visual language, lighting, color, sound, and editorial rhythm help ensure that each title feels unmistakably NDF, even when perspective, tension, and dramatic emphasis shift.",
         sec5_q3_h: "Delivery discipline",
         sec5_q3_p: "A centralized editorial and post-production pipeline, combined with clear creative approvals, supports staggered film and series releases without sacrificing consistency or craftsmanship.",
         sec5_dual_k: "<span class=\"ndf-mark\" lang=\"en\">The Duality of the Criminal <span class=\"ndf-mark-tail\">Mind<sup class=\"ndf-mark-symbol\">™</sup></span></span>",
-        sec5_dual_p1: "Two director-led creative tandems guide a unified visual language, each expressing a complementary dimension of The Duality of the Criminal Mind. The Montréal tandem is rooted in family, strategy and loyalty; the US/Global tandem in opposition, jealousy and darker violent impulses.",
-        sec5_dual_p2: "Together, they operate within shared story foundations, continuity guardrails and premium standards, with approval from the creator and, where applicable, the studio or streamer and key financing partners.",
+        sec5_dual_p1: "The two tandems share one visual language, each expressing a side of the Duality of the Criminal Mind, with approval from the creator and, where applicable, the studio, the streamer and key financing partners.",
         sec5_cine_p: "The visual language is intended for large-format digital capture with Sony VENICE 2 8.6K Open Gate, or equivalent.",
 
         sec6_k: "Practical",
@@ -1119,8 +917,7 @@
         sec6_r1_h: "Defined now",
         sec6_r1_1: "Core recurring locations and set logic",
         sec6_r1_2: "Primary hub approach (Montréal) + targeted location units",
-        sec6_r1_3: "Craft and continuity standards across entries",
-        sec6_r1_4: "Film directors lead the shoot (film scenes + same-day extensions); showrunners lead the major series extensions, the series-only blocks, and the series edit",
+        sec6_r1_3: "Craft and continuity standards across entries",
         sec6_r2_h: "To finalize with partners",
         sec6_r2_1: "Stage bookings, unit schedules, and department staffing",
         sec6_r2_2: "Post pipeline specifics and vendor selection (per entry)",
@@ -1128,7 +925,9 @@
         sec6_cta_note: "Want the high-level roadmap in one glance?",
         sec6_cta_btn: "View timeline",
 
-        footer_line: "For industry presentation purposes.<br>© 2026 NDF5 Productions Inc. All rights reserved."
+        footer_line: "For industry presentation purposes.<br>© 2026 NDF5 Productions Inc. All rights reserved.",
+        sec3_world_line: "The Drago Island, Dimansion, The Grande Paolo and New York Drago Castle: <a href=\"../locations-L2-assets/Locations-L2.html\" class=\"underline underline-offset-4 decoration-ndf-gold/60 hover:text-ndf-gold\">see them on the World page →</a>",
+        secG_single: "<strong class=\"block font-semibold text-ndf-deep\">Why not one film at a time?</strong><p class=\"mt-1\">With an A-list ensemble and shooting in four countries, one film alone would be neither commercially nor financially viable. It would simply not get made.</p><p class=\"mt-3\">Through two formats, film and series, six titles shot in one blitz, and series pre‑sales, NDF5 designed the investment to potentially become viable.</p><p class=\"mt-3\">Two production blitzes facilitate talent availability for the saga’s five-year release: key talent is needed for six to twelve months in Production Blitz 1 (2029), and three to six months in Production Blitz 2 (2031).</p><p class=\"mt-3\">Production Blitz 2 completes the saga, shooting in Montréal only, with 3D digital environments and generative AI support.</p>",
       },
 
       fr: {
@@ -1137,43 +936,35 @@
 
         kicker: "Production",
         kicker_top: "The New Drago Family",
-        title: "Blitz de Production 1<br> prévue pour janvier 2029",
+        title: "Blitz de production 1<br> prévu pour janvier 2029",
         hero_sub: "PB1 livre 6 titres à partir d’une seule année de tournage : 2 films en deux parties et 2 saisons de série premium, lancés au cours des 2 années suivantes.",
 
         pill_hub: "Pôle de production montréalais",
-        pill_sets: "Décors premium réutilisables",
+        pill_sets: "Décors réutilisables",
         pill_parallel: "Tournage mené par le film + montage mené par la série",
         pill_consistency: "Cohérence sur toute la saga",
 
         m1_k: "Philosophie de production",
-        m1_v: "Qualité premium, portée par une efficacité disciplinée — écriture et psychologie au premier plan.",
+        m1_v: "Qualité portée par une efficacité disciplinée — écriture et psychologie au premier plan.",
         m2_k: "Plan de production",
-        m2_v: "Un premier blitz, 4 lieux d’ancrage narratifs et physiques.<br>Environ 18 heures de matière narrative originale : environ 5,5 heures par réalisateur de film, 3,5 heures par showrunner.<br>Charge de tournage équivalente : deux saisons premium de 9 heures.<br>Six titres finis totalisant environ 27 heures : 9 heures de film, 18 heures de série.",
+        m2_v: "Un seul blitz, quatre lieux d’ancrage.<br>Environ 18 heures tournées deviennent six titres finis, environ 27 heures.",
         m3_k: "Authenticité",
-        m3_v: "Base à Montréal, décors haut de gamme réutilisables et unités de tournage ciblées dans des lieux réels en Italie, en République dominicaine, à New York, en Californie et à Las Vegas.",
+        m3_v: "Base à Montréal, décors réutilisables et unités de tournage ciblées dans des lieux réels en Italie, en République dominicaine, à New York, en Californie et à Las Vegas.",
 
         cta_start: "Démarrer",
         cta_back_prod: "Retour à la section Production",
 
-        toc: "Sur cette page",
-        toc_1: "Philosophie de production",
+        toc: "Sur cette page",
 
-        toc_structure: "Structure de production de la franchise",
-        secS_k: "Structure",
-        secS_h: "Structure de production du Blitz 1",
-        secS_p1: "Deux tandems créatifs dirigés par des réalisateurs travaillent en parallèle dans un même blitz de production sur les cycles narratifs 2005 et 2006 afin de créer six titres : quatre parties de films et deux saisons TV. Sur l’ensemble de PB1, le tournage principal capte environ 18 heures de matière narrative originale. Les réalisateurs de film dirigent le tournage et en captent un peu plus de la moitié : les scènes des films, ainsi que les courtes extensions de série qui s’y prêtent. Les showrunners et leurs réalisateurs télé tournent les extensions substantielles et les scènes propres à la série. Au montage, les rôles s’inversent : les réalisateurs de film montent les quatre parties de films (environ 9 heures) et les showrunners montent les deux saisons (environ 18 heures). Les 9 heures de scènes des films forment une ossature narrative commune aux saisons, qui ajoutent 9 heures de métrage original, pour un total de 18 heures tournées produisant 27 heures de contenu fini, soit six œuvres livrées. La série complète les films en deux parties et en raconte deux fois plus.",
+        toc_structure: "Pourquoi un seul blitz",
+        secS_k: "Structure",
         secS_c1_t: "Avantages pour un studio",
-        secS_c1_p: "Des cycles concentrés augmentent le volume livrable par fenêtre de production, stabilisent la cadence de sorties et renforcent le levier de packaging entre cinéma et diffusion premium (streaming/TV). Le modèle accroît la valeur de la franchise sans étaler le tournage principal sur plusieurs années distinctes.",
-        secS_c2_t: "Continuité de Production et Standards Premium",
-        secS_c2_p: "La captation film d’abord est combinée à un récit original pour la série. Les mêmes acteurs, décors, éclairages, design de production et équipe caméra principale se prolongent d’un format à l’autre, assurant une cohérence visuelle haut de gamme. Le réalisateur de film dirige chaque scène partagée; les courtes extensions de série sont captées dans la même installation, tandis que les extensions substantielles et les blocs de série planifiés sont tournés par le showrunner et le réalisateur télé pour couvrir les points de vue, relations, révélations et conséquences propres à la série. Les acteurs jouent chaque scène de la même façon, quelle que soit sa destination finale. Ce modèle protège le temps, les coûts et la continuité tout en donnant à la série une fonction dramatique distincte.",
+        secS_c1_p: "Des cycles concentrés augmentent le volume livrable par fenêtre de production, stabilisent la cadence de sorties et renforcent le levier de packaging entre cinéma et diffusion premium (streaming/TV). Le modèle accroît la valeur de la franchise sans étaler le tournage principal sur plusieurs années distinctes.",
         secS_c3_t: "Discipline de calendrier et runway de sorties",
         secS_c3_p: "La postproduction démarre immédiatement pendant le tournage, avec le montage, les VFX, la musique et les finitions menés en parallèle afin de soutenir un calendrier de livraison progressif. Six sorties sont ensuite échelonnées sur les deux années suivantes.",
         secS_c4_t: "Blitz de production 2 : un rendement accru pour la saga",
-        secS_c4_p: "Le Blitz de production 2 (2031) produit les trois derniers chapitres, FS3 à FS5, avec un tournage physique allégé : des performances d’acteurs ciblées, des environnements numériques 3D et l’IA générative, plus largement utilisée pour le FS5 futuriste (2044). En s’appuyant sur l’univers et le style établis dans PB1, il porte le rendement de la saga à neuf titres en une seule année de production, avec plus de minutes finies par jour de production, tout en réduisant le temps, les ressources et les coûts. L’usage de l’IA est soumis au consentement des interprètes, aux conventions syndicales applicables et à l’approbation de l’ensemble des parties prenantes.",
-        secS_note_k: "Note",
-        secS_note_p: "La structure est pensée pour rester premium tout en demeurant efficiente : standards unifiés, postproduction centralisée et décisions canoniques claires entre films et séries.",
-        secG_p1: "PB1 capte environ 18 heures de matière narrative originale au cours d’une fenêtre de tournage principal de 12 mois. Pour les interprètes et leurs représentants, cette charge est comparable à celle de deux saisons premium de 9 heures, tandis que le partage sélectif de scènes soutient six titres finis totalisant environ 27 heures. Deux tandems en parallèle et une postproduction centrée sur Montréal soutiennent le calendrier.",
-        secG_k: "Comparaison de production",
+        secS_c4_p: "Le Blitz de production 2 (2031) produit les trois derniers chapitres, FS3 à FS5, avec un tournage physique allégé : des performances d’acteurs ciblées, des environnements numériques 3D et l’IA générative, plus largement utilisée pour le FS5 futuriste (2044). En s’appuyant sur l’univers et le style établis dans PB1, il porte le rendement de la saga à neuf titres en une seule année de production, avec plus de minutes finies par jour de production, tout en réduisant le temps, les ressources et les coûts. L’usage de l’IA est soumis au consentement des interprètes, aux conventions syndicales applicables et à l’approbation de l’ensemble des parties prenantes.",
+        secG_k: "Pourquoi un seul blitz",
         toc_2: "Pôle montréalais et pipeline",
         toc_3: "Construction d’univers réutilisable",
         toc_4: "Lieux authentiques",
@@ -1210,27 +1001,11 @@
         secH_note: "Chiffres de planification indicatifs. Le tandem de Montréal tourne un peu plus que le tandem É.-U./International. La répartition finale dépend du scénario, du calendrier et de la complexité de production.",
 
         side_note: "Cette page présente la logique de production et d’exécution. La partie affaires et financement est présentée séparément.",
-
-        sec1_k: "Fondation",
-        sec1_h: "Philosophie de production",
-        sec1_p: "Conçue pour réaliser l’essentiel.",
-        sec1_b1_h: "Écriture et personnages",
-        sec1_b1_p: "Une écriture solide et des personnages psychologiquement riches guident le casting, la mise en scène, la couverture et le rythme au montage.",
-        sec1_b2_h: "Beauté, richesse, danger",
-        sec1_b2_p: "Un style visuel qui équilibre l’élégance lumineuse et des conséquences plus sombres, soutenu par une logique de couleurs et une direction artistique cohérentes.",
-        sec1_b3_h: "Son et mémoire",
-        sec1_b3_p: "Un paysage sonore et musical pensé pour porter l’émotion, la mémoire et la continuité d’un volet à l’autre.",
-        sec1_b4_h: "Cohérence",
-        sec1_b4_p: "Des standards clairs de ton, de finition et de livraison pour une expérience premium sur l’ensemble des formats.",
+
 
         sec2_k: "Exécution",
         sec2_h: "Pôle montréalais et pipeline",
-        sec2_p: "Tourner et postproduire une portion substantielle de la saga dans la région de Montréal — des coûts compétitifs en CAD, soutenus par des crédits d’impôt généreux, au sein d’un écosystème intégré.",
-        sec2_blitz_h: "Blitz de Production 1 (de 2) - Janvier 2029",
-        sec2_blitz_1: "Produire 2 films en deux parties et 2 saisons",
-        sec2_blitz_2: "4 sites d’ancrage clé, construits une fois au niveau premium",
-        sec2_blitz_3: "Films et série conçus pour partager décors, équipes et momentum",
-        sec2_blitz_4: "2 tandems créatifs en parallèle, chacun dirigé par un réalisateur de film avec un showrunner et un réalisateur télé : Montréal pour l’univers de la Famille, É.-U./International pour le monde opposé",
+        sec2_p: "Tourner et postproduire une portion substantielle de la saga dans la région de Montréal — des coûts compétitifs en CAD, soutenus par des crédits d’impôt généreux, au sein d’un écosystème intégré.",
         sec2_i1_h: "Collaboration locale",
         sec2_i1_p: "Collaborer avec des studios, artisans et équipes syndiquées afin de monter en puissance tout en maintenant un niveau de finition élevé.",
         sec2_i2_h: "Continuité en post",
@@ -1241,16 +1016,8 @@
         sec2_note_p: "Montréal fait aussi partie de l’univers narratif, ajoutant texture et continuité, sans basculer dans un rendu uniquement « backlot ».",
 
         sec3_k: "Monde",
-        sec3_h: "Décors premium réutilisables",
-        sec3_p: "Des décors premium conçus pour la réutilisation : des lieux récurrents clés, à travers films et séries, pour continuité et efficacité.",
-        sec3_s1: "L'Ile Drago (l'ID)",
-        sec3_s1_p: "Un environnement signature conçu pour paraître vaste et cinématographique.",
-        sec3_s2: "Dimansion",
-        sec3_s2_p: "Un décor récurrent « centre de commandement » pour tension, pouvoir et alliances mouvantes.",
-        sec3_s3: "Le Grande Paolo (LGP)",
-        sec3_s3_p: "Le centre de commandement : un bureau stratégique sacré sur le domaine, pour définir le pouvoir et créer la richesse.",
-        sec3_s4: "Château des Drago à New York (CDNY)",
-        sec3_s4_p: "Un fort de la côte Est pour le pouvoir, l’héritage et les confrontations à enjeux élevés.",
+        sec3_h: "Décors réutilisables",
+        sec3_p: "Des décors conçus pour la réutilisation : des lieux récurrents clés, à travers films et séries, pour continuité et efficacité.",
         sec3_note_h: "Pourquoi c’est clé",
         sec3_note_p: "Les décors réutilisables protègent la continuité, accélèrent le retour à l’univers et permettent d’investir là où l’écran le montre.",
         sec3_world_h: "Explorer le monde des Drago",
@@ -1266,16 +1033,15 @@
 
         sec5_k: "Standards",
         sec5_h: "Cohérence et maîtrise de la qualité",
-        sec5_p: "L’ampleur de la saga exige un cadre qui protège la cohérence, l’exigence artisanale et la continuité premium à travers plusieurs titres, temporalités et équipes créatives.",
+        sec5_p: "L’ampleur de la saga exige un cadre qui protège la cohérence, l’exigence artisanale et la continuité à travers plusieurs titres, temporalités et équipes créatives.",
         sec5_q1_h: "Colonne vertébrale créative",
         sec5_q1_p: "Une bible narrative commune, des arcs de personnages solides et des règles de production claires maintiennent la cohérence de l’univers tout en laissant aux principaux créatifs — y compris les showrunners et les réalisateurs télé — l’espace nécessaire pour interpréter, enrichir et nuancer la matière.",
         sec5_q2_h: "Repères partagés",
-        sec5_q2_p: "Des standards communs en matière de ton, de langage visuel, d’éclairage, de couleur, de son et de rythme de montage contribuent à faire en sorte que chaque titre demeure premium et immédiatement identifiable comme NDF.",
+        sec5_q2_p: "Des standards communs en matière de ton, de langage visuel, d’éclairage, de couleur, de son et de rythme de montage contribuent à faire en sorte que chaque titre demeure immédiatement identifiable comme NFD.",
         sec5_q3_h: "Discipline de livraison",
         sec5_q3_p: "Une chaîne éditoriale et de postproduction centralisée, combinée à des validations créatives claires, soutient l’échelonnement des sorties cinéma et séries sans compromettre la cohérence ni la qualité d’exécution.",
         sec5_dual_k: "<span class=\"ndf-mark\" lang=\"fr\">La Dualité de l’Esprit <span class=\"ndf-mark-tail\">Criminel<sup class=\"ndf-mark-symbol\">MC</sup></span></span>",
-        sec5_dual_p1: "Deux tandems créatifs dirigés par des réalisateurs guident un langage visuel unifié, chacun exprimant une dimension complémentaire de La Dualité de l’Esprit Criminel. Le tandem de Montréal est ancré dans la famille, la stratégie et la loyauté; le tandem É.-U./International, dans l’opposition, la jalousie et des pulsions violentes plus sombres.",
-        sec5_dual_p2: "Ensemble, ils travaillent à partir de fondations narratives, de garde-fous de continuité et de standards premium communs, avec l’approbation du créateur et, selon le cas, du studio ou du diffuseur ainsi que des principaux partenaires financiers.",
+        sec5_dual_p1: "Les deux tandems partagent un même langage visuel, chacun exprimant une facette de la Dualité de l’Esprit Criminel, avec l’approbation du créateur et, selon le cas, du studio, du diffuseur et des principaux partenaires financiers.",
         sec5_cine_p: "Le langage visuel est destiné à une captation numérique grand format avec la Sony VENICE 2 8.6K Open Gate, ou l’équivalent.",
 
         sec6_k: "Pratique",
@@ -1284,8 +1050,7 @@
         sec6_r1_h: "Défini dès maintenant",
         sec6_r1_1: "Lieux récurrents clés et logique des décors",
         sec6_r1_2: "Approche pôle Montréal + unités ciblées en décors réels",
-        sec6_r1_3: "Standards de finition et de continuité",
-        sec6_r1_4: "Les réalisateurs de film dirigent le tournage (scènes des films + extensions le même jour); les showrunners dirigent les extensions majeures de la série, les blocs propres à la série et le montage de la série",
+        sec6_r1_3: "Standards de finition et de continuité",
         sec6_r2_h: "À finaliser avec les partenaires",
         sec6_r2_1: "Réservation des plateaux, calendrier des unités, staffing par département",
         sec6_r2_2: "Détails du pipeline de post et choix des fournisseurs (par volet)",
@@ -1293,7 +1058,9 @@
         sec6_cta_note: "Envie du roadmap en un coup d’œil?",
         sec6_cta_btn: "Voir la chronologie",
 
-        footer_line: "À des fins de présentation à l’industrie.<br>© 2026 NDF5 Productions Inc. Tous droits réservés."
+        footer_line: "À des fins de présentation à l’industrie.<br>© 2026 NDF5 Productions Inc. Tous droits réservés.",
+        sec3_world_line: "L’Île Drago, Dimansion, The Grande Paolo et le Château Drago de New York : <a href=\"../locations-L2-assets/Locations-L2.html\" class=\"underline underline-offset-4 decoration-ndf-gold/60 hover:text-ndf-gold\">les voir dans Le monde des Drago →</a>",
+        secG_single: "<strong class=\"block font-semibold text-ndf-deep\">Pourquoi pas un film à la fois?</strong><p class=\"mt-1\">Avec une distribution d’ensemble de tout premier plan et un tournage dans quatre pays, un seul film ne serait viable ni commercialement ni financièrement. Il ne se ferait tout simplement pas.</p><p class=\"mt-3\">En misant sur deux formats, le cinéma et la série, six titres tournés en un seul blitz et des préventes de la série, NDF5 a conçu l’investissement pour qu’il devienne potentiellement viable.</p><p class=\"mt-3\">Deux blitz de production facilitent la disponibilité des talents pour les cinq années de sorties de la saga : les talents clés sont requis de six à douze mois pour le Blitz de production 1 (2029), et de trois à six mois pour le Blitz de production 2 (2031).</p><p class=\"mt-3\">Le Blitz de production 2 complète la saga, avec un tournage à Montréal seulement, des environnements numériques 3D et l’appui de l’IA générative.</p>",
       }
     };
 
