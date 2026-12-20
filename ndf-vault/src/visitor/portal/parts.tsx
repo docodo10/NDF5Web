@@ -10,7 +10,7 @@
  */
 import clsx from "clsx";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { ChevronDown, ChevronRight, Download, House, IdCard, LoaderCircle, Lock, LogOut, MessageCircleQuestionMark, Search, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, Download, House, IdCard, LoaderCircle, Lock, LogOut, MessageCircleQuestionMark, Search, X } from "lucide-react";
 import { FolderIcon } from "@phosphor-icons/react";
 import { Fragment, type ReactNode } from "react";
 import type { Me, Protection, RoomDocument, RoomFolder } from "@/access/contract";
@@ -24,6 +24,7 @@ import { IconButton } from "@/components/ui";
 import { formatDay, formatInstant, ROOM_PROTECTION } from "@/lib/access/texts";
 import { count, formatSize, KIND_LABEL } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { siteHome } from "@/lib/site";
 import type { VisitorRoute } from "../frame";
 import { folderRoute, HOME, usePortal } from "./context";
 import { documentName, folderName } from "./room";
@@ -80,9 +81,10 @@ export function TopBar({ me, section, go, onSignOut }: { me: Me; section: Sectio
       {/* The same ground as the entrance, and its line of gold: the room is one place, from the door in. */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5A065]/60 to-transparent" />
       <div className={clsx(PAGE, "flex h-14 items-center gap-2")}>
-        <button type="button" onClick={() => go(HOME)} aria-label={t("Coffre NFD — Accueil", "NDF Vault — Home")} className="-ml-1.5 flex h-9 items-center rounded-md px-1.5">
+        {/* The mark leads back to the site, in another tab: the room stays open behind it. The room's own home is in the account menu. */}
+        <a data-site-home href={siteHome()} target="_blank" rel="noopener noreferrer" aria-label={t("Site de NDF5 Productions (nouvel onglet)", "NDF5 Productions website (new tab)")} title={t("Site de NDF5 Productions", "NDF5 Productions website")} className="-ml-1.5 flex h-9 items-center rounded-md px-1.5 transition-opacity duration-150 hover:opacity-80">
           <VaultLockup onDark />
-        </button>
+        </a>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <LanguageSwitch className="!h-9" />
           <Dropdown.Root>
@@ -115,6 +117,7 @@ export function TopBar({ me, section, go, onSignOut }: { me: Me; section: Sectio
                 {item("license", section === "license", <IdCard className={icon} strokeWidth={1.75} />, t("Ma licence", "My license"), () => go({ view: "portal", section: "license" }))}
                 {item("questions", section === "questions", <MessageCircleQuestionMark className={icon} strokeWidth={1.75} />, t("Questions", "Questions"), () => go({ view: "portal", section: "questions" }))}
                 <Dropdown.Separator className={MENU_SEPARATOR} />
+                {item("site", false, <ArrowUpRight className={icon} strokeWidth={1.75} />, t("Retour au site ndf5.com", "Back to ndf5.com"), () => void window.open(siteHome(), "_blank", "noopener,noreferrer"))}
                 {item("signout", false, <LogOut className={icon} strokeWidth={1.75} />, t("Se déconnecter", "Sign out"), onSignOut)}
               </Dropdown.Content>
             </Dropdown.Portal>

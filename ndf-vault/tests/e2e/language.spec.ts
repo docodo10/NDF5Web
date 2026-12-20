@@ -517,6 +517,24 @@ test.describe("the access system, in English", () => {
   });
 });
 
+test.describe("the way back to the site", () => {
+  test("is the mark and a line of the owner's menu, in the language being read, without closing the vault", async ({ page }) => {
+    await openVault(page, "home", { lang: "fr" });
+    const mark = page.locator("[data-site-home]:visible").first();
+    const line = page.locator("[data-site-link]:visible").first();
+    await expect(mark).toHaveAttribute("href", "https://www.ndf5.com/index.fr.html");
+    await expect(line).toHaveText("Retour au site ndf5.com");
+    for (const link of [mark, line]) {
+      await expect(link).toHaveAttribute("href", "https://www.ndf5.com/index.fr.html");
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+    await switcher(page).locator("button[lang=en]").click();
+    await expect(line).toHaveText("Back to ndf5.com");
+    await expect(mark).toHaveAttribute("href", "https://www.ndf5.com/");
+    await expect(line).toHaveAttribute("href", "https://www.ndf5.com/");
+  });
+});
+
 test.describe("the entrance", () => {
   test("carries the room's name in each language, and its mark leads back to the site", async ({ page }) => {
     await openVault(page, "home", { lang: "fr" });
@@ -527,7 +545,7 @@ test.describe("the entrance", () => {
     await expect(home).toHaveAttribute("href", "https://www.ndf5.com/index.fr.html");
     await expect(page).toHaveTitle("Coffre NFD");
 
-    await page.locator("[data-entrance] [data-language-switch] button[lang=en]").last().click();
+    await switcher(page).locator("button[lang=en]").click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("NDF Vault");
     await expect(home).toContainText("VAULT");
     await expect(home).toHaveAttribute("href", "https://www.ndf5.com/");
