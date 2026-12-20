@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Activity, Bell, ChevronDown, ChevronRight, CircleHelp, CloudUpload, DoorOpen, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, ShieldAlert } from "lucide-react";
+import { Activity, ArrowUpRight, Bell, ChevronDown, ChevronRight, CircleHelp, CloudUpload, DoorOpen, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, ShieldAlert } from "lucide-react";
 import {
   ArchiveIcon,
   ClockIcon,
@@ -22,6 +22,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useVault } from "@/lib/store";
 import { t } from "@/lib/i18n";
+import { siteHome } from "@/lib/site";
 import type { Folder, Route } from "@/lib/types";
 import { CURRENT_USER_ID, USERS } from "@/lib/sample-data";
 import { storageUsage } from "@/lib/db";
@@ -224,9 +225,10 @@ function Sidebar() {
   return (
     <div className="flex h-full w-[264px] flex-col border-r border-line bg-subtle">
       <div className="flex h-14 shrink-0 items-center justify-between pl-5 pr-3">
-        <button type="button" onClick={() => navigate({ view: "home" })} aria-label={t("Coffre NFD — Accueil", "NDF Vault — Home")} className="rounded-md py-1">
+        {/* The mark leads back to the site, in another tab: the vault stays open, and unlocked, behind it. The vault's own home is the first line of the menu. */}
+        <a data-site-home href={siteHome()} target="_blank" rel="noopener noreferrer" aria-label={t("Site de NDF5 Productions (nouvel onglet)", "NDF5 Productions website (new tab)")} title={t("Site de NDF5 Productions", "NDF5 Productions website")} className="rounded-md py-1 transition-opacity duration-150 hover:opacity-75">
           <VaultLockup />
-        </button>
+        </a>
         <IconButton icon={PanelLeftClose} label={t("Réduire le menu", "Collapse the menu")} variant="ghost" size="sm" onClick={() => setSidebarOpen(false)} />
       </div>
 
@@ -276,6 +278,10 @@ function Sidebar() {
       <div className="shrink-0 border-t border-line px-4 py-3">
         {/* On a phone the top bar has no room for it: the menu carries the switch instead. */}
         <LanguageSwitch className="mb-3 sm:hidden" />
+        <a data-site-link href={siteHome()} target="_blank" rel="noopener noreferrer" className="-mx-1.5 mb-2.5 flex h-8 items-center gap-2 rounded-lg px-1.5 text-[12.5px] font-medium text-neutral-600 transition-colors duration-150 hover:bg-neutral-200/40 hover:text-ink">
+          <ArrowUpRight className="size-4 shrink-0 text-neutral-400" strokeWidth={1.75} />
+          {t("Retour au site ndf5.com", "Back to ndf5.com")}
+        </a>
         <StorageMeter />
         <div className="flex items-center gap-2.5">
           <Avatar user={me} size={30} />

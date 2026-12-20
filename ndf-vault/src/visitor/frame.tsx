@@ -10,7 +10,8 @@ import { Check, Hourglass, ScrollText, UserCheck } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { VaultLockup } from "@/components/brand/Brand";
-import { getLang, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { siteHome } from "@/lib/site";
 import { CONNECTED } from "@/lib/access/provider";
 
 /* ----------------------------------------------------------------- Routes */
@@ -110,9 +111,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------------ Pages */
 
-/** The home page of the public site, in each language. */
-const SITE_HOME = { en: "https://www.ndf5.com/", fr: "https://www.ndf5.com/index.fr.html" } as const;
-
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
 /**
@@ -139,7 +137,7 @@ export function VisitorPage({ icon: Icon, title, lead, children, footer, wide, b
           {/* The mark leads back to the site the visitor came from, on its French side for whoever reads French. */}
           <a
             data-site-home
-            href={SITE_HOME[getLang()]}
+            href={siteHome()}
             {...(CONNECTED ? {} : { target: "_blank", rel: "noopener noreferrer" })}
             aria-label={t("Retour au site de NDF5 Productions", "Back to the NDF5 Productions website")}
             title={t("Retour au site de NDF5 Productions", "Back to the NDF5 Productions website")}

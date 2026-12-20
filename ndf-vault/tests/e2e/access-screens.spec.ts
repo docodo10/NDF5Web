@@ -43,9 +43,13 @@ test.describe("license keys", () => {
     await page.locator("#agree-terms").check();
     await page.locator("#agree-continue").click();
     await expect(page.getByRole("heading", { name: "Welcome, Robin Vale" })).toBeVisible();
+    // From inside the room there is a way back to the site: the mark, and a line of the account menu. Both open it beside the room.
+    await expect(page.locator("[data-portal-bar] [data-site-home]")).toHaveAttribute("href", "https://www.ndf5.com/");
+    await expect(page.locator("[data-portal-bar] [data-site-home]")).toHaveAttribute("target", "_blank");
 
     // The same key, in other hands, opens nothing: it belongs to the first person now.
     await page.locator("[data-account-menu]").click();
+    await expect(page.getByRole("menuitem", { name: "Back to ndf5.com" })).toBeVisible();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page.locator("#enter-key")).toBeVisible();
     await page.locator("#enter-key").click();
