@@ -1,5 +1,6 @@
 // NDF Vault on Cloudflare. See DEPLOY.md for how to use this file.
 // Nothing secret belongs here: VAULT_SECRET, RESEND_API_KEY and ANTHROPIC_API_KEY are set with `wrangler secret put`.
+// Nor does the owner's address: this file is in a public repository, so OWNER_EMAIL is set the same way.
 {
   "name": "ndf-vault",
   "main": "index.ts",
@@ -8,8 +9,8 @@
   // The page, built by `npm run build:server`. Every request goes through the Worker first, so that the page gets its security headers.
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
-    // Replace the id with the one `wrangler d1 create ndf-vault` prints.
-    { "binding": "DB", "database_name": "ndf-vault", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    // The id `wrangler d1 create ndf-vault` printed. It names the database; it opens nothing by itself.
+    { "binding": "DB", "database_name": "ndf-vault", "database_id": "92a9a99f-c256-480d-a6a0-f443238c9ca9", "migrations_dir": "migrations" }
   ],
   "r2_buckets": [{ "binding": "DOCUMENTS", "bucket_name": "ndf-vault-documents" }],
   // Cloudflare's own AI, with a free daily allowance. Remove this line, or set AI_PROVIDER to "none", to run without one.
@@ -17,11 +18,14 @@
   // Every five minutes: end what time has ended, send reminders, tidy up, a little at each run.
   // (A license past its end opens nothing, whether or not a run has come by: the runs only write it down and tell people.)
   "triggers": { "crons": ["*/5 * * * *"] },
+  // The Vault answers at one address only. The addresses Cloudflare gives every Worker by default are turned off:
+  // a second door is a door that rules set on the first one would not cover.
+  "routes": [{ "pattern": "vault.ndf5.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "vars": {
     // Where the page lives, without a slash at the end.
-    "ORIGIN": "https://vault.example.com",
-    // Whoever receives mail at this address owns the room.
-    "OWNER_EMAIL": "",
+    "ORIGIN": "https://vault.ndf5.com",
     // The address mail comes from, on a domain set up with the mail service.
     "MAIL_FROM": "vault@mail.ndf5.com"
   },
