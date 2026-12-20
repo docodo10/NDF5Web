@@ -3,11 +3,10 @@
 // Nor does the owner's address: this file is in a public repository, so OWNER_EMAIL is set the same way.
 {
   "name": "ndf-vault",
-  "main": "index.ts",
+  // The server with the page packed inside it: see standalone.ts.
+  "main": "standalone.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  // The page, built by `npm run build:server`. Every request goes through the Worker first, so that the page gets its security headers.
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
     // The id `wrangler d1 create ndf-vault` printed. It names the database; it opens nothing by itself.
     { "binding": "DB", "database_name": "ndf-vault", "database_id": "92a9a99f-c256-480d-a6a0-f443238c9ca9", "migrations_dir": "migrations" }

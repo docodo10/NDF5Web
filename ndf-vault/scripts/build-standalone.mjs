@@ -55,6 +55,14 @@ if (hosted) {
     resolve(site, "index.html"),
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NDF Vault</title><link rel="stylesheet" href="/${cssName}" integrity="${seal(styles)}"></head><body><div id="vault-root"></div><script src="/${jsName}" integrity="${seal(script)}" defer></script></body></html>\n`,
   );
+  // The same four files once more, under endings the Worker's bundler reads as text and as bytes: packed inside the Worker, they go up with it in one piece.
+  const packed = resolve(root, "worker/embedded");
+  rmSync(packed, { recursive: true, force: true });
+  mkdirSync(packed, { recursive: true });
+  copyFileSync(resolve(site, "index.html"), resolve(packed, "index.html"));
+  writeFileSync(resolve(packed, "app.js.txt"), script);
+  writeFileSync(resolve(packed, "app.css.txt"), styles);
+  copyFileSync(resolve(site, "geist.woff2"), resolve(packed, "geist.bin"));
   console.log(`worker/public/index.html  (${jsName} ${(script.length / 1024).toFixed(0)} KB, ${cssName} ${(styles.length / 1024).toFixed(0)} KB)`);
   process.exit(0);
 }

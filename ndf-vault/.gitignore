@@ -50,6 +50,7 @@ dist/
 
 # cloudflare
 /worker/public/
+/worker/embedded/
 /worker/.wrangler/
 .wrangler/
 .dev.vars
