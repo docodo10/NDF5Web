@@ -310,7 +310,7 @@ function Topbar() {
       {/* With the menu closed, its mark is out of sight: the bar carries it, so the way back to the site needs no menu. */}
       {!sidebarOpen && (
         <a data-site-home="topbar" href={siteHome()} target="_blank" rel="noopener noreferrer" aria-label={t("Site de NDF5 Productions (nouvel onglet)", "NDF5 Productions website (new tab)")} title={t("Site de NDF5 Productions", "NDF5 Productions website")} className="-ml-1 shrink-0 rounded-md p-1 transition-opacity duration-150 hover:opacity-75">
-          <Ndf5Logo className="h-[26px] w-auto text-[#F00014]" />
+          <Ndf5Logo className="h-[26px] w-auto text-brand" />
         </a>
       )}
       <button
