@@ -119,7 +119,7 @@ export function DocumentsTab({ focusId }: TabProps) {
 
 /** What a guest who downloads it receives, in a few words. */
 function copiesLine(doc: AdminDocument): string {
-  const how = doc.searchableCopies ? t("texte cherchable", "searchable text") : t("gravées dans la page", "burned into the page");
+  const how = doc.burnedCopies ? t("gravées dans la page", "burned into the page") : t("texte", "text");
   if (doc.kind !== "docx") return t(`Copies des invités : ${how}`, `Guests’ copies: ${how}`);
   const from = doc.pdfVersion ? t("votre version PDF", "your PDF version") : t("PDF préparé par le Coffre", "PDF prepared by the Vault");
   return t(`Copies des invités : ${how} · ${from}`, `Guests’ copies: ${how} · ${from}`);
@@ -208,7 +208,7 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                           {trail || "—"}
                         </p>
                         {(doc.kind === "docx" || doc.kind === "pdf") && (
-                          <button type="button" data-copies-line data-searchable={doc.searchableCopies ? "yes" : "no"} data-pdf-version={doc.kind === "docx" ? (doc.pdfVersion ? "attached" : "none") : undefined} onClick={() => onOpen({ kind: "copies", doc })} className="mt-0.5 block max-w-full truncate text-left text-[12px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 hover:text-ink hover:decoration-ink">
+                          <button type="button" data-copies-line data-burned={doc.burnedCopies ? "yes" : "no"} data-pdf-version={doc.kind === "docx" ? (doc.pdfVersion ? "attached" : "none") : undefined} onClick={() => onOpen({ kind: "copies", doc })} className="mt-0.5 block max-w-full truncate text-left text-[12px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 hover:text-ink hover:decoration-ink">
                             {copiesLine(doc)}
                           </button>
                         )}

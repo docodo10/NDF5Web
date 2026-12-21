@@ -32,9 +32,9 @@ export interface PdfVersion {
   sha256: string;
   at: string;
 }
-/** Set when the owner wants guests' copies of a document to keep searchable text rather than be burned into pictures. */
+/** Set when the owner wants guests' copies of a document burned into pictures with a hidden mark, rather than kept as text. */
 const copiesNote = (id: string) => `copies:${id}`;
-const searchableCopies = async (ctx: Ctx, id: string) => (await readNote<string | null>(ctx.db, copiesNote(id), null)) === "searchable";
+const burnedCopies = async (ctx: Ctx, id: string) => (await readNote<string | null>(ctx.db, copiesNote(id), null)) === "burned";
 const pdfVersionOf = (ctx: Ctx, id: string) => readNote<PdfVersion | null>(ctx.db, pdfNote(id), null);
 
 /** Forgets a document's PDF version: its Word file changed, or it left the room. */
@@ -141,8 +141,8 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
   const blob = asPdf ?? (await ctx.deps.blobs.get(blobKey(doc.id)));
   if (!blob) throw new HttpError(404, "unavailable", "the document's content is missing");
   const code = openingCode();
-  const searchable = download && (await searchableCopies(ctx, doc.id));
-  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number, ...(download && doc.kind === "docx" && { as: asPdf ? "owner_pdf" : "pdf" }), ...(searchable && { searchable: true }) } });
+  const burned = download && (await burnedCopies(ctx, doc.id));
+  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number, ...(download && doc.kind === "docx" && { as: asPdf ? "owner_pdf" : "pdf" }), ...(burned && { burned: true }) } });
   await ctx.db.update("documents", { id: doc.id }, { opens: { add: 1 }, last_opened_at: ctx.iso });
   const settings = await ctx.settings();
   if ((await tally(ctx, `opens:${license.id}`, 3600)) === settings.security.alertOpensPerHour) {
@@ -160,7 +160,7 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
       "content-security-policy": "sandbox; default-src 'none'",
       "cross-origin-resource-policy": "same-origin",
       "x-opening-code": code,
-      ...(searchable && { "x-copy-searchable": "1" }),
+      ...(burned && { "x-copy-burned": "1" }),
     },
   });
 }
@@ -402,18 +402,18 @@ export async function storePdfVersion(ctx: Ctx): Promise<{ pdfVersion: { size: n
   return { pdfVersion: { size: length, at: ctx.iso } };
 }
 
-/** Whether guests' copies of a document keep searchable text (true) or are burned into pictures with a hidden mark (false, the default). */
-export async function setCopies(ctx: Ctx): Promise<{ searchableCopies: boolean }> {
+/** Whether guests' copies of a document are burned into pictures with a hidden mark (true) or keep their text (false, the default). */
+export async function setCopies(ctx: Ctx): Promise<{ burnedCopies: boolean }> {
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
   if (!doc) throw refuse.notFound();
   const check = new Check();
-  const searchable = check.bool(ctx.body, "searchable");
+  const burned = check.bool(ctx.body, "burned");
   if (!check.ok) throw refuse.invalid(check.fields);
-  if (searchable === (await searchableCopies(ctx, doc.id))) return { searchableCopies: searchable };
-  if (searchable) await writeNote(ctx.db, copiesNote(doc.id), "searchable", ctx.iso);
+  if (burned === (await burnedCopies(ctx, doc.id))) return { burnedCopies: burned };
+  if (burned) await writeNote(ctx.db, copiesNote(doc.id), "burned", ctx.iso);
   else await ctx.db.remove("settings", { key: copiesNote(doc.id) });
-  await logEvent(ctx, { action: "document.copies_changed", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { searchable } });
-  return { searchableCopies: searchable };
+  await logEvent(ctx, { action: "document.copies_changed", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { burned } });
+  return { burnedCopies: burned };
 }
 
 export async function removePdfVersion(ctx: Ctx): Promise<{ ok: true }> {
@@ -450,7 +450,7 @@ export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocumen
   // How many different people opened each one, counted by the database from the log: the entries themselves stay there.
   const readers = new Map((await ctx.db.group("events", "target_id", { action: { in: OPENINGS } }, { distinct: "actor_id" })).map((g) => [g.key, g.distinct]));
   return {
-    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1, pdfVersion: pdfVersionView(parse<PdfVersion | null>(notes.get(pdfNote(r.id)), null)), searchableCopies: parse<string | null>(notes.get(copiesNote(r.id)), null) === "searchable" })),
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1, pdfVersion: pdfVersionView(parse<PdfVersion | null>(notes.get(pdfNote(r.id)), null)), burnedCopies: parse<string | null>(notes.get(copiesNote(r.id)), null) === "burned" })),
     folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
   };
 }

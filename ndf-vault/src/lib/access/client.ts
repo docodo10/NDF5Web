@@ -121,8 +121,8 @@ export function createClient(send: Send) {
       accept: async (versions: { terms?: string; nda?: string }) => (await post<{ me: Me }>("/api/portal/agreements", { versions })).me,
       room: () => get<PortalRoom>("/api/portal/room"),
       /** A document's bytes, with the code of this opening, to print in the watermark. */
-      /** A document's bytes, with the code of this opening; `searchable` when the owner wants downloaded copies to keep their text. */
-      content: async (documentId: string, download = false): Promise<{ blob: Blob; code: string; searchable: boolean }> => {
+      /** A document's bytes, with the code of this opening; `burned` when the owner wants downloaded copies burned into the page. */
+      content: async (documentId: string, download = false): Promise<{ blob: Blob; code: string; burned: boolean }> => {
         let response: Response;
         try {
           response = await send("GET", `/api/portal/documents/${id(documentId)}/content${download ? "?download=1" : ""}`);
@@ -130,7 +130,7 @@ export function createClient(send: Send) {
           throw new AccessError(0, "network");
         }
         if (!response.ok) return read(response);
-        return { blob: await response.blob(), code: response.headers.get("x-opening-code") ?? "", searchable: response.headers.get("x-copy-searchable") === "1" };
+        return { blob: await response.blob(), code: response.headers.get("x-opening-code") ?? "", burned: response.headers.get("x-copy-burned") === "1" };
       },
       signal: (documentId: string, kind: "capture" | "print", code: string) => post<{ ok: true }>(`/api/portal/documents/${id(documentId)}/signal`, { kind, code }),
       /** How long one opening of a document stayed in front of the reader, in seconds. Sent as the page closes too. */
@@ -245,8 +245,8 @@ export function createClient(send: Send) {
           return read<{ pdfVersion: { size: number; at: string } }>(response);
         },
         removePdf: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}/pdf`),
-        /** Guests' copies keep searchable text (true), or are burned into the page with a hidden mark (false). */
-        setCopies: (documentId: string, searchable: boolean) => put<{ searchableCopies: boolean }>(`/api/admin/documents/${id(documentId)}/copies`, { searchable }),
+        /** Guests' copies are burned into the page with a hidden mark (true), or keep their text (false). */
+        setCopies: (documentId: string, burned: boolean) => put<{ burnedCopies: boolean }>(`/api/admin/documents/${id(documentId)}/copies`, { burned }),
       },
 
       questions: {

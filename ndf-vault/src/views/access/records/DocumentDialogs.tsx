@@ -126,10 +126,10 @@ export function LevelDialog({ doc, vaultFile, onClose, reload }: { doc: AdminDoc
 
 /**
  * What a guest receives when they download a PDF or a Word document. Every
- * copy carries their name. By default it is burned into the pages, which
- * become pictures with nothing left to select and delete, and each page
- * carries the copy's hidden mark; the owner can choose searchable text
- * instead, for a document where that matters more. A Word document always
+ * copy carries their name and its copy number on every page. By default it
+ * stays a text PDF: sharp, light, quick to print. For a document that needs
+ * more, the owner can have the pages burned into pictures, with nothing left
+ * to select and delete, each carrying the copy's hidden mark. A Word document always
  * leaves as a PDF: the one the owner saved from Word when they give it here,
  * which keeps the pictures, headers and layout; otherwise one the Vault sets
  * from the text.
@@ -140,18 +140,18 @@ export function CopiesDialog({ doc, onClose, reload }: { doc: AdminDocument; onC
   const act = useAct();
   const input = useRef<HTMLInputElement>(null);
   const [wrongType, setWrongType] = useState(false);
-  const [searchable, setSearchable] = useState(doc.searchableCopies === true);
+  const [burned, setBurned] = useState(doc.burnedCopies === true);
   const name = fullName(doc);
   const word = doc.kind === "docx";
   const version = doc.pdfVersion ?? null;
 
   const choose = async (next: boolean) => {
-    if (next === searchable || act.busy) return;
+    if (next === burned || act.busy) return;
     const done = await act.run(() => api.admin.documents.setCopies(doc.id, next));
     if (!done) return;
-    setSearchable(done.searchableCopies);
+    setBurned(done.burnedCopies);
     reload();
-    notify(done.searchableCopies ? t(`${name} : copies à texte cherchable`, `${name}: copies with searchable text`) : t(`${name} : copies gravées dans la page`, `${name}: copies burned into the page`));
+    notify(done.burnedCopies ? t(`${name} : copies gravées dans la page`, `${name}: copies burned into the page`) : t(`${name} : copies en texte`, `${name}: copies as text`));
   };
 
   const attach = async (file: File) => {
@@ -174,8 +174,8 @@ export function CopiesDialog({ doc, onClose, reload }: { doc: AdminDocument; onC
   };
 
   const option = (value: boolean, title: string, says: string) => (
-    <label className={`flex cursor-pointer gap-3 rounded-[10px] border px-3.5 py-3 ${searchable === value ? "border-ink" : "border-line hover:border-neutral-300"}`}>
-      <input type="radio" name="copies" className="mt-0.5 accent-[#111]" checked={searchable === value} disabled={act.busy} onChange={() => void choose(value)} data-copies={value ? "searchable" : "burned"} />
+    <label className={`flex cursor-pointer gap-3 rounded-[10px] border px-3.5 py-3 ${burned === value ? "border-ink" : "border-line hover:border-neutral-300"}`}>
+      <input type="radio" name="copies" className="mt-0.5 accent-[#111]" checked={burned === value} disabled={act.busy} onChange={() => void choose(value)} data-copies={value ? "burned" : "text"} />
       <span>
         <span className="block text-[13.5px] font-medium text-ink">{title}</span>
         <span className="mt-0.5 block text-[12.5px] leading-relaxed text-neutral-500">{says}</span>
@@ -205,7 +205,7 @@ export function CopiesDialog({ doc, onClose, reload }: { doc: AdminDocument; onC
         </>
       }
     >
-      <div data-copies-dialog={doc.id} data-pdf-version={version ? "attached" : "none"} data-searchable={searchable ? "yes" : "no"}>
+      <div data-copies-dialog={doc.id} data-pdf-version={version ? "attached" : "none"} data-burned={burned ? "yes" : "no"}>
         <p className="text-[13.5px] leading-relaxed text-ink">
           {t(
             "Chaque copie qu’un invité télécharge porte son nom sur chaque page, avec le numéro de copie que garde le journal.",
@@ -215,18 +215,18 @@ export function CopiesDialog({ doc, onClose, reload }: { doc: AdminDocument; onC
         <div className="mt-3 space-y-2" role="radiogroup" aria-label={t("Comment le nom est posé", "How the name is put on")}>
           {option(
             false,
-            t("Gravé dans la page, avec marque cachée (recommandé)", "Burned into the page, with a hidden mark (recommended)"),
+            t("PDF en texte (recommandé)", "Text PDF (recommended)"),
             t(
-              "Chaque page devient une image : le nom en fait partie, rien ne se sélectionne ni ne s’efface. Une marque invisible, propre à chaque copie, permet de retrouver qui l’a téléchargée même si le nom est retouché. Le texte ne se cherche plus et le fichier est plus lourd (environ 150 Ko par page de scénario).",
-              "Each page becomes a picture: the name is part of it, and nothing can be selected or erased. An invisible mark, unique to each copy, tells who downloaded it even if the name is retouched. The text can no longer be searched, and the file is larger (about 150 KB for a page of a script).",
+              "Net, léger, rapide à imprimer ; le texte se cherche et se copie. Le nom est posé par-dessus le texte : un éditeur de PDF comme Acrobat Pro peut l’effacer, et il n’y a pas de marque cachée.",
+              "Sharp, small, quick to print; the text can be searched and copied. The name is laid over the text: a PDF editor such as Acrobat Pro can erase it, and there is no hidden mark.",
             ),
           )}
           {option(
             true,
-            t("Texte cherchable", "Searchable text"),
+            t("Gravé dans la page, avec marque cachée", "Burned into the page, with a hidden mark"),
             t(
-              "Le texte se cherche et se copie, le fichier reste léger. Le nom est posé par-dessus : un éditeur de PDF comme Acrobat Pro peut l’effacer, et il n’y a pas de marque cachée.",
-              "The text can be searched and copied, and the file stays small. The name is laid on top: a PDF editor such as Acrobat Pro can erase it, and there is no hidden mark.",
+              "Pour vos documents les plus sensibles. Chaque page devient une image : le nom en fait partie, rien ne se sélectionne ni ne s’efface, et une marque invisible propre à chaque copie permet de retrouver qui l’a téléchargée même si le nom est retouché. En échange, le texte ne se cherche plus, le fichier est bien plus lourd (environ 100 à 150 Ko par page, jusqu’à 20 Mo), il s’imprime plus lentement et un peu moins net.",
+              "For your most sensitive documents. Each page becomes a picture: the name is part of it, nothing can be selected or erased, and an invisible mark unique to each copy tells who downloaded it even if the name is retouched. In exchange, the text can no longer be searched, the file is much larger (about 100 to 150 KB a page, up to 20 MB), and it prints more slowly and a little less sharp.",
             ),
           )}
         </div>
@@ -343,8 +343,8 @@ export function TraceDialog({ onClose }: { onClose: () => void }) {
         </p>
         <Note>
           {t(
-            "Fonctionne sur le fichier lui-même ou une page tirée de lui, même si le nom a été retouché. Ne reconnaît pas une photo d’écran, une page recadrée, ni une copie à texte cherchable (qui n’a pas de marque cachée).",
-            "Works on the file itself or a page taken from it, even if the name was retouched. It does not recognize a photo of a screen, a cropped page, or a copy with searchable text (which has no hidden mark).",
+            "Seules les copies gravées dans la page et les images portent une marque cachée. Fonctionne sur le fichier lui-même ou une page tirée de lui, même si le nom a été retouché ; ne reconnaît pas une photo d’écran ni une page recadrée. Une copie en texte n’a pas de marque cachée : son numéro de copie est imprimé au bas de ses pages, et le journal dit à qui il appartient.",
+            "Only copies burned into the page, and pictures, carry a hidden mark. Works on the file itself or a page taken from it, even if the name was retouched; it does not recognize a photo of a screen or a cropped page. A text copy has no hidden mark: its copy number is printed at the foot of its pages, and the log tells whose it is.",
           )}
         </Note>
         <input

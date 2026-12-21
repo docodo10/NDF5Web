@@ -502,8 +502,8 @@ export interface AdminDocument extends RoomDocument {
   stored: boolean;
   /** For a Word document: the PDF the owner saved from it, which guests receive when they download it. Null when the page sets one itself. */
   pdfVersion?: { size: number; at: Iso } | null;
-  /** Guests' copies keep searchable text, instead of being burned into pictures with a hidden mark. */
-  searchableCopies?: boolean;
+  /** Guests' copies are burned into pictures with a hidden mark, instead of keeping their text. */
+  burnedCopies?: boolean;
 }
 
 export interface PublishInput {

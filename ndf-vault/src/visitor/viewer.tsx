@@ -110,7 +110,7 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
       let blob = got.blob;
       let ext = doc.ext;
       // Every copy a guest takes carries, as studios mark their scripts, the name of whom it was made for across its pages, with the code of the download that the log keeps.
-      // A PDF copy is then burned into pictures, page by page, with nothing left to select and delete, and each page carries the copy's hidden mark.
+      // Where the owner asked for it, a PDF copy is then burned into pictures, page by page, with nothing left to select and delete, and each page carries the copy's hidden mark.
       // A copy that cannot be marked is not saved: it would leave the room without a name on it.
       const mark = copyMark(profile, got.code);
       try {
@@ -118,7 +118,7 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
           // A Word document leaves as a PDF, where the name cannot be deleted: the owner's own PDF when they gave one, otherwise one set here from the Word file.
           const pdf = doc.kind === "pdf" || (await isPdf(blob)) ? blob : await docxToPdf(blob, t("… La suite du document se lit dans la salle.", "… The rest of the document can be read in the room."));
           blob = await stampPdf(pdf, mark.detail, mark);
-          if (!got.searchable) blob = await burnPdf(blob, got.code, onPage);
+          if (got.burned) blob = await burnPdf(blob, got.code, onPage);
           ext = "pdf";
         } else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark, got.code));
       } catch {
