@@ -1,5 +1,6 @@
 import { formatDate, formatTime } from "./format";
 import { t } from "./i18n";
+import { addTraceMark } from "./trace-mark";
 import type { Profile } from "./types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -121,7 +122,7 @@ const IMAGE_TYPE: Record<string, string> = { png: "image/png", jpg: "image/jpeg"
 const TYPE_EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
 /** Draw the watermark over an image. The result may change format (an animated GIF becomes a PNG). */
-export async function stampImage(blob: Blob, text: string, ext: string, copy?: Pick<CopyMark, "name" | "company">): Promise<{ blob: Blob; ext: string }> {
+export async function stampImage(blob: Blob, text: string, ext: string, copy?: Pick<CopyMark, "name" | "company">, traceCode?: string): Promise<{ blob: Blob; ext: string }> {
   const bitmap = await createImageBitmap(blob);
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
@@ -169,6 +170,12 @@ export async function stampImage(blob: Blob, text: string, ext: string, copy?: P
     ctx.fillStyle = "rgba(30,30,30,0.75)";
     ctx.fillText(text, width / 2, height - footSize * 0.6);
     ctx.restore();
+    if (traceCode) {
+      // The copy's hidden mark, under the visible one: it stays when the name is painted over.
+      const pixels = ctx.getImageData(0, 0, width, height);
+      addTraceMark(pixels.data, width, height, traceCode);
+      ctx.putImageData(pixels, 0, 0);
+    }
     const out = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, IMAGE_TYPE[ext] ?? "image/png", 0.92));
     if (!out) throw new Error("image export failed");
     return { blob: out, ext: TYPE_EXT[out.type] ?? "png" };

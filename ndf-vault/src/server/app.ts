@@ -290,12 +290,14 @@ route("PUT", "/api/admin/people/:id", "owner", admin.patchPerson);
 route("DELETE", "/api/admin/people/:id", "owner", admin.erasePerson);
 
 route("GET", "/api/admin/documents", "owner", room.listDocuments);
+route("GET", "/api/admin/downloads", "owner", room.listDownloads);
 route("PUT", "/api/admin/folders", "owner", room.syncFolders);
 route("PUT", "/api/admin/documents/:id", "owner", room.publishDocument);
 route("PUT", "/api/admin/documents/:id/content", "owner", room.storeDocument, true);
 route("DELETE", "/api/admin/documents/:id", "owner", room.unpublishDocument);
 route("PUT", "/api/admin/documents/:id/pdf", "owner", room.storePdfVersion, true);
 route("DELETE", "/api/admin/documents/:id/pdf", "owner", room.removePdfVersion);
+route("PUT", "/api/admin/documents/:id/copies", "owner", room.setCopies);
 
 route("GET", "/api/admin/questions", "owner", room.listQuestions);
 route("POST", "/api/admin/questions/:id/answer", "owner", room.answerQuestion);

@@ -479,6 +479,20 @@ export interface RoomDocument {
   updatedAt: Iso;
 }
 
+/** One copy a guest downloaded, as the log keeps it. */
+export interface DownloadedCopy {
+  /** The copy number printed on it, and hidden in its pages. */
+  code: string;
+  at: Iso;
+  documentId: string;
+  /** The document's name as it was then. */
+  document: string;
+  personId: string;
+  name: string;
+  email: string;
+  company: string;
+}
+
 export interface AdminDocument extends RoomDocument {
   opens: number;
   lastOpenedAt: Iso | null;
@@ -488,6 +502,8 @@ export interface AdminDocument extends RoomDocument {
   stored: boolean;
   /** For a Word document: the PDF the owner saved from it, which guests receive when they download it. Null when the page sets one itself. */
   pdfVersion?: { size: number; at: Iso } | null;
+  /** Guests' copies keep searchable text, instead of being burned into pictures with a hidden mark. */
+  searchableCopies?: boolean;
 }
 
 export interface PublishInput {

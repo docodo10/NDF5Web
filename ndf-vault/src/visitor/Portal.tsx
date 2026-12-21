@@ -116,6 +116,7 @@ interface RoomProps {
 function Screens({ me, room, tree, route, go, reload, setQuestions, lost }: RoomProps & { tree: RoomTree }) {
   const viewer = useRoomViewer();
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState<{ done: number; total: number } | null>(null);
   // Which document the server was last asked for, to name it if the answer is a refusal.
   // Its name is kept, not looked up afterwards: a document refused because it left the room is no longer in the list.
   const [asked, setAsked] = useState<{ name: string; action: "open" | "download" } | null>(null);
@@ -147,12 +148,18 @@ function Screens({ me, room, tree, route, go, reload, setQuestions, lost }: Room
         if (downloading !== null) return;
         ask(id, "download");
         setDownloading(id);
-        void viewer.download(id).finally(() => setDownloading(null));
+        void viewer
+          .download(id, (done, total) => setPreparing({ done, total }))
+          .finally(() => {
+            setDownloading(null);
+            setPreparing(null);
+          });
       },
       opening,
       downloading,
+      preparing,
     }),
-    [viewer, opening, downloading, ask],
+    [viewer, opening, downloading, preparing, ask],
   );
 
   const value = useMemo<PortalValue>(() => ({ me, room, tree, go, reload, setQuestions, lost, docs }), [me, room, tree, go, reload, setQuestions, lost, docs]);

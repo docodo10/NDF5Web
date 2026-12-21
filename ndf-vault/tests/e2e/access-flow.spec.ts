@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PDFDocument } from "pdf-lib";
 import { APPLICANTS, enterAsGuest, mailCode, publishToRoom, seedApproved } from "./access-helpers";
 import { para } from "../fixtures/office";
 import { docxFile, downloaded, go, openVault, pdfFile, pdfWords, textFile } from "./helpers";
@@ -161,29 +160,42 @@ test("a guest's copy carries their name, and the owner sees how long they read",
   await go(page, "portal");
   await page.locator("[data-folder=start]").first().click();
 
-  // The Word copy leaves as a PDF, where the name cannot be deleted: marked as studios mark scripts, the name alone across the page, the company under it, and the line that traces it at the foot.
+  // The Word copy leaves as a PDF, and every PDF copy is burned into its pages: each page is a picture where the name is part of the page, with nothing to select and delete.
   const word = page.locator("[data-doc]").filter({ hasText: "Pitch letter" });
   await expect(word.locator("[data-download]")).toHaveAttribute("aria-label", "Download Pitch letter.docx as PDF");
   const [fromWord] = await Promise.all([page.waitForEvent("download"), word.locator("[data-download]").click()]);
   expect(fromWord.suggestedFilename()).toBe("Pitch letter.pdf");
-  const set = (await pdfWords(await downloaded(fromWord))).join(" ");
-  expect(set).toContain("Dear partners.");
-  expect(set).toContain("SADE OKAFOR");
-  expect(set).toContain("HARBOUR CAPITAL");
-  expect(set).toContain("Prepared for Sade Okafor · Harbour Capital · s.okafor@harbourcap.test");
+  const wordCopy = await downloaded(fromWord);
+  expect(await pdfWords(wordCopy)).toEqual([""]);
 
-  // The PDF copy: the same words, drawn on every page.
   const pdf = page.locator("[data-doc]").filter({ hasText: "Budget summary" });
   const [pdfDownload] = await Promise.all([page.waitForEvent("download"), pdf.locator("[data-download]").click()]);
-  const stamped = await PDFDocument.load(await downloaded(pdfDownload));
-  expect(stamped.getPageCount()).toBe(2);
-  // The download is on record, with the code printed on the copy.
+  expect(await pdfWords(await downloaded(pdfDownload))).toEqual(["", ""]);
+  // The downloads are on record, each with the number of its copy.
   const downloadsOf = () => page.evaluate(async () => (await window.__ndfDemo.owner.admin.log.list({ group: "documents" })).entries.filter((e) => e.action === "document.downloaded").map((e) => e.detail));
   const downloads = await downloadsOf();
   expect(downloads).toHaveLength(2);
   // Newest first: the Word copy was the first download.
-  expect(set).toContain(String(downloads.at(-1)?.code));
+  const wordCode = String(downloads.at(-1)?.code);
   expect(downloads.at(-1)?.as).toBe("pdf");
+
+  // Where the owner wants searchable text, the copy keeps it, marked as studios mark scripts: the name alone across the page, the company under it, and the line that traces it at the foot.
+  await page.evaluate(async () => {
+    const { owner } = window.__ndfDemo;
+    const doc = (await owner.admin.documents.list()).documents.find((d) => d.name === "Budget summary")!;
+    await owner.admin.documents.setCopies(doc.id, true);
+  });
+  const [searchableDownload] = await Promise.all([page.waitForEvent("download"), pdf.locator("[data-download]").click()]);
+  const searchableCopy = await downloaded(searchableDownload);
+  const words = await pdfWords(searchableCopy);
+  expect(words).toHaveLength(2);
+  expect(words[0]).toContain("Budget - page 1");
+  expect(words[0]).toContain("SADE OKAFOR");
+  expect(words[0]).toContain("HARBOUR CAPITAL");
+  expect(words[0]).toContain("Prepared for Sade Okafor · Harbour Capital · s.okafor@harbourcap.test");
+  const newest = (await downloadsOf())[0];
+  expect(newest?.searchable).toBe(true);
+  expect(words[1]).toContain(String(newest?.code));
 
   // Reading: the seconds the document stays on screen are reported when it closes.
   await word.locator("[data-open]").click();
@@ -207,30 +219,42 @@ test("a guest's copy carries their name, and the owner sees how long they read",
   await expect(card.locator("[data-read-documents]")).toContainText("downloaded 1×");
   await page.keyboard.press("Escape");
 
-  // The owner gives the PDF they saved from Word: guests now receive that one, with their name on it.
+  // A copy found outside the room: its hidden mark says whose it was. The searchable copy has none.
   await go(page, "access-documents");
+  await page.locator("[data-trace-copy]").click();
+  const trace = page.locator("[data-trace-dialog]");
+  await trace.locator("[data-trace-input]").setInputFiles({ name: "found.pdf", mimeType: "application/pdf", buffer: wordCopy });
+  await expect(trace).toHaveAttribute("data-trace", "found", { timeout: 20_000 });
+  await expect(trace.locator("[data-trace-result]")).toContainText("This is Sade Okafor’s copy");
+  await expect(trace.locator("[data-trace-result]")).toContainText(`Copy no. ${wordCode}`);
+  await expect(trace.locator("[data-trace-result]")).toContainText("Pitch letter.docx");
+  await trace.locator("[data-trace-input]").setInputFiles({ name: "found.pdf", mimeType: "application/pdf", buffer: searchableCopy });
+  await expect(trace).toHaveAttribute("data-trace", "none", { timeout: 20_000 });
+  await page.keyboard.press("Escape");
+
+  // The owner gives the PDF they saved from Word: guests now receive that one, with their name on it.
   const row = page.locator("[data-document]").filter({ hasText: "Pitch letter" });
-  await expect(row.locator("[data-pdf-line=none]")).toBeVisible();
-  await row.locator("[data-pdf-line]").click();
-  const dialog = page.locator("[data-pdf-dialog]");
+  const line = row.locator("[data-copies-line]");
+  await expect(line).toHaveAttribute("data-pdf-version", "none");
+  await expect(line).toHaveText("Guests’ copies: burned into the page · PDF prepared by the Vault");
+  await expect(page.locator("[data-document]").filter({ hasText: "Budget summary" }).locator("[data-copies-line]")).toHaveText("Guests’ copies: searchable text");
+  await line.click();
+  const dialog = page.locator("[data-copies-dialog]");
   await expect(dialog).toHaveAttribute("data-pdf-version", "none");
+  await expect(dialog.locator("[data-copies=burned]")).toBeChecked();
   // Something that is not a PDF is turned away.
   await dialog.locator("[data-pdf-input]").setInputFiles({ name: "Pitch letter.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
   await expect(page.getByText("This file is not a PDF.")).toBeVisible();
   await dialog.locator("[data-pdf-input]").setInputFiles(await pdfFile("Pitch letter.pdf", 3, "Saved from Word"));
   await expect(dialog).toBeHidden();
-  await expect(row.locator("[data-pdf-line=attached]")).toBeVisible();
+  await expect(line).toHaveAttribute("data-pdf-version", "attached");
 
   await go(page, "portal");
   await page.locator("[data-folder=start]").first().click();
   const [fromOwner] = await Promise.all([page.waitForEvent("download"), page.locator("[data-doc]").filter({ hasText: "Pitch letter" }).locator("[data-download]").click()]);
   expect(fromOwner.suggestedFilename()).toBe("Pitch letter.pdf");
-  const pages = await pdfWords(await downloaded(fromOwner));
-  expect(pages).toHaveLength(3);
-  for (const words of pages) {
-    expect(words).toContain("Saved from Word");
-    expect(words).toContain("SADE OKAFOR");
-  }
+  const fromOwnerCopy = await downloaded(fromOwner);
+  expect(await pdfWords(fromOwnerCopy)).toEqual(["", "", ""]);
   expect((await downloadsOf())[0]?.as).toBe("owner_pdf");
 
   // Taken away again, the Vault prepares the PDF once more.
@@ -240,5 +264,5 @@ test("a guest's copy carries their name, and the owner sees how long they read",
     await owner.admin.documents.removePdf(doc.id);
   });
   const [again] = await Promise.all([page.waitForEvent("download"), page.locator("[data-doc]").filter({ hasText: "Pitch letter" }).locator("[data-download]").click()]);
-  expect((await pdfWords(await downloaded(again))).join(" ")).toContain("Dear partners.");
+  expect(await pdfWords(await downloaded(again))).toEqual([""]);
 });

@@ -7,7 +7,7 @@
  * agree, changes who can open a document, or takes one out.
  */
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Ellipsis, FileText, FileUp, FolderOpen, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Ellipsis, FileText, FileUp, Fingerprint, FolderOpen, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AdminDocument, RoomFolder } from "@/access/contract";
 import { Badge, Banner, Confirm, type Tone, When } from "@/components/access/kit";
@@ -23,7 +23,7 @@ import { localized, t } from "@/lib/i18n";
 import { fold } from "@/lib/search";
 import { useVault } from "@/lib/store";
 import type { TabProps } from "./AccessView";
-import { LevelDialog, PdfVersionDialog, PROTECTION_SAYS, PublishPicker } from "./records/DocumentDialogs";
+import { CopiesDialog, LevelDialog, PROTECTION_SAYS, PublishPicker, TraceDialog } from "./records/DocumentDialogs";
 import { FOCUS_RING, LoadBlock, Panel, showRow, TabIntro, TableFrame, TD, TH, TR, useFocusOnce } from "./records/parts";
 import { ATTENTION, compareWithVault, folderTrail, notInRoom, type Compared, type VaultState } from "./records/vault-compare";
 
@@ -36,7 +36,7 @@ const STATE_LABEL: Record<VaultState, string> = localized({
 });
 const STATE_TONE: Record<VaultState, Tone> = { current: "green", changed: "amber", moved: "amber", trashed: "amber", gone: "red" };
 
-type Open = { kind: "level" | "remove" | "update" | "pdf"; doc: AdminDocument } | null;
+type Open = { kind: "level" | "remove" | "update" | "copies"; doc: AdminDocument } | null;
 
 export function DocumentsTab({ focusId }: TabProps) {
   const api = useOwnerApi();
@@ -44,6 +44,7 @@ export function DocumentsTab({ focusId }: TabProps) {
   const room = useLoad(() => api.admin.documents.list(), []);
   const [query, setQuery] = useState("");
   const [picking, setPicking] = useState(false);
+  const [tracing, setTracing] = useState(false);
   const [open, setOpen] = useState<Open>(null);
   const { republished } = useAccess();
   // Whatever changes the room here is also what the vault's own screens say about each file.
@@ -77,6 +78,9 @@ export function DocumentsTab({ focusId }: TabProps) {
         actions={
           <>
             <SearchField value={query} onChange={setQuery} placeholder={t("Nom ou dossier", "Name or folder")} />
+            <Button icon={Fingerprint} data-trace-copy onClick={() => setTracing(true)}>
+              {t("Retrouver une copie", "Trace a copy")}
+            </Button>
             <Button variant="primary" icon={FileUp} data-publish-documents disabled={room.data === undefined} onClick={() => setPicking(true)}>
               {t("Publier des documents", "Publish documents")}
             </Button>
@@ -102,8 +106,9 @@ export function DocumentsTab({ focusId }: TabProps) {
           }}
         />
       )}
+      {tracing && <TraceDialog onClose={() => setTracing(false)} />}
       {open?.kind === "level" && <LevelDialog doc={open.doc} vaultFile={compareWithVault(open.doc, v.files).file} onClose={() => setOpen(null)} reload={() => void reload()} />}
-      {open?.kind === "pdf" && <PdfVersionDialog doc={open.doc} onClose={() => setOpen(null)} reload={() => void reload()} />}
+      {open?.kind === "copies" && <CopiesDialog doc={open.doc} onClose={() => setOpen(null)} reload={() => void reload()} />}
       {open?.kind === "remove" && <RemoveConfirm doc={open.doc} state={compareWithVault(open.doc, v.files).state} onClose={() => setOpen(null)} reload={() => void reload()} />}
       {open?.kind === "update" && <UpdateConfirm doc={open.doc} compared={compareWithVault(open.doc, v.files)} onClose={() => setOpen(null)} reload={() => void reload()} />}
     </div>
@@ -111,6 +116,14 @@ export function DocumentsTab({ focusId }: TabProps) {
 }
 
 /* -------------------------------------------------------------------- List */
+
+/** What a guest who downloads it receives, in a few words. */
+function copiesLine(doc: AdminDocument): string {
+  const how = doc.searchableCopies ? t("texte cherchable", "searchable text") : t("gravées dans la page", "burned into the page");
+  if (doc.kind !== "docx") return t(`Copies des invités : ${how}`, `Guests’ copies: ${how}`);
+  const from = doc.pdfVersion ? t("votre version PDF", "your PDF version") : t("PDF préparé par le Coffre", "PDF prepared by the Vault");
+  return t(`Copies des invités : ${how} · ${from}`, `Guests’ copies: ${how} · ${from}`);
+}
 
 function Published({ documents, folders, query, onOpen }: { documents: AdminDocument[]; folders: RoomFolder[]; query: string; onOpen: (open: Open) => void }) {
   const v = useVault();
@@ -194,9 +207,9 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                         <p title={trail} className="truncate text-[12.5px] text-neutral-500">
                           {trail || "—"}
                         </p>
-                        {doc.kind === "docx" && (
-                          <button type="button" data-pdf-line={doc.pdfVersion ? "attached" : "none"} onClick={() => onOpen({ kind: "pdf", doc })} className="mt-0.5 block max-w-full truncate text-left text-[12px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 hover:text-ink hover:decoration-ink">
-                            {doc.pdfVersion ? t("Téléchargé en PDF : votre version PDF", "Downloaded as a PDF: your PDF version") : t("Téléchargé en PDF : préparé par le Coffre", "Downloaded as a PDF: prepared by the Vault")}
+                        {(doc.kind === "docx" || doc.kind === "pdf") && (
+                          <button type="button" data-copies-line data-searchable={doc.searchableCopies ? "yes" : "no"} data-pdf-version={doc.kind === "docx" ? (doc.pdfVersion ? "attached" : "none") : undefined} onClick={() => onOpen({ kind: "copies", doc })} className="mt-0.5 block max-w-full truncate text-left text-[12px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 hover:text-ink hover:decoration-ink">
+                            {copiesLine(doc)}
                           </button>
                         )}
                         {/* On a narrow screen the columns are gone: what they said is said here. */}
@@ -242,9 +255,9 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                           <Dropdown.Item className={MENU_ITEM} onSelect={() => onOpen({ kind: "level", doc })}>
                             <SlidersHorizontal className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Niveau et protection…", "Level and protection…")}
                           </Dropdown.Item>
-                          {doc.kind === "docx" && (
-                            <Dropdown.Item className={MENU_ITEM} data-pdf-menu onSelect={() => onOpen({ kind: "pdf", doc })}>
-                              <FileText className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Version PDF…", "PDF version…")}
+                          {(doc.kind === "docx" || doc.kind === "pdf") && (
+                            <Dropdown.Item className={MENU_ITEM} data-copies-menu onSelect={() => onOpen({ kind: "copies", doc })}>
+                              <FileText className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Copies des invités…", "Guests’ copies…")}
                             </Dropdown.Item>
                           )}
                           {stale && (

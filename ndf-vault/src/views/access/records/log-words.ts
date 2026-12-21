@@ -223,6 +223,10 @@ function factsOf(entry: LogEntry): string[] {
     case "document.downloaded":
       add(d.as === "owner_pdf" && t("Remis en PDF : votre version PDF, à son nom", "Given as a PDF: your PDF version, with their name"));
       add(d.as === "pdf" && t("Remis en PDF, à son nom", "Given as a PDF, with their name"));
+      add(d.searchable === true && t("Copie à texte cherchable", "Copy with searchable text"));
+      break;
+    case "document.copies_changed":
+      add(d.searchable === true ? t("Copies à texte cherchable", "Copies with searchable text") : t("Copies gravées dans la page, avec marque cachée", "Copies burned into the page, with a hidden mark"));
       break;
     case "document.read": {
       const seconds = whole(d.seconds);

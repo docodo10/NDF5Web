@@ -23,6 +23,8 @@ export interface DocumentActions {
   opening: string | null;
   /** The document being fetched to be saved, if one is. */
   downloading: string | null;
+  /** How far the copy being saved has been prepared, page by page. */
+  preparing: { done: number; total: number } | null;
 }
 
 export interface PortalValue {
