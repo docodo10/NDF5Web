@@ -1,4 +1,4 @@
-import { getLang, localized } from "./i18n";
+import { getLang, localized, t } from "./i18n";
 import type { FileKind, FileStatus, Folder, VaultFile } from "./types";
 
 // i18n-ok: paired with MONTHS_EN.
@@ -19,13 +19,54 @@ export function formatTime(iso: string): string {
   return `${h} h ${String(min).padStart(2, "0")}`;
 }
 
-/** A moment in this device's time zone: "14 nov. 2026, 15 h 04". */
+/**
+ * The Vault keeps New York time, whatever device it is read on: the owner's
+ * hours, the same for a guest in Los Angeles or London, and on the copies
+ * they take away.
+ */
+export const VAULT_TIME_ZONE = "America/New_York";
+const EASTERN = new Intl.DateTimeFormat("en-US", { timeZone: VAULT_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+
+/** The clock in New York at a moment, as "2026-12-20T22:42:05". */
+export function easternIso(when: Date | string | number = new Date()): string {
+  const parts: Record<string, string> = {};
+  for (const p of EASTERN.formatToParts(new Date(when))) parts[p.type] = p.value;
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour === "24" ? "00" : parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+/** The day it is in New York at a moment: "2026-12-20". */
+export const easternDay = (when: Date | string | number = new Date()): string => easternIso(when).slice(0, 10);
+
+/** The day before or after a calendar day: "2026-03-01" and −1 give "2026-02-28". */
+export function shiftDay(day: string, days: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** The moment a New York clock shows a given time: "2026-12-12T23:59:59" → the instant, whatever the season. */
+export function fromEastern(wallClock: string): Date {
+  const [day, time = "00:00:00"] = wallClock.split("T");
+  const [y, m, d] = day.split("-").map(Number);
+  const [h, min, s = 0] = time.split(":").map(Number);
+  const wanted = Date.UTC(y, m - 1, d, h, min, s);
+  // New York is 4 or 5 hours behind; two rounds settle it, even on the night the clocks change.
+  let at = wanted;
+  for (let i = 0; i < 2; i++) {
+    const shown = Date.parse(`${easternIso(at)}Z`);
+    at += wanted - shown;
+  }
+  return new Date(at);
+}
+
+/** What the times say they are in: "ET" (Eastern Time), « HE » (heure de l’Est). */
+export const zoneLabel = (): string => t("HE", "ET"); // i18n-ok: Eastern Time, not the French word
+
+/** A moment in New York time: "14 nov. 2026, 15 h 04 HE", "Nov 14, 2026, 3:04 PM ET". */
 export function formatMoment(when: Date | string): string {
   const d = typeof when === "string" ? new Date(when) : when;
   if (Number.isNaN(d.getTime())) return "";
-  const two = (n: number) => String(n).padStart(2, "0");
-  const local = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
-  return `${formatDate(local)}, ${formatTime(local)}`;
+  const eastern = easternIso(d);
+  return `${formatDate(eastern)}, ${formatTime(eastern)} ${zoneLabel()}`;
 }
 
 /** "2,4 Mo" in French, "2.4 MB" in English. */

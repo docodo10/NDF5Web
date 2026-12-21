@@ -221,6 +221,13 @@ test("a guest's copy carries their name, and the owner sees how long they read",
   await expect(card.locator("[data-read-documents]")).toContainText("Pitch letter.docx");
   await expect(card.locator("[data-read-documents]")).toContainText("downloaded 2×");
   await page.keyboard.press("Escape");
+  // The same, on their license.
+  await go(page, "access-licenses");
+  await page.locator("[data-license]").filter({ hasText: applicant.name }).first().click();
+  const onLicense = page.locator("[data-license-time-spent]");
+  await expect(onLicense.locator("[data-time-spent]")).toContainText("In the Vault");
+  await expect(onLicense.locator("[data-read-time]")).toHaveText(/^\d+ s$/);
+  await expect(onLicense.locator("[data-read-documents]")).toContainText("Pitch letter.docx");
 
   // A copy found outside the room: its hidden mark says whose it was. The text copy has none.
   await go(page, "access-documents");

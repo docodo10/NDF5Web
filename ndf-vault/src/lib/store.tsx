@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { ActivityItem, FileStatus, FileVersion, Folder, Profile, Project, Route, VaultFile } from "./types";
 import { ACTIVITY, CURRENT_USER_ID, FILES, FOLDERS, PROJECTS, USERS } from "./sample-data";
-import { count, descendantIds, folderPath, formatDate, formatMoment, formatTime, fullName, sanitizeName, STATUS_LABEL } from "./format";
+import { count, descendantIds, easternIso, folderPath, formatDate, formatMoment, formatTime, fullName, sanitizeName, STATUS_LABEL } from "./format";
 import { BACKUP_EXTENSION, BackupError, createBackup as sealBackup, openBackup, type BackupProblem, type OpenedBackup } from "./backup";
 import * as db from "./db";
 import type { Snapshot as AccessSnapshot } from "@/server/db-memory";
@@ -275,11 +275,9 @@ function uid(prefix: string): string {
   return `${prefix}-${Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 9)}`;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
+/** Now, as the workspace writes it: New York time, to the minute. */
 function nowIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+  return `${easternIso().slice(0, 16)}:00`;
 }
 
 /** How long a deleted file stays in the bin before it is erased for good. */

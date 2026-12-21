@@ -6,6 +6,7 @@ import type { AccessSettings } from "@/access/contract";
 import { Banner, BiField } from "@/components/access/kit";
 import { INPUT } from "@/components/dialog-kit";
 import { Button } from "@/components/ui";
+import { easternDay } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { SAMPLE_VERSION } from "@/server/settings";
 import { MAX, same } from "./model";
@@ -14,11 +15,8 @@ import { Box, fieldId, Group, Line, Panel, Stack } from "./parts";
 type Agreements = AccessSettings["agreements"];
 type Kind = keyof Agreements;
 
-/** Today, as a version name: "2026-11-28", by this device's calendar. */
-function today(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
+/** Today, as a version name: "2026-11-28", by New York's calendar. */
+const today = (): string => easternDay();
 
 /**
  * The two texts a guest may have to accept. The owner writes them; nothing

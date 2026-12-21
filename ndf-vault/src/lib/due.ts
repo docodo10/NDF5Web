@@ -4,6 +4,7 @@
  */
 
 import { t } from "./i18n";
+import { easternDay } from "./format";
 
 export type DueState = "overdue" | "today" | "soon" | "later";
 
@@ -29,10 +30,8 @@ export function parseDay(value: unknown): string | null {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d && y >= 2000 && y <= 2100 ? value : null;
 }
 
-/** Today, as a calendar date in this device's time zone. */
-export function today(now = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
+/** Today, as a calendar date in New York. */
+export const today = (now = new Date()): string => easternDay(now);
 
 const stamp = (day: string) => {
   const [y, m, d] = day.split("-").map(Number);

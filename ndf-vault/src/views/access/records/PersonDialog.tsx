@@ -286,15 +286,17 @@ export function PersonDialog({ person, go, onClose, onChanged, onGone }: { perso
 /**
  * How long this person spent in the room, and with each document. Visits come
  * from the log (sign-in to sign-out, or to the last thing they did); reading
- * time is what their page reported while a document was on screen.
+ * time is what their page reported while a document was on screen. Shown on
+ * the person's card, and in a card of its own on their license (`bare`: the
+ * card gives the title).
  */
-function TimeSpent({ personId }: { personId: string }) {
+export function TimeSpent({ personId, bare = false }: { personId: string; bare?: boolean }) {
   const api = useOwnerApi();
   const activity = useLoad(() => api.admin.people.activity(personId), [personId]);
   const data = activity.data;
   if (!data) {
     return (
-      <p data-time-spent="loading" className="mt-4 text-[12.5px] text-neutral-400">
+      <p data-time-spent="loading" className={`${bare ? "" : "mt-4 "}text-[12.5px] text-neutral-400`}>
         {activity.error ? <ErrorNote error={activity.error} /> : t("Calcul du temps passé…", "Working out the time spent…")}
       </p>
     );
@@ -302,8 +304,8 @@ function TimeSpent({ personId }: { personId: string }) {
   const visits = data.visits.length;
   const read = data.documents.filter((d) => d.opens > 0 || d.downloads > 0);
   return (
-    <section data-time-spent className="mt-4">
-      <h3 className="mb-1.5 text-[12.5px] font-medium text-neutral-700">{t("Temps passé", "Time spent")}</h3>
+    <section data-time-spent className={bare ? undefined : "mt-4"}>
+      {!bare && <h3 className="mb-1.5 text-[12.5px] font-medium text-neutral-700">{t("Temps passé", "Time spent")}</h3>}
       <dl className="rounded-[10px] border border-line px-3">
         <Fact label={t("Dans le Coffre", "In the Vault")}>
           <span data-room-time className="tabular-nums">

@@ -16,6 +16,7 @@ import { useAct, useLoad, useOwnerApi } from "@/lib/access/provider";
 import { fieldProblem, formatInstant, fromNow, LICENSE_STATUS, LICENSE_STATUS_HINT, logAction, say } from "@/lib/access/texts";
 import { t } from "@/lib/i18n";
 import { useVault } from "@/lib/store";
+import { TimeSpent } from "../records/PersonDialog";
 import { DevicesDialog, EndDialog, RemindDialog, ResumeDialog, TermsDialog, TimeDialog } from "./LicenseDialogs";
 import { TermsFacts, toldSuffix, type MailDelivery } from "./parts";
 import { canRemind, devicesOut, historyDetail, holderDetail, holderKind, holderName, timeStory, type HolderKind } from "./words";
@@ -400,6 +401,14 @@ export function LicenseDetail({ id, delivery, go, onBack, onChanged }: {
                     </Card>
 
                     <NoteCard license={license} className="order-5" onSaved={() => done(t("Note enregistrée.", "Note saved."))} />
+
+                    {license.personId && (
+                      <Card title={t("Temps passé", "Time spent")} className="order-6">
+                        <div data-license-time-spent>
+                          <TimeSpent personId={license.personId} bare />
+                        </div>
+                      </Card>
+                    )}
                   </div>
                 </div>
 

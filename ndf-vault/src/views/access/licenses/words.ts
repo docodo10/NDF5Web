@@ -12,6 +12,7 @@
  */
 import type { License, LicenseTerms, LicenseTiming, LogEntry } from "@/access/contract";
 import { durationText, formatDay, formatInstant, fromNow, levelLabel, ROOM_PROTECTION } from "@/lib/access/texts";
+import { easternDay, fromEastern, shiftDay } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
 const HOUR = 3_600_000;
@@ -195,20 +196,16 @@ export const canTellAboutTime = (l: License) => Boolean(l.email && l.activatedAt
 /** A reminder is about an end date, and goes to someone who is in. */
 export const canRemind = (l: License) => l.status === "active" && Boolean(l.email) && Boolean(l.expiresAt);
 
-/** The last moment of a day picked in a date field, in this device's time: "until the 12th" includes the 12th. */
+/** The last moment of a day picked in a date field, in New York time: "until the 12th" includes the 12th. */
 export function endOfDay(day: string): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!match) return null;
-  const at = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999);
-  return Number.isNaN(at.getTime()) ? null : at.toISOString();
+  if (!match || shiftDay(day, 0) !== day) return null;
+  const at = fromEastern(`${day}T23:59:59`);
+  return Number.isNaN(at.getTime()) ? null : new Date(at.getTime() + 999).toISOString();
 }
 
-/** A moment as a date field wants it: "2026-12-12", in this device's time. */
-export function dayOf(ms: number): string {
-  const d = new Date(ms);
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-}
+/** A moment as a date field wants it: "2026-12-12", the day it is in New York. */
+export const dayOf = (ms: number): string => easternDay(ms);
 
 export interface TimeOutcome {
   /** What the license will be once the change is made, in sentences. */

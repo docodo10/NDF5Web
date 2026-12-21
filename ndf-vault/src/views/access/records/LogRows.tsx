@@ -11,6 +11,7 @@ import type { LogEntry, Severity } from "@/access/contract";
 import { Badge } from "@/components/access/kit";
 import { Chip } from "@/components/ui";
 import { formatDay, formatInstant } from "@/lib/access/texts";
+import { easternDay, shiftDay } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { countryName, deviceName, knownDevice, sayEntry, SEVERITY } from "./log-words";
 import { Facts, FOCUS_RING } from "./parts";
@@ -41,13 +42,10 @@ const MARK: Record<Severity, string> = {
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** The day an instant falls on, on this device: "2026-11-28". */
-export function localDay(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-}
+/** The day an instant falls on, in New York: "2026-11-28". */
+export const localDay = (iso: string): string => easternDay(iso);
 
-/** The time of day of an instant, on this device: "10:04 AM". */
+/** The time of day of an instant, in New York: "10:04 AM ET". */
 export const localTime = (iso: string): string => formatInstant(iso).split(", ").pop() ?? "";
 
 /** An instant to the second, for whoever needs to quote it: "Nov 28, 2026, 10:04 AM and 05 s". */
@@ -121,12 +119,9 @@ export function EntryList({ entries }: { entries: LogEntry[] }) {
     }
     return out;
   }, [entries]);
-  const now = new Date();
-  const today = localDay(now.toISOString());
+  const today = easternDay();
   // By the calendar, not by 24 hours: a day is not always that long.
-  const before = new Date(now);
-  before.setDate(before.getDate() - 1);
-  const yesterday = localDay(before.toISOString());
+  const yesterday = shiftDay(today, -1);
   return (
     <div className="space-y-6" data-log-list>
       {days.map(({ day, entries: dayEntries }) => (
