@@ -17,7 +17,8 @@ import { sha256Hex } from "@/lib/crypto";
 import { fullName } from "@/lib/format";
 import { ViewerProvider, type OriginalResult, type ViewerVault } from "@/lib/store";
 import { copyMark, stampImage, stampPdf } from "@/lib/stamp";
-import { stampDocx } from "@/lib/stamp-docx";
+import { docxToPdf } from "@/lib/docx-pdf";
+import { t } from "@/lib/i18n";
 import type { Folder, VaultFile } from "@/lib/types";
 import { saveToDisk } from "@/lib/uploads";
 
@@ -42,6 +43,9 @@ interface RoomViewer {
 }
 
 const Ctx = createContext<RoomViewer | null>(null);
+
+/** A PDF opens with its own mark. */
+const isPdf = async (blob: Blob) => new TextDecoder().decode(await blob.slice(0, 5).arrayBuffer()) === "%PDF-";
 
 export function useRoomViewer(): RoomViewer {
   const value = useContext(Ctx);
@@ -108,7 +112,12 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
       const mark = copyMark(profile, got.code);
       try {
         if (doc.kind === "pdf") blob = await stampPdf(blob, mark.detail, mark);
-        else if (doc.kind === "docx") blob = await stampDocx(blob, mark);
+        else if (doc.kind === "docx") {
+          // A Word document leaves as a PDF, where the name cannot be deleted: the owner's own PDF when they gave one, otherwise one set here from the Word file.
+          const pdf = (await isPdf(blob)) ? blob : await docxToPdf(blob, t("… La suite du document se lit dans la salle.", "… The rest of the document can be read in the room."));
+          blob = await stampPdf(pdf, mark.detail, mark);
+          ext = "pdf";
+        }
         else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark));
       } catch {
         setError(new AccessError(0, "unmarked"));

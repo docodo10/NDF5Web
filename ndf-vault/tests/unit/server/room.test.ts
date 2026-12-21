@@ -161,6 +161,49 @@ describe("what a license opens", () => {
     expect((await open(w, token, "view")).status).toBe(200);
     expect((await w.db.find("events", { action: { in: ["document.downloaded", "document.download_refused"] } })).map((e) => e.action).sort()).toEqual(["document.download_refused", "document.downloaded"]);
   });
+
+  it("gives a Word document's PDF version to whoever downloads it, and forgets it when the Word file changes", async () => {
+    const { w, token } = await setUp("type_guest", { protection: "standard", allowDownload: true });
+    const owner = await w.owner();
+    const word = { name: "Pitch", ext: "docx", kind: "docx", mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+    await publish(w, "letter", word, "the word file");
+    await publish(w, "notes", {}, "plain text");
+    const pdf = bytes("%PDF-1.7 saved from Word");
+    const attach = async (id: string, data: ArrayBuffer, sha256?: string) => w.call<{ pdfVersion: { size: number } }>("PUT", `/api/admin/documents/${id}/pdf?sha256=${sha256 ?? (await sha256Bytes(data))}`, undefined, { token: owner, raw: data });
+    // Only for a Word document, only a PDF, only the bytes announced, only by the owner.
+    expect((await attach("notes", pdf)).status).toBe(400);
+    expect((await attach("letter", bytes("not a pdf at all"))).body).toMatchObject({ fields: { file: "type" } });
+    expect((await attach("letter", pdf, "b".repeat(64))).body).toMatchObject({ fields: { sha256: "mismatch" } });
+    expect((await w.call("PUT", `/api/admin/documents/letter/pdf?sha256=${await sha256Bytes(pdf)}`, undefined, { token, raw: pdf })).status).toBe(403);
+    // Before it is given, the Word file is what goes out: the guest's page sets the PDF.
+    expect(await (await open(w, token, "letter", "?download=1")).raw.text()).toBe("the word file");
+    expect((await attach("letter", pdf)).body).toMatchObject({ pdfVersion: { size: pdf.byteLength } });
+    const listed = async () => (await w.call<{ documents: AdminDocument[] }>("GET", "/api/admin/documents", undefined, { token: owner })).body.documents.find((d) => d.id === "letter")!;
+    expect((await listed()).pdfVersion).toMatchObject({ size: pdf.byteLength, at: expect.any(String) });
+    // Downloaded, it is the PDF; read in the room, still the Word file.
+    const download = await open(w, token, "letter", "?download=1");
+    expect(download.headers.get("content-type")).toBe("application/pdf");
+    expect(download.headers.get("content-disposition")).toBe("attachment; filename*=UTF-8''Pitch.pdf");
+    expect(await download.raw.text()).toBe("%PDF-1.7 saved from Word");
+    expect(await (await open(w, token, "letter")).raw.text()).toBe("the word file");
+    const downloads = (await w.db.find("events", { action: "document.downloaded" })).map((e) => JSON.parse(e.detail).as);
+    expect(downloads).toEqual(["pdf", "owner_pdf"]);
+    // New content for the Word document: the old PDF no longer matches it, and goes.
+    await publish(w, "letter", word, "the new word file");
+    expect((await listed()).pdfVersion).toBeNull();
+    expect(w.blobs.keys()).not.toContain("pdf/letter");
+    expect(await (await open(w, token, "letter", "?download=1")).raw.text()).toBe("the new word file");
+    // Given again, then taken away, and gone with the document.
+    await attach("letter", pdf);
+    expect((await w.call("DELETE", "/api/admin/documents/letter/pdf", undefined, { token: owner })).status).toBe(200);
+    expect((await listed()).pdfVersion).toBeNull();
+    await attach("letter", pdf);
+    await w.call("DELETE", "/api/admin/documents/letter", undefined, { token: owner });
+    expect(w.blobs.keys()).toEqual(["doc/notes"]);
+    expect(await w.db.get("settings", { key: "pdf:letter" })).toBeNull();
+    const actions = (await w.db.find("events", { action: { in: ["document.pdf_attached", "document.pdf_removed"] } })).map((e) => e.action);
+    expect(actions).toEqual(["document.pdf_attached", "document.pdf_attached", "document.pdf_removed", "document.pdf_attached"]);
+  });
 });
 
 describe("opening a document", () => {

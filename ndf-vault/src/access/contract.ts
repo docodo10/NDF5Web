@@ -486,6 +486,8 @@ export interface AdminDocument extends RoomDocument {
   readers: number;
   /** False while the content has not arrived: the document is announced, and no guest sees it until it has. */
   stored: boolean;
+  /** For a Word document: the PDF the owner saved from it, which guests receive when they download it. Null when the page sets one itself. */
+  pdfVersion?: { size: number; at: Iso } | null;
 }
 
 export interface PublishInput {

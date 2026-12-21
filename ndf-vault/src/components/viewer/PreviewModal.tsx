@@ -639,7 +639,7 @@ export function PreviewModal() {
                   <span className="max-sm:hidden">{PROTECTION_LABEL[level]}</span>
                 </span>
               ) : (
-                <IconButton icon={Download} label={t("Télécharger", "Download")} variant="ghost" size="sm" disabled={doc.kind === "altered"} onClick={download} />
+                <IconButton icon={Download} label={v.marksCopies && file.ext.toLowerCase() === "docx" ? t("Télécharger en PDF", "Download as PDF") : t("Télécharger", "Download")} variant="ghost" size="sm" disabled={doc.kind === "altered"} onClick={download} />
               )}
             </div>
           </div>

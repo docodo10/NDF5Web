@@ -326,7 +326,7 @@ function DocumentRow({ doc, listIds, showFolder }: { doc: RoomDocument; listIds:
         {doc.protection === "standard" && (
           <IconButton
             icon={downloading ? Spinner : Download}
-            label={t(`Télécharger ${full}`, `Download ${full}`)}
+            label={doc.kind === "docx" ? t(`Télécharger ${full} en PDF`, `Download ${full} as PDF`) : t(`Télécharger ${full}`, `Download ${full}`)}
             variant="ghost"
             data-download={doc.id}
             aria-busy={downloading || undefined}

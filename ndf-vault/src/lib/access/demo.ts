@@ -98,18 +98,27 @@ export async function createDemoBackend(options: DemoOptions): Promise<DemoBacke
   if (!stored) await db.insert("settings", { key: "demo_secret", value: secret, updated_at: new Date().toISOString() });
 
   // In the demonstration a published document is not copied: the room reads it from the vault, where it already is.
+  // A PDF version given for a Word document is not in the vault: it is kept here for as long as the page is open.
+  const extra = new Map<string, ArrayBuffer>();
   const blobs: BlobStore = {
-    async put(_key, body, meta) {
+    async put(key, body, meta) {
       const bytes = body instanceof ArrayBuffer ? body : await new Response(body).arrayBuffer();
       if (bytes.byteLength !== meta.size || (await sha256Bytes(bytes)) !== meta.sha256) throw new Error("fingerprint mismatch");
+      if (!key.startsWith("doc/")) extra.set(key, bytes);
     },
     async get(key) {
+      if (!key.startsWith("doc/")) {
+        const kept = extra.get(key);
+        return kept ? { body: kept.slice(0), size: kept.byteLength } : null;
+      }
       const blob = await options.readDocument(key.replace(/^doc\//, ""));
       if (!blob) return null;
       const bytes = await blob.arrayBuffer();
       return { body: bytes, size: bytes.byteLength };
     },
-    async remove() {},
+    async remove(key) {
+      extra.delete(key);
+    },
   };
 
   const deps: Deps = {

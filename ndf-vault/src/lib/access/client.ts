@@ -231,6 +231,17 @@ export function createClient(send: Send) {
           return read<{ stored: true }>(response);
         },
         unpublish: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}`),
+        /** Gives the PDF saved from a Word document: guests who download it receive this one, with their name on every page. */
+        attachPdf: async (documentId: string, blob: Blob, sha256: string) => {
+          let response: Response;
+          try {
+            response = await send("PUT", `/api/admin/documents/${id(documentId)}/pdf?sha256=${encodeURIComponent(sha256)}`, { blob });
+          } catch {
+            throw new AccessError(0, "network");
+          }
+          return read<{ pdfVersion: { size: number; at: string } }>(response);
+        },
+        removePdf: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}/pdf`),
       },
 
       questions: {

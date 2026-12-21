@@ -217,8 +217,13 @@ function factsOf(entry: LogEntry): string[] {
       const protection = text(d.protection);
       add(protection in ROOM_PROTECTION && ROOM_PROTECTION[protection as keyof typeof ROOM_PROTECTION]);
       add(entry.action === "document.changed" && d.newContent === true && t("Nouveau contenu", "New content"));
+      add(d.pdfVersionRemoved === true && t("Version PDF retirée : elle venait de l’ancien fichier Word", "PDF version removed: it came from the old Word file"));
       break;
     }
+    case "document.downloaded":
+      add(d.as === "owner_pdf" && t("Remis en PDF : votre version PDF, à son nom", "Given as a PDF: your PDF version, with their name"));
+      add(d.as === "pdf" && t("Remis en PDF, à son nom", "Given as a PDF, with their name"));
+      break;
     case "document.read": {
       const seconds = whole(d.seconds);
       add(seconds !== null && t(`Pendant ${formatDuration(seconds)}`, `For ${formatDuration(seconds)}`));
