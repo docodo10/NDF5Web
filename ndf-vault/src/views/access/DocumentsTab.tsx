@@ -7,7 +7,7 @@
  * agree, changes who can open a document, or takes one out.
  */
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Ellipsis, FileUp, FolderOpen, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Ellipsis, FileText, FileUp, FolderOpen, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AdminDocument, RoomFolder } from "@/access/contract";
 import { Badge, Banner, Confirm, type Tone, When } from "@/components/access/kit";
@@ -23,7 +23,7 @@ import { localized, t } from "@/lib/i18n";
 import { fold } from "@/lib/search";
 import { useVault } from "@/lib/store";
 import type { TabProps } from "./AccessView";
-import { LevelDialog, PROTECTION_SAYS, PublishPicker } from "./records/DocumentDialogs";
+import { LevelDialog, PdfVersionDialog, PROTECTION_SAYS, PublishPicker } from "./records/DocumentDialogs";
 import { FOCUS_RING, LoadBlock, Panel, showRow, TabIntro, TableFrame, TD, TH, TR, useFocusOnce } from "./records/parts";
 import { ATTENTION, compareWithVault, folderTrail, notInRoom, type Compared, type VaultState } from "./records/vault-compare";
 
@@ -36,7 +36,7 @@ const STATE_LABEL: Record<VaultState, string> = localized({
 });
 const STATE_TONE: Record<VaultState, Tone> = { current: "green", changed: "amber", moved: "amber", trashed: "amber", gone: "red" };
 
-type Open = { kind: "level" | "remove" | "update"; doc: AdminDocument } | null;
+type Open = { kind: "level" | "remove" | "update" | "pdf"; doc: AdminDocument } | null;
 
 export function DocumentsTab({ focusId }: TabProps) {
   const api = useOwnerApi();
@@ -103,6 +103,7 @@ export function DocumentsTab({ focusId }: TabProps) {
         />
       )}
       {open?.kind === "level" && <LevelDialog doc={open.doc} vaultFile={compareWithVault(open.doc, v.files).file} onClose={() => setOpen(null)} reload={() => void reload()} />}
+      {open?.kind === "pdf" && <PdfVersionDialog doc={open.doc} onClose={() => setOpen(null)} reload={() => void reload()} />}
       {open?.kind === "remove" && <RemoveConfirm doc={open.doc} state={compareWithVault(open.doc, v.files).state} onClose={() => setOpen(null)} reload={() => void reload()} />}
       {open?.kind === "update" && <UpdateConfirm doc={open.doc} compared={compareWithVault(open.doc, v.files)} onClose={() => setOpen(null)} reload={() => void reload()} />}
     </div>
@@ -193,6 +194,11 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                         <p title={trail} className="truncate text-[12.5px] text-neutral-500">
                           {trail || "—"}
                         </p>
+                        {doc.kind === "docx" && (
+                          <button type="button" data-pdf-line={doc.pdfVersion ? "attached" : "none"} onClick={() => onOpen({ kind: "pdf", doc })} className="mt-0.5 block max-w-full truncate text-left text-[12px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 hover:text-ink hover:decoration-ink">
+                            {doc.pdfVersion ? t("Téléchargé en PDF : votre version PDF", "Downloaded as a PDF: your PDF version") : t("Téléchargé en PDF : préparé par le Coffre", "Downloaded as a PDF: prepared by the Vault")}
+                          </button>
+                        )}
                         {/* On a narrow screen the columns are gone: what they said is said here. */}
                         <p className="mt-1 text-[12px] text-neutral-500 @min-[760px]:hidden">
                           {levelLabel(doc.level)} · {ROOM_PROTECTION[doc.protection]}
@@ -236,6 +242,11 @@ function Published({ documents, folders, query, onOpen }: { documents: AdminDocu
                           <Dropdown.Item className={MENU_ITEM} onSelect={() => onOpen({ kind: "level", doc })}>
                             <SlidersHorizontal className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Niveau et protection…", "Level and protection…")}
                           </Dropdown.Item>
+                          {doc.kind === "docx" && (
+                            <Dropdown.Item className={MENU_ITEM} data-pdf-menu onSelect={() => onOpen({ kind: "pdf", doc })}>
+                              <FileText className="size-4 text-neutral-500" strokeWidth={1.75} /> {t("Version PDF…", "PDF version…")}
+                            </Dropdown.Item>
+                          )}
                           {stale && (
                             <Dropdown.Item className={MENU_ITEM} onSelect={() => onOpen({ kind: "update", doc })}>
                               <RefreshCw className="size-4 text-neutral-500" strokeWidth={1.75} /> {state === "changed" ? t("Publier le nouveau contenu…", "Publish the new content…") : t("Mettre la salle à jour…", "Update the room…")}

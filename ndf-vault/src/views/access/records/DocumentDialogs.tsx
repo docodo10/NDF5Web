@@ -6,7 +6,7 @@
  * that is not in the room yet.
  */
 import { FileUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { AdminDocument, Level, Protection } from "@/access/contract";
 import { Banner, ErrorNote, SELECT } from "@/components/access/kit";
 import { Field, ModalShell, Note } from "@/components/dialog-kit";
@@ -14,7 +14,8 @@ import { SearchField } from "@/components/files/Explorer";
 import { FileIcon } from "@/components/files/FileTable";
 import { Button } from "@/components/ui";
 import { useAct, useOwnerApi } from "@/lib/access/provider";
-import { levelHint, levelLabel, ROOM_PROTECTION } from "@/lib/access/texts";
+import { formatInstant, levelHint, levelLabel, ROOM_PROTECTION } from "@/lib/access/texts";
+import { sha256Hex } from "@/lib/crypto";
 import { count, formatSize, fullName } from "@/lib/format";
 import { localized, t } from "@/lib/i18n";
 import { fold } from "@/lib/search";
@@ -109,6 +110,121 @@ export function LevelDialog({ doc, vaultFile, onClose, reload }: { doc: AdminDoc
                 "This is saved, but the room does not hold this document’s content: guests do not see it. Publish it again from the Vault.",
               )}
             </Banner>
+          </div>
+        )}
+        {act.error && (
+          <div className="mt-3">
+            <ErrorNote error={act.error} />
+          </div>
+        )}
+      </div>
+    </ModalShell>
+  );
+}
+
+/**
+ * The PDF a guest receives when they download a Word document. A Word file
+ * that leaves the room keeps a watermark anyone can delete, so it always
+ * leaves as a PDF with the guest's name on every page: the one the owner
+ * saved from Word when they give it here, which keeps the pictures, headers
+ * and layout; otherwise one the Vault sets from the text.
+ */
+export function PdfVersionDialog({ doc, onClose, reload }: { doc: AdminDocument; onClose: () => void; reload: () => void }) {
+  const api = useOwnerApi();
+  const { notify } = useVault();
+  const act = useAct();
+  const input = useRef<HTMLInputElement>(null);
+  const [wrongType, setWrongType] = useState(false);
+  const name = fullName(doc);
+  const version = doc.pdfVersion ?? null;
+
+  const attach = async (file: File) => {
+    setWrongType(false);
+    const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+    if (head !== "%PDF-") return setWrongType(true);
+    const done = await act.run(async () => api.admin.documents.attachPdf(doc.id, file, await sha256Hex(file)));
+    if (!done) return;
+    reload();
+    notify(t(`${name} : version PDF jointe`, `${name}: PDF version attached`));
+    onClose();
+  };
+
+  const remove = async () => {
+    const done = await act.run(() => api.admin.documents.removePdf(doc.id));
+    if (!done) return;
+    reload();
+    notify(t(`${name} : version PDF retirée`, `${name}: PDF version removed`));
+    onClose();
+  };
+
+  return (
+    <ModalShell
+      title={t("Version PDF", "PDF version")}
+      description={name}
+      width={500}
+      onClose={onClose}
+      footer={
+        <>
+          {version && (
+            <Button data-pdf-remove disabled={act.busy} onClick={() => void remove()} className="mr-auto">
+              {t("Retirer la version PDF", "Remove the PDF version")}
+            </Button>
+          )}
+          <Button onClick={onClose}>{t("Fermer", "Close")}</Button>
+          <Button variant="primary" icon={FileUp} data-pdf-choose disabled={act.busy} onClick={() => input.current?.click()}>
+            {version ? t("Remplacer…", "Replace…") : t("Choisir le PDF…", "Choose the PDF…")}
+          </Button>
+        </>
+      }
+    >
+      <div data-pdf-dialog={doc.id} data-pdf-version={version ? "attached" : "none"}>
+        <p className="text-[13.5px] leading-relaxed text-ink">
+          {t(
+            "Un invité qui télécharge ce document Word reçoit toujours un PDF, avec son nom sur chaque page : dans un PDF, le filigrane ne s’enlève pas.",
+            "A guest who downloads this Word document always receives a PDF, with their name on every page: in a PDF, the watermark cannot be removed.",
+          )}
+        </p>
+        <div className="mt-3 rounded-[10px] border border-line px-3.5 py-3 text-[13px]" data-pdf-state>
+          {version ? (
+            <>
+              <p className="font-medium text-ink">{t("Ils reçoivent votre version PDF", "They receive your PDF version")}</p>
+              <p className="mt-0.5 text-neutral-500">
+                {formatSize(version.size)} · {t(`jointe le ${formatInstant(version.at)}`, `attached ${formatInstant(version.at)}`)}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-medium text-ink">{t("Ils reçoivent un PDF préparé par le Coffre", "They receive a PDF prepared by the Vault")}</p>
+              <p className="mt-0.5 text-neutral-500">
+                {t(
+                  "Le texte, les titres, le gras, les listes et les tableaux y sont ; les images, les en-têtes, les pieds de page et la mise en page exacte de Word n’y sont pas.",
+                  "It has the text, headings, bold, lists and tables; it does not have Word’s pictures, headers, footers or exact layout.",
+                )}
+              </p>
+            </>
+          )}
+        </div>
+        <Note>
+          {t(
+            "Pour que vos invités reçoivent le document tel que dans Word, enregistrez-le en PDF dans Word (Fichier, Enregistrer sous, PDF) et joignez ce PDF ici. Il est retiré tout seul quand vous publiez un nouveau contenu pour ce document.",
+            "For guests to receive the document as it looks in Word, save it as a PDF in Word (File, Save As, PDF) and attach that PDF here. It is removed on its own when you publish new content for this document.",
+          )}
+        </Note>
+        <input
+          ref={input}
+          type="file"
+          accept="application/pdf,.pdf"
+          className="hidden"
+          data-pdf-input
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void attach(file);
+          }}
+        />
+        {wrongType && (
+          <div className="mt-3">
+            <Banner tone="warn">{t("Ce fichier n’est pas un PDF. Choisissez le PDF enregistré depuis Word.", "This file is not a PDF. Choose the PDF saved from Word.")}</Banner>
           </div>
         )}
         {act.error && (

@@ -11,7 +11,7 @@
 import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
 import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
-import { byIds, HttpError, limit, link, logEvent, personLabel, refuse, sendMail, tally, type Ctx } from "./core";
+import { byIds, HttpError, limit, link, logEvent, personLabel, readNote, refuse, sendMail, tally, writeNote, type Ctx } from "./core";
 import { randomBytes, randomId } from "./crypto";
 import { MAX_BOUND, type DocumentRow, type FolderRow, type LicenseRow, type MessageRow } from "./db";
 import { licenseView, raiseAlert } from "./auth";
@@ -24,6 +24,23 @@ export const OPENINGS = ["document.opened", "document.downloaded"];
 const KINDS: DocKind[] = ["pdf", "docx", "xlsx", "pptx", "txt", "csv", "image"];
 const STRENGTH: Record<Protection, number> = { standard: 0, view: 1, high: 2 };
 const blobKey = (id: string) => `doc/${id}`;
+/** The PDF the owner saved from a Word document: what a guest who downloads it receives, with their name on every page. */
+const pdfKey = (id: string) => `pdf/${id}`;
+const pdfNote = (id: string) => `pdf:${id}`;
+export interface PdfVersion {
+  size: number;
+  sha256: string;
+  at: string;
+}
+const pdfVersionOf = (ctx: Ctx, id: string) => readNote<PdfVersion | null>(ctx.db, pdfNote(id), null);
+
+/** Forgets a document's PDF version: its Word file changed, or it left the room. */
+async function dropPdfVersion(ctx: Ctx, id: string): Promise<boolean> {
+  if (!(await pdfVersionOf(ctx, id))) return false;
+  await ctx.db.remove("settings", { key: pdfNote(id) });
+  await ctx.deps.blobs.remove(pdfKey(id));
+  return true;
+}
 
 export const strongest = (...levels: Protection[]): Protection => levels.reduce((a, b) => (STRENGTH[b] > STRENGTH[a] ? b : a), "standard");
 
@@ -115,19 +132,22 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
     await logEvent(ctx, { action: "document.download_refused", severity: "notice", target });
     throw refuse.forbidden("this document can only be read");
   }
-  const blob = await ctx.deps.blobs.get(blobKey(doc.id));
+  // A Word document leaves the room as a PDF: the owner's own when there is one; otherwise the page sets one from the Word file.
+  const version = download && doc.kind === "docx" ? await pdfVersionOf(ctx, doc.id) : null;
+  const asPdf = version ? await ctx.deps.blobs.get(pdfKey(doc.id)) : null;
+  const blob = asPdf ?? (await ctx.deps.blobs.get(blobKey(doc.id)));
   if (!blob) throw new HttpError(404, "unavailable", "the document's content is missing");
   const code = openingCode();
-  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number } });
+  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number, ...(download && doc.kind === "docx" && { as: asPdf ? "owner_pdf" : "pdf" }) } });
   await ctx.db.update("documents", { id: doc.id }, { opens: { add: 1 }, last_opened_at: ctx.iso });
   const settings = await ctx.settings();
   if ((await tally(ctx, `opens:${license.id}`, 3600)) === settings.security.alertOpensPerHour) {
     await raiseAlert(ctx, "many_opens", personLabel(person), { count: settings.security.alertOpensPerHour, license: license.number }, { type: "license", id: license.id, label: license.number });
   }
-  const name = encodeURIComponent(`${doc.name}.${doc.ext}`);
+  const name = encodeURIComponent(`${doc.name}.${asPdf ? "pdf" : doc.ext}`);
   return new Response(blob.body, {
     headers: {
-      "content-type": doc.mime || "application/octet-stream",
+      "content-type": asPdf ? "application/pdf" : doc.mime || "application/octet-stream",
       "content-length": String(blob.size),
       "content-disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${name}`,
       // Never kept by a cache, never run as a page, never read by another site.
@@ -138,6 +158,34 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
       "x-opening-code": code,
     },
   });
+}
+
+/**
+ * How long one opening of a document stayed in front of the reader: the page
+ * counts the seconds it is on screen, and says so when the document closes
+ * or the page is put aside. It is kept only for an opening this server handed
+ * to this person, and never for longer than the time since that opening.
+ */
+export async function reportReading(ctx: Ctx): Promise<{ ok: true }> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  const check = new Check();
+  const code = check.text(ctx.body, "code", { max: 20, required: true });
+  const seconds = check.int(ctx.body, "seconds", { min: 1, max: 6 * 3600 });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  await limit(ctx, "reading", license.id, 240, 3600);
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc || !visible(doc, license, scope(license, await ctx.db.find("folders")))) throw refuse.notFound();
+  const codeOf = (detail: string) => parse<{ code?: unknown; seconds?: unknown }>(detail, {});
+  const opening = (await ctx.db.find("events", { action: "document.opened", target_id: doc.id, actor_id: person.id })).find((e) => codeOf(e.detail).code === code);
+  if (!opening) throw refuse.notFound();
+  const already = (await ctx.db.find("events", { action: "document.read", target_id: doc.id, actor_id: person.id }))
+    .map((e) => codeOf(e.detail))
+    .reduce((sum, d) => sum + (d.code === code && typeof d.seconds === "number" ? d.seconds : 0), 0);
+  const counted = Math.min(seconds, Math.floor((ctx.now - Date.parse(opening.at)) / 1000) + 5 - already);
+  if (counted < 1) return { ok: true };
+  await logEvent(ctx, { action: "document.read", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { code, seconds: counted, reportedBy: "page" } });
+  return { ok: true };
 }
 
 /** What the reader's page noticed during a consultation. It is the page that says so: noted as such, and never relied on alone. */
@@ -285,7 +333,9 @@ export async function publishDocument(ctx: Ctx): Promise<{ document: RoomDocumen
   const same = existing?.sha256 === value.sha256 && existing.stored === 1;
   if (existing) await ctx.db.update("documents", { id }, { ...columns, stored: same ? 1 : 0, ...(same && { updated_at: existing.updated_at }) });
   else await ctx.db.insert("documents", { id, ...columns, published_at: ctx.iso, stored: 0, opens: 0, last_opened_at: null });
-  await logEvent(ctx, { action: existing ? "document.changed" : "document.published", target: { type: "document", id, label: `${value.name}.${value.ext}` }, detail: { level: value.level, protection: value.protection, newContent: !same } });
+  // A PDF saved from the old Word file no longer matches the new one.
+  const pdfDropped = existing && !same ? await dropPdfVersion(ctx, id) : false;
+  await logEvent(ctx, { action: existing ? "document.changed" : "document.published", target: { type: "document", id, label: `${value.name}.${value.ext}` }, detail: { level: value.level, protection: value.protection, newContent: !same, ...(pdfDropped && { pdfVersionRemoved: true }) } });
   return { document: documentView((await ctx.db.get("documents", { id }))!), needsContent: !same };
 }
 
@@ -311,16 +361,59 @@ export async function unpublishDocument(ctx: Ctx): Promise<{ ok: true }> {
   if (!doc) throw refuse.notFound();
   await ctx.db.remove("documents", { id: doc.id });
   await ctx.deps.blobs.remove(blobKey(doc.id));
+  await dropPdfVersion(ctx, doc.id);
   await logEvent(ctx, { action: "document.unpublished", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } });
   return { ok: true };
 }
 
+/**
+ * The owner gives the PDF they saved from a Word document. Guests who may
+ * download it receive this PDF, with their name on every page, rather than
+ * one the page sets from the Word file. Its bytes are the request's body; the
+ * fingerprint comes in the address and is checked as they are stored.
+ */
+export async function storePdfVersion(ctx: Ctx): Promise<{ pdfVersion: { size: number; at: string } }> {
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  if (doc.kind !== "docx") throw refuse.invalid({ kind: "choice" });
+  const sha256 = (ctx.url.searchParams.get("sha256") ?? "").toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(sha256)) throw refuse.invalid({ sha256: "fingerprint" });
+  const length = Number(ctx.req.headers.get("content-length") ?? ctx.req.headers.get(SIZE_HEADER) ?? "");
+  if (!ctx.req.body || !Number.isFinite(length) || length < 5) throw refuse.invalid({ size: "required" });
+  if (length > LIMITS.document) throw new HttpError(413, "too_large");
+  const bytes = await ctx.req.arrayBuffer();
+  if (bytes.byteLength !== length) throw new HttpError(400, "invalid", "the size does not match what was announced", { fields: { size: "mismatch" } });
+  // A PDF starts with its own mark: anything else would reach guests as a broken file.
+  if (new TextDecoder().decode(new Uint8Array(bytes, 0, 5)) !== "%PDF-") throw refuse.invalid({ file: "type" });
+  try {
+    await ctx.deps.blobs.put(pdfKey(doc.id), bytes, { type: "application/pdf", sha256, size: length });
+  } catch {
+    throw new HttpError(400, "invalid", "the content does not match its fingerprint", { fields: { sha256: "mismatch" } });
+  }
+  const version: PdfVersion = { size: length, sha256, at: ctx.iso };
+  await writeNote(ctx.db, pdfNote(doc.id), version, ctx.iso);
+  await logEvent(ctx, { action: "document.pdf_attached", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { size: length } });
+  return { pdfVersion: { size: length, at: ctx.iso } };
+}
+
+export async function removePdfVersion(ctx: Ctx): Promise<{ ok: true }> {
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  if (await dropPdfVersion(ctx, doc.id)) await logEvent(ctx, { action: "document.pdf_removed", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } });
+  return { ok: true };
+}
+
+const pdfVersionView = (v: PdfVersion | null | undefined) => (v ? { size: v.size, at: v.at } : null);
+
 export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocument[]; folders: RoomFolder[] }> {
   const rows = await ctx.db.find("documents", {}, { orderBy: [["name", "asc"]] });
+  const versions = new Map<string, PdfVersion | null>();
+  const keys = rows.filter((r) => r.kind === "docx").map((r) => pdfNote(r.id));
+  for (let i = 0; i < keys.length; i += MAX_BOUND) for (const n of await ctx.db.find("settings", { key: { in: keys.slice(i, i + MAX_BOUND) } })) versions.set(n.key, parse<PdfVersion | null>(n.value, null));
   // How many different people opened each one, counted by the database from the log: the entries themselves stay there.
   const readers = new Map((await ctx.db.group("events", "target_id", { action: { in: OPENINGS } }, { distinct: "actor_id" })).map((g) => [g.key, g.distinct]));
   return {
-    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1 })),
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1, pdfVersion: pdfVersionView(versions.get(pdfNote(r.id))) })),
     folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
   };
 }

@@ -227,6 +227,7 @@ route("POST", "/api/portal/agreements", "guest-entering", async (ctx): Promise<{
 route("GET", "/api/portal/room", "guest", room.room);
 route("GET", "/api/portal/documents/:id/content", "guest", room.openDocument);
 route("POST", "/api/portal/documents/:id/signal", "guest", room.reportSignal);
+route("POST", "/api/portal/documents/:id/time", "guest", room.reportReading);
 route("POST", "/api/portal/questions", "guest", room.askQuestion);
 route("GET", "/api/portal/devices", "guest", (ctx) => auth.devices(ctx, { license_id: ctx.license!.id }));
 route("POST", "/api/portal/devices/end", "guest", async (ctx) => ({ ended: await auth.endDevice(ctx, { license_id: ctx.license!.id }, text(ctx, "deviceId")) }));
@@ -284,6 +285,7 @@ route("POST", "/api/admin/licenses/:id/remind", "owner", licenses.remindLicense)
 route("POST", "/api/admin/licenses/:id/devices/end", "owner", licenses.endLicenseDevices);
 
 route("GET", "/api/admin/people", "owner", admin.listPeople);
+route("GET", "/api/admin/people/:id/activity", "owner", admin.personActivity);
 route("PUT", "/api/admin/people/:id", "owner", admin.patchPerson);
 route("DELETE", "/api/admin/people/:id", "owner", admin.erasePerson);
 
@@ -292,6 +294,8 @@ route("PUT", "/api/admin/folders", "owner", room.syncFolders);
 route("PUT", "/api/admin/documents/:id", "owner", room.publishDocument);
 route("PUT", "/api/admin/documents/:id/content", "owner", room.storeDocument, true);
 route("DELETE", "/api/admin/documents/:id", "owner", room.unpublishDocument);
+route("PUT", "/api/admin/documents/:id/pdf", "owner", room.storePdfVersion, true);
+route("DELETE", "/api/admin/documents/:id/pdf", "owner", room.removePdfVersion);
 
 route("GET", "/api/admin/questions", "owner", room.listQuestions);
 route("POST", "/api/admin/questions/:id/answer", "owner", room.answerQuestion);

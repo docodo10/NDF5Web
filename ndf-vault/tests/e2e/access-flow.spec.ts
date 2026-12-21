@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mailCode, publishToRoom } from "./access-helpers";
-import { go, openVault, textFile } from "./helpers";
+import { PDFDocument } from "pdf-lib";
+import { APPLICANTS, enterAsGuest, mailCode, publishToRoom, seedApproved } from "./access-helpers";
+import { para } from "../fixtures/office";
+import { docxFile, downloaded, go, openVault, pdfFile, pdfWords, textFile } from "./helpers";
 
 /**
  * The whole way, through the screens, as two people would go it: a stranger
@@ -146,4 +148,97 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   // The page answers as it does for anyone, so that it cannot be used to learn who has access: but no code goes out.
   await expect(page.locator("[data-signin-step=code]")).toBeVisible();
   expect(await codesSent()).toBe(before);
+});
+
+test("a guest's copy carries their name, and the owner sees how long they read", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openVault(page, "folder-start", { lang: "en" });
+  await publishToRoom(page, [docxFile("Pitch letter.docx", para("Dear partners.")), await pdfFile("Budget summary.pdf", 2, "Budget")], { folder: "start", level: 1, protection: "standard" });
+  const applicant = APPLICANTS.financier;
+  const licenseId = await seedApproved(page, applicant, "type_business");
+  await page.evaluate(async (id) => void (await window.__ndfDemo.owner.admin.licenses.edit(id, { terms: { allowDownload: true, protection: "standard" } })), licenseId);
+  await enterAsGuest(page, applicant.email);
+  await go(page, "portal");
+  await page.locator("[data-folder=start]").first().click();
+
+  // The Word copy leaves as a PDF, where the name cannot be deleted: marked as studios mark scripts, the name alone across the page, the company under it, and the line that traces it at the foot.
+  const word = page.locator("[data-doc]").filter({ hasText: "Pitch letter" });
+  await expect(word.locator("[data-download]")).toHaveAttribute("aria-label", "Download Pitch letter.docx as PDF");
+  const [fromWord] = await Promise.all([page.waitForEvent("download"), word.locator("[data-download]").click()]);
+  expect(fromWord.suggestedFilename()).toBe("Pitch letter.pdf");
+  const set = (await pdfWords(await downloaded(fromWord))).join(" ");
+  expect(set).toContain("Dear partners.");
+  expect(set).toContain("SADE OKAFOR");
+  expect(set).toContain("HARBOUR CAPITAL");
+  expect(set).toContain("Prepared for Sade Okafor · Harbour Capital · s.okafor@harbourcap.test");
+
+  // The PDF copy: the same words, drawn on every page.
+  const pdf = page.locator("[data-doc]").filter({ hasText: "Budget summary" });
+  const [pdfDownload] = await Promise.all([page.waitForEvent("download"), pdf.locator("[data-download]").click()]);
+  const stamped = await PDFDocument.load(await downloaded(pdfDownload));
+  expect(stamped.getPageCount()).toBe(2);
+  // The download is on record, with the code printed on the copy.
+  const downloadsOf = () => page.evaluate(async () => (await window.__ndfDemo.owner.admin.log.list({ group: "documents" })).entries.filter((e) => e.action === "document.downloaded").map((e) => e.detail));
+  const downloads = await downloadsOf();
+  expect(downloads).toHaveLength(2);
+  // Newest first: the Word copy was the first download.
+  expect(set).toContain(String(downloads.at(-1)?.code));
+  expect(downloads.at(-1)?.as).toBe("pdf");
+
+  // Reading: the seconds the document stays on screen are reported when it closes.
+  await word.locator("[data-open]").click();
+  await expect(page.getByRole("dialog")).toContainText("Dear partners.");
+  await page.waitForTimeout(3200);
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(async () => page.evaluate(async () => (await window.__ndfDemo.owner.admin.log.list({ group: "documents" })).entries.find((e) => e.action === "document.read")?.detail.seconds))
+    .toBeGreaterThanOrEqual(2);
+
+  // The owner reads it in the log, and on the person's card.
+  await page.locator("#demo-to-console").click();
+  await go(page, "access-log");
+  await expect(page.locator("[data-access-console]")).toContainText(/read.*Pitch letter/);
+  await go(page, "access-people");
+  await page.locator(`[data-person][data-email="${applicant.email}"]`).click();
+  const card = page.locator("[data-person-dialog]");
+  await expect(card.locator("[data-time-spent]")).toContainText("In the Vault");
+  await expect(card.locator("[data-read-time]")).toHaveText(/^\d+ s$/);
+  await expect(card.locator("[data-read-documents]")).toContainText("Pitch letter.docx");
+  await expect(card.locator("[data-read-documents]")).toContainText("downloaded 1×");
+  await page.keyboard.press("Escape");
+
+  // The owner gives the PDF they saved from Word: guests now receive that one, with their name on it.
+  await go(page, "access-documents");
+  const row = page.locator("[data-document]").filter({ hasText: "Pitch letter" });
+  await expect(row.locator("[data-pdf-line=none]")).toBeVisible();
+  await row.locator("[data-pdf-line]").click();
+  const dialog = page.locator("[data-pdf-dialog]");
+  await expect(dialog).toHaveAttribute("data-pdf-version", "none");
+  // Something that is not a PDF is turned away.
+  await dialog.locator("[data-pdf-input]").setInputFiles({ name: "Pitch letter.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await expect(page.getByText("This file is not a PDF.")).toBeVisible();
+  await dialog.locator("[data-pdf-input]").setInputFiles(await pdfFile("Pitch letter.pdf", 3, "Saved from Word"));
+  await expect(dialog).toBeHidden();
+  await expect(row.locator("[data-pdf-line=attached]")).toBeVisible();
+
+  await go(page, "portal");
+  await page.locator("[data-folder=start]").first().click();
+  const [fromOwner] = await Promise.all([page.waitForEvent("download"), page.locator("[data-doc]").filter({ hasText: "Pitch letter" }).locator("[data-download]").click()]);
+  expect(fromOwner.suggestedFilename()).toBe("Pitch letter.pdf");
+  const pages = await pdfWords(await downloaded(fromOwner));
+  expect(pages).toHaveLength(3);
+  for (const words of pages) {
+    expect(words).toContain("Saved from Word");
+    expect(words).toContain("SADE OKAFOR");
+  }
+  expect((await downloadsOf())[0]?.as).toBe("owner_pdf");
+
+  // Taken away again, the Vault prepares the PDF once more.
+  await page.evaluate(async () => {
+    const { owner } = window.__ndfDemo;
+    const doc = (await owner.admin.documents.list()).documents.find((d) => d.name === "Pitch letter")!;
+    await owner.admin.documents.removePdf(doc.id);
+  });
+  const [again] = await Promise.all([page.waitForEvent("download"), page.locator("[data-doc]").filter({ hasText: "Pitch letter" }).locator("[data-download]").click()]);
+  expect((await pdfWords(await downloaded(again))).join(" ")).toContain("Dear partners.");
 });

@@ -67,6 +67,15 @@ export function count(n: number, singular: string, plural = `${singular}s`): str
   return `${n} ${many ? plural : singular}`;
 }
 
+/** A length of time, short: "45 s", "4 min 12 s", "1 h 05 min". The same in both languages. */
+export function formatDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return s % 60 ? `${m} min ${s % 60} s` : `${m} min`;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+}
+
 export function fullName(f: Pick<VaultFile, "name" | "ext">): string {
   return `${f.name}.${f.ext}`;
 }

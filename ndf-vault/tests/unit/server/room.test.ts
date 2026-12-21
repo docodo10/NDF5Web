@@ -161,6 +161,49 @@ describe("what a license opens", () => {
     expect((await open(w, token, "view")).status).toBe(200);
     expect((await w.db.find("events", { action: { in: ["document.downloaded", "document.download_refused"] } })).map((e) => e.action).sort()).toEqual(["document.download_refused", "document.downloaded"]);
   });
+
+  it("gives a Word document's PDF version to whoever downloads it, and forgets it when the Word file changes", async () => {
+    const { w, token } = await setUp("type_guest", { protection: "standard", allowDownload: true });
+    const owner = await w.owner();
+    const word = { name: "Pitch", ext: "docx", kind: "docx", mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+    await publish(w, "letter", word, "the word file");
+    await publish(w, "notes", {}, "plain text");
+    const pdf = bytes("%PDF-1.7 saved from Word");
+    const attach = async (id: string, data: ArrayBuffer, sha256?: string) => w.call<{ pdfVersion: { size: number } }>("PUT", `/api/admin/documents/${id}/pdf?sha256=${sha256 ?? (await sha256Bytes(data))}`, undefined, { token: owner, raw: data });
+    // Only for a Word document, only a PDF, only the bytes announced, only by the owner.
+    expect((await attach("notes", pdf)).status).toBe(400);
+    expect((await attach("letter", bytes("not a pdf at all"))).body).toMatchObject({ fields: { file: "type" } });
+    expect((await attach("letter", pdf, "b".repeat(64))).body).toMatchObject({ fields: { sha256: "mismatch" } });
+    expect((await w.call("PUT", `/api/admin/documents/letter/pdf?sha256=${await sha256Bytes(pdf)}`, undefined, { token, raw: pdf })).status).toBe(403);
+    // Before it is given, the Word file is what goes out: the guest's page sets the PDF.
+    expect(await (await open(w, token, "letter", "?download=1")).raw.text()).toBe("the word file");
+    expect((await attach("letter", pdf)).body).toMatchObject({ pdfVersion: { size: pdf.byteLength } });
+    const listed = async () => (await w.call<{ documents: AdminDocument[] }>("GET", "/api/admin/documents", undefined, { token: owner })).body.documents.find((d) => d.id === "letter")!;
+    expect((await listed()).pdfVersion).toMatchObject({ size: pdf.byteLength, at: expect.any(String) });
+    // Downloaded, it is the PDF; read in the room, still the Word file.
+    const download = await open(w, token, "letter", "?download=1");
+    expect(download.headers.get("content-type")).toBe("application/pdf");
+    expect(download.headers.get("content-disposition")).toBe("attachment; filename*=UTF-8''Pitch.pdf");
+    expect(await download.raw.text()).toBe("%PDF-1.7 saved from Word");
+    expect(await (await open(w, token, "letter")).raw.text()).toBe("the word file");
+    const downloads = (await w.db.find("events", { action: "document.downloaded" })).map((e) => JSON.parse(e.detail).as);
+    expect(downloads).toEqual(["pdf", "owner_pdf"]);
+    // New content for the Word document: the old PDF no longer matches it, and goes.
+    await publish(w, "letter", word, "the new word file");
+    expect((await listed()).pdfVersion).toBeNull();
+    expect(w.blobs.keys()).not.toContain("pdf/letter");
+    expect(await (await open(w, token, "letter", "?download=1")).raw.text()).toBe("the new word file");
+    // Given again, then taken away, and gone with the document.
+    await attach("letter", pdf);
+    expect((await w.call("DELETE", "/api/admin/documents/letter/pdf", undefined, { token: owner })).status).toBe(200);
+    expect((await listed()).pdfVersion).toBeNull();
+    await attach("letter", pdf);
+    await w.call("DELETE", "/api/admin/documents/letter", undefined, { token: owner });
+    expect(w.blobs.keys()).toEqual(["doc/notes"]);
+    expect(await w.db.get("settings", { key: "pdf:letter" })).toBeNull();
+    const actions = (await w.db.find("events", { action: { in: ["document.pdf_attached", "document.pdf_removed"] } })).map((e) => e.action);
+    expect(actions).toEqual(["document.pdf_attached", "document.pdf_attached", "document.pdf_removed", "document.pdf_attached"]);
+  });
 });
 
 describe("opening a document", () => {
@@ -213,6 +256,47 @@ describe("opening a document", () => {
     const [entry] = await w.db.find("events", { action: "document.capture_key" });
     expect(JSON.parse(entry.detail)).toEqual({ code: "ABCD-1234", reportedBy: "page" });
     expect(await w.db.count("events", { action: "alert.capture_key" })).toBe(1);
+  });
+
+  it("keeps how long an opening was read, only for an opening it handed out, and never longer than the time since", async () => {
+    const { w, token } = await setUp();
+    await publish(w, "open");
+    const code = (await open(w, token, "open")).headers.get("x-opening-code")!;
+    const read = (seconds: number, c = code) => w.call("POST", "/api/portal/documents/open/time", { code: c, seconds }, { token });
+    w.advance(3 * MINUTE);
+    expect((await read(100)).status).toBe(200);
+    // A code this person was never given is answered like a document that does not exist.
+    expect((await read(10, "ZZZZ-ZZZZ")).status).toBe(404);
+    expect((await read(0)).status).toBe(400);
+    // 100 seconds are already counted out of about 180: a claim of an hour is cut to what is left.
+    expect((await read(3600)).status).toBe(200);
+    const entries = await w.db.find("events", { action: "document.read" }, { orderBy: [["seq", "asc"]] });
+    expect(entries.map((e) => JSON.parse(e.detail).seconds)).toEqual([100, 85]);
+    expect(JSON.parse(entries[0].detail)).toMatchObject({ code, reportedBy: "page" });
+    // Nothing more is left to count for this opening.
+    expect((await read(50)).status).toBe(200);
+    expect(await w.db.count("events", { action: "document.read" })).toBe(2);
+  });
+
+  it("tells the owner each person's visits and their time with each document", async () => {
+    const { w, token } = await setUp();
+    await publish(w, "open");
+    const code = (await open(w, token, "open")).headers.get("x-opening-code")!;
+    w.advance(4 * MINUTE);
+    await w.call("POST", "/api/portal/documents/open/time", { code, seconds: 200 }, { token });
+    w.advance(MINUTE);
+    await w.call("POST", "/api/auth/signout", {}, { token });
+    const [person] = await w.db.find("people", { email: GUEST });
+    const got = await w.call<import("@/access/contract").PersonActivity>("GET", `/api/admin/people/${person.id}/activity`, undefined, { token: await w.owner() });
+    expect(got.status).toBe(200);
+    expect(got.body.visits).toHaveLength(1);
+    expect(got.body.visits[0]).toMatchObject({ ended: "signout", documents: 1 });
+    expect(got.body.roomSeconds).toBeGreaterThanOrEqual(5 * 60);
+    expect(got.body.readSeconds).toBe(200);
+    expect(got.body.documents).toEqual([expect.objectContaining({ id: "open", name: "open.txt", opens: 1, downloads: 0, seconds: 200 })]);
+    // Only the owner may ask: not even the guest it is about.
+    const again = await w.signIn(GUEST);
+    expect((await w.call("GET", `/api/admin/people/${person.id}/activity`, undefined, { token: again.token })).status).toBe(403);
   });
 
   it("stops the moment the license does", async () => {

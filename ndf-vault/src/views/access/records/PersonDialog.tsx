@@ -14,6 +14,7 @@ import { ModalShell, Note } from "@/components/dialog-kit";
 import { Button } from "@/components/ui";
 import { useAccess, useAct, useLoad, useOwnerApi } from "@/lib/access/provider";
 import { fieldProblem, formatDay, levelLabel, LICENSE_STATUS, LICENSE_STATUS_HINT } from "@/lib/access/texts";
+import { formatDuration } from "@/lib/format";
 import { LANGS, t } from "@/lib/i18n";
 import { useVault } from "@/lib/store";
 import type { TabProps } from "../AccessView";
@@ -226,6 +227,8 @@ export function PersonDialog({ person, go, onClose, onChanged, onGone }: { perso
           )}
         </dl>
 
+        {!owner && <TimeSpent personId={person.id} />}
+
         <div className="mt-4">
           <label htmlFor="person-note" className="mb-1.5 block text-[12.5px] font-medium text-neutral-700">
             {t("Votre note", "Your note")}
@@ -277,6 +280,81 @@ export function PersonDialog({ person, go, onClose, onChanged, onGone }: { perso
         )}
       </div>
     </ModalShell>
+  );
+}
+
+/**
+ * How long this person spent in the room, and with each document. Visits come
+ * from the log (sign-in to sign-out, or to the last thing they did); reading
+ * time is what their page reported while a document was on screen.
+ */
+function TimeSpent({ personId }: { personId: string }) {
+  const api = useOwnerApi();
+  const activity = useLoad(() => api.admin.people.activity(personId), [personId]);
+  const data = activity.data;
+  if (!data) {
+    return (
+      <p data-time-spent="loading" className="mt-4 text-[12.5px] text-neutral-400">
+        {activity.error ? <ErrorNote error={activity.error} /> : t("Calcul du temps passé…", "Working out the time spent…")}
+      </p>
+    );
+  }
+  const visits = data.visits.length;
+  const read = data.documents.filter((d) => d.opens > 0 || d.downloads > 0);
+  return (
+    <section data-time-spent className="mt-4">
+      <h3 className="mb-1.5 text-[12.5px] font-medium text-neutral-700">{t("Temps passé", "Time spent")}</h3>
+      <dl className="rounded-[10px] border border-line px-3">
+        <Fact label={t("Dans le Coffre", "In the Vault")}>
+          <span data-room-time className="tabular-nums">
+            {visits === 0 ? <span className="font-normal text-neutral-500">{t("Aucune visite", "No visit")}</span> : formatDuration(data.roomSeconds)}
+          </span>
+          {visits > 0 && <span className="font-normal text-neutral-500">{t(` · ${visits} visite${visits > 1 ? "s" : ""}`, ` · ${visits} visit${visits === 1 ? "" : "s"}`)}</span>}
+        </Fact>
+        <Fact label={t("À lire des documents", "Reading documents")}>
+          <span data-read-time className="tabular-nums">{formatDuration(data.readSeconds)}</span>
+        </Fact>
+      </dl>
+      {read.length > 0 && (
+        <ul data-read-documents className="mt-2 divide-y divide-hair rounded-[10px] border border-line">
+          {read.map((d) => (
+            <li key={d.id} data-read-document={d.id} className="flex items-baseline justify-between gap-3 px-3 py-2 text-[13px]">
+              <span className="min-w-0 truncate text-ink" title={d.name}>
+                {d.name}
+              </span>
+              <span className="shrink-0 text-right tabular-nums text-neutral-500">
+                <span className="font-medium text-ink">{formatDuration(d.seconds)}</span>
+                {" · "}
+                {t(`${d.opens} ouverture${d.opens > 1 ? "s" : ""}`, `opened ${d.opens}×`)}
+                {d.downloads > 0 && t(` · ${d.downloads} téléchargement${d.downloads > 1 ? "s" : ""}`, ` · downloaded ${d.downloads}×`)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {visits > 0 && (
+        <details className="mt-2 text-[12.5px] text-neutral-600">
+          <summary className="cursor-pointer select-none text-neutral-500 hover:text-ink">{t("Les visites", "The visits")}</summary>
+          <ul data-visits className="mt-1.5 space-y-1">
+            {data.visits.map((v) => (
+              <li key={v.start} className="flex justify-between gap-3">
+                <When iso={v.start} exact />
+                <span className="tabular-nums">
+                  {formatDuration(v.seconds)}
+                  {v.ended === "ongoing" ? t(" · en cours", " · ongoing") : v.ended === "idle" ? t(" · sans se déconnecter", " · left without signing out") : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p className="mt-1.5 text-[12px] leading-[17px] text-neutral-500">
+        {t(
+          "Une visite va de la connexion à la déconnexion, ou à la dernière action quand la personne part sans se déconnecter. Le temps de lecture ne compte que les moments où le document est à l’écran et où quelqu’un s’en sert.",
+          "A visit runs from sign-in to sign-out, or to the last thing they did when they leave without signing out. Reading time only counts the moments a document is on screen and someone is using it.",
+        )}
+      </p>
+    </section>
   );
 }
 

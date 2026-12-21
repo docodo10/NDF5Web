@@ -543,7 +543,7 @@ export function PreviewModal() {
   const block = guarded ? (e: { preventDefault: () => void }) => e.preventDefault() : undefined;
   const download = () => void v.downloadFile(file.id);
 
-  const stampable = !guarded && !file.sample && (file.kind === "pdf" || file.kind === "image") && (doc.kind === "pdf" || doc.kind === "image");
+  const stampable = !v.marksCopies && !guarded && !file.sample && (file.kind === "pdf" || file.kind === "image") && (doc.kind === "pdf" || doc.kind === "image");
   const renderPage = (n: number, width: number) =>
     doc.kind === "pdf" ? (
       <PdfPage pdf={doc.pdf} n={n} width={width} base={doc.base} watermark={v.watermark} personal={personal} bake={guarded} />
@@ -639,7 +639,7 @@ export function PreviewModal() {
                   <span className="max-sm:hidden">{PROTECTION_LABEL[level]}</span>
                 </span>
               ) : (
-                <IconButton icon={Download} label={t("Télécharger", "Download")} variant="ghost" size="sm" disabled={doc.kind === "altered"} onClick={download} />
+                <IconButton icon={Download} label={v.marksCopies && file.ext.toLowerCase() === "docx" ? t("Télécharger en PDF", "Download as PDF") : t("Télécharger", "Download")} variant="ghost" size="sm" disabled={doc.kind === "altered"} onClick={download} />
               )}
             </div>
           </div>

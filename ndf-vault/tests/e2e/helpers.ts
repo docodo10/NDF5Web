@@ -1,7 +1,7 @@
 import { expect, type Download, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { decodePDFRawStream, PDFArray, PDFDocument, PDFName, PDFRawStream, StandardFonts, type PDFObject } from "pdf-lib";
 import { docx, para, pptx, xlsx, type SheetSpec, type SlideSpec } from "../fixtures/office";
 
 export const PASS = "tortue lampe orage fenêtre";
@@ -209,6 +209,18 @@ export function tamperFirstOriginal(page: Page): Promise<string> {
 export async function downloaded(download: Download): Promise<Buffer> {
   const path = await download.path();
   return readFile(path);
+}
+
+/** The words drawn on each page of a PDF written with pdf-lib's standard fonts, one string per page. */
+export async function pdfWords(bytes: Buffer): Promise<string[]> {
+  const doc = await PDFDocument.load(bytes);
+  const pageWords = (stream: PDFObject | undefined): string => {
+    if (stream instanceof PDFArray) return stream.asArray().map((s) => pageWords(doc.context.lookup(s))).join(" ");
+    if (!(stream instanceof PDFRawStream)) return "";
+    const content = Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
+    return [...content.matchAll(/<([0-9A-Fa-f]*)>\s*Tj/g)].map((m) => Buffer.from(m[1], "hex").toString("latin1")).join(" ");
+  };
+  return doc.getPages().map((p) => pageWords(doc.context.lookup(p.node.get(PDFName.of("Contents")))));
 }
 
 /** Names and contents of a ZIP written without compression. */

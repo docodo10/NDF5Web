@@ -8,7 +8,7 @@
  */
 import type {
   AccessSettings, AdminDocument, Application, ApplicationStatusView, ApplyInput, Challenge, Device, Digest, ErrorBody, ErrorCode, Lang, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry, MailItem, Me, Overview, OwnerSecurity,
-  Person, PortalRoom, PublicInfo, PublishInput, RoomDocument, RoomFolder, RoomQuestion, VerifyResult,
+  Person, PersonActivity, PortalRoom, PublicInfo, PublishInput, RoomDocument, RoomFolder, RoomQuestion, VerifyResult,
 } from "@/access/contract";
 import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "@/access/contract";
 
@@ -16,7 +16,8 @@ import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "@/access/contract";
 export class AccessError extends Error {
   constructor(
     public status: number,
-    public code: ErrorCode | "network",
+    /** "unmarked": a copy the page could not put the guest's name on, and so did not save. */
+    public code: ErrorCode | "network" | "unmarked",
     public fields: Record<string, string> = {},
     public retryAfter = 0,
     public attemptsLeft: number | null = null,
@@ -25,7 +26,8 @@ export class AccessError extends Error {
   }
 }
 
-export type Send = (method: string, path: string, options?: { json?: unknown; blob?: Blob }) => Promise<Response>;
+/** `keepalive`: the request goes out even if the page is being closed (it then has to be small). */
+export type Send = (method: string, path: string, options?: { json?: unknown; blob?: Blob; keepalive?: boolean }) => Promise<Response>;
 
 /** What can be changed on a type or adjusted for one license. */
 export type TermsInput = Partial<LicenseTerms & LicenseTiming>;
@@ -130,6 +132,14 @@ export function createClient(send: Send) {
         return { blob: await response.blob(), code: response.headers.get("x-opening-code") ?? "" };
       },
       signal: (documentId: string, kind: "capture" | "print", code: string) => post<{ ok: true }>(`/api/portal/documents/${id(documentId)}/signal`, { kind, code }),
+      /** How long one opening of a document stayed in front of the reader, in seconds. Sent as the page closes too. */
+      readTime: async (documentId: string, code: string, seconds: number): Promise<void> => {
+        try {
+          await read<{ ok: true }>(await send("POST", `/api/portal/documents/${id(documentId)}/time`, { json: { code, seconds }, keepalive: true }));
+        } catch {
+          // A reading that could not be reported is simply not counted.
+        }
+      },
       ask: (input: { kind: "question" | "extension"; subject: string; body: string; documentId?: string }) => post<RoomQuestion[]>("/api/portal/questions", input),
       devices: () => get<Device[]>("/api/portal/devices"),
       endDevice: (deviceId: string) => post<{ ended: boolean }>("/api/portal/devices/end", { deviceId }),
@@ -202,6 +212,8 @@ export function createClient(send: Send) {
         list: () => get<Person[]>("/api/admin/people"),
         update: (personId: string, input: { note?: string; blocked?: boolean }) => put<Person>(`/api/admin/people/${id(personId)}`, input),
         erase: (personId: string) => del<{ ok: true }>(`/api/admin/people/${id(personId)}`),
+        /** Their visits and how long they spent reading each document. */
+        activity: (personId: string) => get<PersonActivity>(`/api/admin/people/${id(personId)}/activity`),
       },
 
       documents: {
@@ -219,6 +231,17 @@ export function createClient(send: Send) {
           return read<{ stored: true }>(response);
         },
         unpublish: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}`),
+        /** Gives the PDF saved from a Word document: guests who download it receive this one, with their name on every page. */
+        attachPdf: async (documentId: string, blob: Blob, sha256: string) => {
+          let response: Response;
+          try {
+            response = await send("PUT", `/api/admin/documents/${id(documentId)}/pdf?sha256=${encodeURIComponent(sha256)}`, { blob });
+          } catch {
+            throw new AccessError(0, "network");
+          }
+          return read<{ pdfVersion: { size: number; at: string } }>(response);
+        },
+        removePdf: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}/pdf`),
       },
 
       questions: {
@@ -266,6 +289,6 @@ export function remoteSend(base = ""): Send {
       headers["content-type"] = "application/json";
       body = JSON.stringify(options.json);
     }
-    return fetch(`${base}${path}`, { method, headers, body, credentials: "same-origin", cache: "no-store" });
+    return fetch(`${base}${path}`, { method, headers, body, credentials: "same-origin", cache: "no-store", ...(options?.keepalive && { keepalive: true }) });
   };
 }

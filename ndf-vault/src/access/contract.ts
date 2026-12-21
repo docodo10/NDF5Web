@@ -486,6 +486,8 @@ export interface AdminDocument extends RoomDocument {
   readers: number;
   /** False while the content has not arrived: the document is announced, and no guest sees it until it has. */
   stored: boolean;
+  /** For a Word document: the PDF the owner saved from it, which guests receive when they download it. Null when the page sets one itself. */
+  pdfVersion?: { size: number; at: Iso } | null;
 }
 
 export interface PublishInput {
@@ -647,6 +649,18 @@ export interface Person {
   license: { id: string; number: string; status: LicenseStatus; level: Level; expiresAt: Iso | null } | null;
   opens: number;
   applications: number;
+}
+
+/** One person's time in the room, worked out from the log. */
+export interface PersonActivity {
+  /** Their visits, newest first (the last 20): from a sign-in to its sign-out, or to the last thing they did. */
+  visits: { start: Iso; end: Iso; seconds: number; ended: "signout" | "idle" | "ongoing"; documents: number }[];
+  /** Every visit added up, in seconds. */
+  roomSeconds: number;
+  /** Time with a document in front of them, all documents together, in seconds. */
+  readSeconds: number;
+  /** Each document they opened, the most read first. `seconds` counts only what their page reported. */
+  documents: { id: string; name: string; opens: number; downloads: number; seconds: number; lastAt: Iso }[];
 }
 
 /* --------------------------------------------------------------------- Mail */
