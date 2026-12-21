@@ -533,6 +533,25 @@ test.describe("the way back to the site", () => {
     await expect(mark).toHaveAttribute("href", "https://www.ndf5.com/");
     await expect(line).toHaveAttribute("href", "https://www.ndf5.com/");
   });
+
+  test("is in the top bar whenever the menu is closed, as on a phone, so nobody needs to find the menu", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openVault(page, "home", { lang: "en" });
+    const bar = page.locator("header [data-site-home=topbar]");
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveAttribute("href", "https://www.ndf5.com/");
+    await expect(bar).toHaveAttribute("target", "_blank");
+    // It sits before the search box.
+    const [mark, search] = await Promise.all([bar.boundingBox(), page.locator("header [data-tour=search]").boundingBox()]);
+    expect(mark!.x + mark!.width).toBeLessThanOrEqual(search!.x);
+
+    // On a wide screen with the menu open, the menu's own mark is there: the bar does not repeat it.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("button", { name: "Open the menu" }).click();
+    await expect(bar).toHaveCount(0);
+    await page.getByRole("button", { name: "Collapse the menu" }).click();
+    await expect(bar).toBeVisible();
+  });
 });
 
 test.describe("the entrance", () => {

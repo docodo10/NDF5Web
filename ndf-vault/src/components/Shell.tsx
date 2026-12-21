@@ -307,6 +307,12 @@ function Topbar() {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4 sm:px-6 lg:px-8">
       {!sidebarOpen && <IconButton icon={PanelLeftOpen} label={t("Ouvrir le menu", "Open the menu")} variant="ghost" onClick={() => setSidebarOpen(true)} className="-ml-2" />}
+      {/* With the menu closed, its mark is out of sight: the bar carries it, so the way back to the site needs no menu. */}
+      {!sidebarOpen && (
+        <a data-site-home="topbar" href={siteHome()} target="_blank" rel="noopener noreferrer" aria-label={t("Site de NDF5 Productions (nouvel onglet)", "NDF5 Productions website (new tab)")} title={t("Site de NDF5 Productions", "NDF5 Productions website")} className="-ml-1 shrink-0 rounded-md p-1 transition-opacity duration-150 hover:opacity-75">
+          <Ndf5Logo className="h-[26px] w-auto text-[#F00014]" />
+        </a>
+      )}
       <button
         type="button"
         data-tour="search"
