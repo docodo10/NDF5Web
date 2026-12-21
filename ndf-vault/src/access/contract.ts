@@ -729,7 +729,7 @@ export interface ErrorBody {
   error: ErrorCode;
   /** For developers. Never shown as is. */
   message: string;
-  /** For "invalid": which fields, and what is wrong with each ("required", "too_long", "email", "choice"). */
+  /** For "invalid": which fields, and what is wrong with each ("required", "too_long", "email", "disposable", "choice"). */
   fields?: Record<string, string>;
   retryAfter?: number;
   attemptsLeft?: number;

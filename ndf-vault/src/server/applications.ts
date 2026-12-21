@@ -16,6 +16,7 @@ import type { ApplicationRow, ChallengeRow } from "./db";
 import { pick, roomDay } from "./lang";
 import { assessLater } from "./analysis";
 import { startChallenge, upsertPerson } from "./auth";
+import { isDisposable } from "./disposable";
 import { aged, bandOf, blend, scoreApplication } from "./priority";
 import { issueFromDecision, readTerms, readTiming, typeById } from "./licenses";
 
@@ -106,6 +107,8 @@ function readApply(input: unknown, settings: AccessSettings): { value: ApplyInpu
     if (inner.fields[q.id]) check.fail(`answers.${q.id}`, inner.fields[q.id]);
     if (answer) value.answers[q.id] = answer;
   }
+  // Said openly: someone sincere only has to give another address.
+  if (value.email && isDisposable(value.email)) check.fail("email", "disposable");
   return { value, check };
 }
 

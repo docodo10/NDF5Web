@@ -29,7 +29,7 @@ export const ImportanceSection = memo(function ImportanceSection({ value, onChan
   const crossed = value.lowBelow > value.highFrom && value.lowBelow >= 0 && value.lowBelow <= 99;
 
   /** One term of the sum that is set here: its name, what earns it, and its points. */
-  const term = (key: "base" | "vipPoints" | "businessEmailPoints" | "freeEmailPoints" | "disposableEmailPoints" | "referralPoints" | "completePoints", label: string, hint: ReactNode, min = -100) => {
+  const term = (key: "base" | "vipPoints" | "businessEmailPoints" | "freeEmailPoints" | "referralPoints" | "completePoints", label: string, hint: ReactNode, min = -100) => {
     const path = `priority.${key}`;
     return (
       <Line path={path} range={[min, 100]} htmlFor={fieldId(path)} label={label} hint={hint}>
@@ -85,7 +85,14 @@ export const ImportanceSection = memo(function ImportanceSection({ value, onChan
           )}
           {term("businessEmailPoints", SCORE_RULE.businessEmail, t("Pour toute autre adresse qui n’est ni d’un service gratuit ni jetable.", "For any other address that is neither at a free service nor a throwaway."))}
           {term("freeEmailPoints", SCORE_RULE.freeEmail, t("Comme gmail.com ou outlook.com : l’adresse ne dit rien de la personne qui écrit.", "Such as gmail.com or outlook.com: the address says nothing about who is writing."))}
-          {term("disposableEmailPoints", SCORE_RULE.disposableEmail, t("Pour une adresse faite pour être jetée après usage. La demande est aussi signalée.", "For an address made to be thrown away after use. The request is flagged as well."))}
+          {fixed(
+            SCORE_RULE.disposableEmail,
+            t(
+              "Une adresse faite pour être jetée après usage (plus de 11 000 services connus) est refusée dès le formulaire : la personne doit en donner une autre.",
+              "An address made to be thrown away after use (more than 11,000 known services) is refused on the form itself: the person has to give another one.",
+            ),
+            t("Refusée", "Refused"),
+          )}
           {term(
             "referralPoints",
             SCORE_RULE.referral,
@@ -356,11 +363,10 @@ function Bands({ low, high }: { low: number; high: number }) {
 
 /* ------------------------------------------------------------------ Example */
 
-type Address = "business" | "vip" | "free" | "disposable" | "blocked";
+type Address = "business" | "vip" | "free" | "blocked";
 
 // A service of each kind the server knows, to stand for all of them in the example.
 const FREE_SERVICE = "gmail.com";
-const THROWAWAY_SERVICE = "mailinator.com";
 // The example needs two instants a number of days apart, not today's date.
 const SOME_DAY = Date.UTC(2026, 0, 1);
 
@@ -380,7 +386,7 @@ function Example({ settings }: { settings: AccessSettings }) {
   const invitation = codes.find((i) => i.id === codeId);
   // A kind of address that no longer exists in the rules falls back on the plain one.
   const address: Address = (from === "vip" && !rules.vipDomains.length) || (from === "blocked" && !rules.blockedDomains.length) ? "business" : from;
-  const domain = { business: "company.test", vip: rules.vipDomains[0], free: FREE_SERVICE, disposable: THROWAWAY_SERVICE, blocked: rules.blockedDomains[0] }[address];
+  const domain = { business: "company.test", vip: rules.vipDomains[0], free: FREE_SERVICE, blocked: rules.blockedDomains[0] }[address];
   const score = scoreApplication(
     { email: `applicant@${domain}`, category: category?.id ?? "", company: complete ? "x" : "", title: complete ? "x" : "", message: complete ? "x".repeat(80) : "", referral: referral ? "xxx" : "", invitationCode: invitation?.code ?? "", previous: 0, declinedBefore: 0 },
     settings,
@@ -425,7 +431,6 @@ function Example({ settings }: { settings: AccessSettings }) {
             <option value="business">{t("une adresse d’entreprise", "a company address")}</option>
             {rules.vipDomains.length > 0 && <option value="vip">{t(`une adresse de ${rules.vipDomains[0]} (domaine prioritaire)`, `an address at ${rules.vipDomains[0]} (priority domain)`)}</option>}
             <option value="free">{t(`une adresse d’un service gratuit (${FREE_SERVICE})`, `an address at a free service (${FREE_SERVICE})`)}</option>
-            <option value="disposable">{t(`une adresse jetable (${THROWAWAY_SERVICE})`, `a throwaway address (${THROWAWAY_SERVICE})`)}</option>
             {rules.blockedDomains.length > 0 && <option value="blocked">{t(`une adresse de ${rules.blockedDomains[0]} (domaine exclu)`, `an address at ${rules.blockedDomains[0]} (shut-out domain)`)}</option>}
           </Select>
         </div>

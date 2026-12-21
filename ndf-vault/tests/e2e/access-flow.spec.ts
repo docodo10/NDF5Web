@@ -40,7 +40,8 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   await page.locator("#apply-next").click();
   await expect(page.locator("#apply-name")).toHaveAttribute("aria-invalid", "true");
   await page.fill("#apply-name", GUEST.name);
-  await page.fill("#apply-email", GUEST.email);
+  // A throwaway address first: the form takes the person back to it and says why.
+  await page.fill("#apply-email", "avery@euploading.com");
   await page.fill("#apply-company", GUEST.company);
   await page.fill("#apply-title", GUEST.title);
   await page.locator("#apply-next").click();
@@ -49,6 +50,12 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   await page.fill("#apply-message", "We are assessing the saga for our slate and would like to review the overview and the production plan.");
   // A form filled faster than a person can type is answered as if it were accepted, and dropped: the test takes its time, as a person would.
   await page.waitForTimeout(1700);
+  await page.locator("#apply-next").click();
+  await expect(page.locator("#apply-email")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Temporary email addresses are not accepted. Please use your work or personal address.")).toBeVisible();
+  await page.fill("#apply-email", GUEST.email);
+  await page.locator("#apply-next").click();
+  await expect(page.getByRole("heading", { name: "Your request" })).toBeVisible();
   await page.locator("#apply-next").click();
   // The address is confirmed with a code. In the demonstration it is read in the mailbox.
   await expect(page.locator("[data-apply-step=code]")).toBeVisible();

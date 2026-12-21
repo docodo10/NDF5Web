@@ -198,6 +198,11 @@ export function fieldProblem(problem: string | undefined): string {
       return t("Ce texte est trop court.", "This text is too short.");
     case "email":
       return t("Cette adresse courriel n’est pas valide.", "This email address is not valid.");
+    case "disposable":
+      return t(
+        "Les adresses courriel temporaires ne sont pas acceptées. Utilisez votre adresse professionnelle ou personnelle.",
+        "Temporary email addresses are not accepted. Please use your work or personal address.",
+      );
     case "choice":
       return t("Choisissez une des options proposées.", "Choose one of the options offered.");
     case "number":

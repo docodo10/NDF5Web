@@ -312,6 +312,16 @@ describe("license keys", () => {
     expect((await w.call("POST", "/api/auth/redeem", { key, email: "c@x.test", name: "Person C" })).body).toMatchObject({ error: "key_invalid" });
   });
 
+  it("is not redeemed with a throwaway address, and stays free for a real one", async () => {
+    const w = await world();
+    const [key] = (await issue(w, { mode: "key", typeId: "type_guest" })).body.keys;
+    const throwaway = await w.call("POST", "/api/auth/redeem", { key, email: "a@euploading.com", name: "Person A" });
+    expect(throwaway.status).toBe(400);
+    expect(throwaway.body).toMatchObject({ error: "invalid", fields: { email: "disposable" } });
+    expect(await w.mailCount("a@euploading.com")).toBe(0);
+    expect((await w.call("POST", "/api/auth/redeem", { key, email: "a@x.test", name: "Person A" })).status).toBe(200);
+  });
+
   it("refuses a key that does not exist, was withdrawn or is past its deadline, always in the same words", async () => {
     const w = await world();
     const made = (await issue(w, { mode: "key", typeId: "type_guest", count: 2 })).body;

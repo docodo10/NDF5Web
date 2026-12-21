@@ -114,6 +114,19 @@ describe("asking for access", () => {
     expect(await w.db.count("applications")).toBe(0);
   });
 
+  it("refuses a throwaway address openly, subdomains included, and sends it nothing", async () => {
+    const w = await world();
+    for (const email of ["ronald@euploading.com", "a@mailinator.com", "a@inbox.euploading.com", "A@EUPLOADING.COM"]) {
+      const reply = await w.call("POST", "/api/apply", { ...FORM, email });
+      expect(reply.status, email).toBe(400);
+      expect(reply.body, email).toMatchObject({ error: "invalid", fields: { email: "disposable" } });
+      expect(await w.mailCount(email.toLowerCase()), email).toBe(0);
+    }
+    expect(await w.db.count("applications")).toBe(0);
+    // A real service whose name merely contains a listed one is not caught.
+    expect((await w.call("POST", "/api/apply", { ...FORM, email: "jane@noteuploading.com" })).status).toBe(200);
+  });
+
   it("follows the form the owner set: hidden fields are ignored, required ones required, own questions checked", async () => {
     const w = await world();
     await settings(w, (s) => {
