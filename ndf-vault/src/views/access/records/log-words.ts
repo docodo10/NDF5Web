@@ -11,7 +11,7 @@
  */
 import type { LogEntry } from "@/access/contract";
 import { formatDay, levelLabel, LICENSE_STATUS, logAction, MAIL_KIND, ROOM_PROTECTION, SCORE_FLAG } from "@/lib/access/texts";
-import { count } from "@/lib/format";
+import { count, formatDuration } from "@/lib/format";
 import { getLang, localized, t } from "@/lib/i18n";
 
 export interface Said {
@@ -217,6 +217,11 @@ function factsOf(entry: LogEntry): string[] {
       const protection = text(d.protection);
       add(protection in ROOM_PROTECTION && ROOM_PROTECTION[protection as keyof typeof ROOM_PROTECTION]);
       add(entry.action === "document.changed" && d.newContent === true && t("Nouveau contenu", "New content"));
+      break;
+    }
+    case "document.read": {
+      const seconds = whole(d.seconds);
+      add(seconds !== null && t(`Pendant ${formatDuration(seconds)}`, `For ${formatDuration(seconds)}`));
       break;
     }
     case "document.refused": {

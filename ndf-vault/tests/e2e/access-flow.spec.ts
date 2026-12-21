@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mailCode, publishToRoom } from "./access-helpers";
-import { go, openVault, textFile } from "./helpers";
+import { strFromU8, unzipSync } from "fflate";
+import { PDFDocument } from "pdf-lib";
+import { APPLICANTS, enterAsGuest, mailCode, publishToRoom, seedApproved } from "./access-helpers";
+import { para } from "../fixtures/office";
+import { docxFile, downloaded, go, openVault, pdfFile, textFile } from "./helpers";
 
 /**
  * The whole way, through the screens, as two people would go it: a stranger
@@ -146,4 +149,58 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   // The page answers as it does for anyone, so that it cannot be used to learn who has access: but no code goes out.
   await expect(page.locator("[data-signin-step=code]")).toBeVisible();
   expect(await codesSent()).toBe(before);
+});
+
+test("a guest's copy carries their name, and the owner sees how long they read", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openVault(page, "folder-start", { lang: "en" });
+  await publishToRoom(page, [docxFile("Pitch letter.docx", para("Dear partners.")), await pdfFile("Budget summary.pdf", 2, "Budget")], { folder: "start", level: 1, protection: "standard" });
+  const applicant = APPLICANTS.financier;
+  const licenseId = await seedApproved(page, applicant, "type_business");
+  await page.evaluate(async (id) => void (await window.__ndfDemo.owner.admin.licenses.edit(id, { terms: { allowDownload: true, protection: "standard" } })), licenseId);
+  await enterAsGuest(page, applicant.email);
+  await go(page, "portal");
+  await page.locator("[data-folder=start]").first().click();
+
+  // The Word copy: Word's own watermark in the header, and the same words above the first paragraph.
+  const word = page.locator("[data-doc]").filter({ hasText: "Pitch letter" });
+  const [docx] = await Promise.all([page.waitForEvent("download"), word.locator("[data-download]").click()]);
+  expect(docx.suggestedFilename()).toBe("Pitch letter.docx");
+  const parts = Object.fromEntries(Object.entries(unzipSync(new Uint8Array(await downloaded(docx)))).map(([k, v]) => [k, strFromU8(v)]));
+  expect(parts["word/header-ndf5-copy.xml"]).toContain('string="COPY OF SADE OKAFOR"');
+  expect(parts["word/header-ndf5-copy.xml"]).toContain(applicant.email);
+  expect(parts["word/document.xml"]).toContain("COPY OF SADE OKAFOR · s.okafor@harbourcap.test · Harbour Capital");
+  expect(parts["word/document.xml"]).toContain("Dear partners.");
+
+  // The PDF copy: the same words, drawn on every page.
+  const pdf = page.locator("[data-doc]").filter({ hasText: "Budget summary" });
+  const [pdfDownload] = await Promise.all([page.waitForEvent("download"), pdf.locator("[data-download]").click()]);
+  const stamped = await PDFDocument.load(await downloaded(pdfDownload));
+  expect(stamped.getPageCount()).toBe(2);
+  // The download is on record, with the code printed on the copy.
+  const downloads = await page.evaluate(async () => (await window.__ndfDemo.owner.admin.log.list({ group: "documents" })).entries.filter((e) => e.action === "document.downloaded").map((e) => e.detail.code));
+  expect(downloads).toHaveLength(2);
+  // Newest first: the Word copy was the first download.
+  expect(parts["word/document.xml"]).toContain(String(downloads.at(-1)));
+
+  // Reading: the seconds the document stays on screen are reported when it closes.
+  await word.locator("[data-open]").click();
+  await expect(page.getByRole("dialog")).toContainText("Dear partners.");
+  await page.waitForTimeout(3200);
+  await page.keyboard.press("Escape");
+  await expect
+    .poll(async () => page.evaluate(async () => (await window.__ndfDemo.owner.admin.log.list({ group: "documents" })).entries.find((e) => e.action === "document.read")?.detail.seconds))
+    .toBeGreaterThanOrEqual(2);
+
+  // The owner reads it in the log, and on the person's card.
+  await page.locator("#demo-to-console").click();
+  await go(page, "access-log");
+  await expect(page.locator("[data-access-console]")).toContainText(/read.*Pitch letter/);
+  await go(page, "access-people");
+  await page.locator(`[data-person][data-email="${applicant.email}"]`).click();
+  const card = page.locator("[data-person-dialog]");
+  await expect(card.locator("[data-time-spent]")).toContainText("In the Vault");
+  await expect(card.locator("[data-read-time]")).toHaveText(/^\d+ s$/);
+  await expect(card.locator("[data-read-documents]")).toContainText("Pitch letter.docx");
+  await expect(card.locator("[data-read-documents]")).toContainText("downloaded 1×");
 });

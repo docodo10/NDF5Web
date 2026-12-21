@@ -147,6 +147,7 @@ const LOG_ACTIONS: Record<string, string> = localized({
   "document.changed": ["a modifié la publication de", "changed the publication of"],
   "document.unpublished": ["a retiré de la salle", "took out of the room"],
   "document.opened": ["a ouvert", "opened"],
+  "document.read": ["a lu", "read"],
   "document.downloaded": ["a téléchargé", "downloaded"],
   "document.refused": ["s’est vu refuser", "was refused"],
   "document.download_refused": ["a tenté de télécharger", "tried to download"],
@@ -224,6 +225,11 @@ export function fieldProblem(problem: string | undefined): string {
 export function errorText(error: AccessError | null | undefined): string {
   if (!error) return "";
   switch (error.code) {
+    case "unmarked":
+      return t(
+        "Votre nom n’a pas pu être inscrit sur cette copie : elle n’a donc pas été enregistrée. Réessayez, ou lisez le document dans la salle.",
+        "Your name could not be put on this copy, so it was not saved. Try again, or read the document in the room.",
+      );
     case "network":
       return t("Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.", "The server cannot be reached. Check your connection, then try again.");
     case "invalid":

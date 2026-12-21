@@ -140,6 +140,34 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
   });
 }
 
+/**
+ * How long one opening of a document stayed in front of the reader: the page
+ * counts the seconds it is on screen, and says so when the document closes
+ * or the page is put aside. It is kept only for an opening this server handed
+ * to this person, and never for longer than the time since that opening.
+ */
+export async function reportReading(ctx: Ctx): Promise<{ ok: true }> {
+  const { license, person } = ctx;
+  if (!license || !person) throw refuse.unauthorized();
+  const check = new Check();
+  const code = check.text(ctx.body, "code", { max: 20, required: true });
+  const seconds = check.int(ctx.body, "seconds", { min: 1, max: 6 * 3600 });
+  if (!check.ok) throw refuse.invalid(check.fields);
+  await limit(ctx, "reading", license.id, 240, 3600);
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc || !visible(doc, license, scope(license, await ctx.db.find("folders")))) throw refuse.notFound();
+  const codeOf = (detail: string) => parse<{ code?: unknown; seconds?: unknown }>(detail, {});
+  const opening = (await ctx.db.find("events", { action: "document.opened", target_id: doc.id, actor_id: person.id })).find((e) => codeOf(e.detail).code === code);
+  if (!opening) throw refuse.notFound();
+  const already = (await ctx.db.find("events", { action: "document.read", target_id: doc.id, actor_id: person.id }))
+    .map((e) => codeOf(e.detail))
+    .reduce((sum, d) => sum + (d.code === code && typeof d.seconds === "number" ? d.seconds : 0), 0);
+  const counted = Math.min(seconds, Math.floor((ctx.now - Date.parse(opening.at)) / 1000) + 5 - already);
+  if (counted < 1) return { ok: true };
+  await logEvent(ctx, { action: "document.read", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { code, seconds: counted, reportedBy: "page" } });
+  return { ok: true };
+}
+
 /** What the reader's page noticed during a consultation. It is the page that says so: noted as such, and never relied on alone. */
 export async function reportSignal(ctx: Ctx): Promise<{ ok: true }> {
   const { license, person } = ctx;

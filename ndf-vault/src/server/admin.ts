@@ -3,7 +3,7 @@
  * needs attention, who is engaged, the people, the mail that went out, and
  * the settings.
  */
-import type { AccessSettings, Digest, Insight, MailItem, Overview, Person } from "../access/contract";
+import type { AccessSettings, Digest, Insight, MailItem, Overview, Person, PersonActivity } from "../access/contract";
 import { LIMITS } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { link, loadSettings, logEvent, readNote, refuse, saveSettings, sendMail, writeNote, type Ctx } from "./core";
@@ -276,6 +276,70 @@ export async function listPeople(ctx: Ctx): Promise<Person[]> {
       opens: opens.get(p.id) ?? 0, applications: applications.filter((a) => a.email === p.email).length,
     };
   });
+}
+
+/** How long a visit may go without a sign of life before it counts as over: the idle time a license gives by default. */
+const VISIT_IDLE_MS = 60 * 60_000;
+
+/**
+ * One person's time in the room, from the log alone. A visit starts at a
+ * sign-in and ends at the sign-out; when they left without signing out, it
+ * ends at the last thing they did (the time a reading was reported counts).
+ * Time spent with a document is what the reader's page reported.
+ */
+export async function personActivity(ctx: Ctx): Promise<PersonActivity> {
+  const person = await ctx.db.get("people", { id: ctx.params.id });
+  if (!person) throw refuse.notFound();
+  const events = await ctx.db.find("events", { actor_id: person.id }, { orderBy: [["seq", "asc"]] });
+  type Visit = PersonActivity["visits"][number] & { opened: Set<string> };
+  const visits: Visit[] = [];
+  let open: Visit | null = null;
+  const close = (end: string, ended: Visit["ended"]) => {
+    if (!open) return;
+    open.end = end;
+    open.ended = ended;
+    open.seconds = Math.max(0, Math.round((Date.parse(end) - Date.parse(open.start)) / 1000));
+    visits.push(open);
+    open = null;
+  };
+  const docs = new Map<string, PersonActivity["documents"][number]>();
+  for (const e of events) {
+    if (e.action === "auth.signin") {
+      if (open) close((open as Visit).end, "idle");
+      open = { start: e.at, end: e.at, seconds: 0, ended: "ongoing", documents: 0, opened: new Set() };
+      continue;
+    }
+    if (open) {
+      const current: Visit = open;
+      // A visit long gone quiet is over, even if no sign-in followed it.
+      if (Date.parse(e.at) - Date.parse(current.end) > VISIT_IDLE_MS) close(current.end, "idle");
+      else current.end = e.at;
+    }
+    if (e.action === "auth.signout") {
+      close(e.at, "signout");
+      continue;
+    }
+    if (e.target_type !== "document" || !["document.opened", "document.downloaded", "document.read"].includes(e.action)) continue;
+    const doc = docs.get(e.target_id) ?? { id: e.target_id, name: e.target, opens: 0, downloads: 0, seconds: 0, lastAt: e.at };
+    if (e.action === "document.opened") doc.opens++;
+    if (e.action === "document.downloaded") doc.downloads++;
+    if (e.action === "document.read") {
+      const seconds = parse<{ seconds?: unknown }>(e.detail, {}).seconds;
+      if (typeof seconds === "number" && Number.isFinite(seconds)) doc.seconds += Math.max(0, seconds);
+    }
+    doc.lastAt = e.at;
+    docs.set(doc.id, doc);
+    if (open) (open as Visit).opened.add(doc.id);
+  }
+  if (open) close((open as Visit).end, ctx.now - Date.parse((open as Visit).end) > VISIT_IDLE_MS ? "idle" : "ongoing");
+  const all = visits.map(({ opened, ...v }) => ({ ...v, documents: opened.size }));
+  const documents = [...docs.values()].sort((a, b) => b.seconds - a.seconds || b.opens - a.opens || b.lastAt.localeCompare(a.lastAt));
+  return {
+    visits: all.reverse().slice(0, 20),
+    roomSeconds: all.reduce((sum, v) => sum + v.seconds, 0),
+    readSeconds: documents.reduce((sum, d) => sum + d.seconds, 0),
+    documents,
+  };
 }
 
 /** Changes the owner's note on a person, or blocks them: a blocked person is signed out everywhere and can neither sign in nor apply. */

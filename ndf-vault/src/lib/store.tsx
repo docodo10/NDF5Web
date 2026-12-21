@@ -253,7 +253,10 @@ export function useVault(): VaultContext {
  * so does the guest's room, where there is no vault, so that the same viewer
  * shows a document to its owner and to a guest.
  */
-export type ViewerVault = Pick<VaultContext, "preview" | "files" | "folders" | "readOriginal" | "watermark" | "personalMark" | "profile" | "openPreview" | "closePreview" | "downloadFile" | "navigate" | "reportCapture">;
+export type ViewerVault = Pick<VaultContext, "preview" | "files" | "folders" | "readOriginal" | "watermark" | "personalMark" | "profile" | "openPreview" | "closePreview" | "downloadFile" | "navigate" | "reportCapture"> & {
+  /** True in the guest's room: every download there is already a copy marked with the guest's name, so no separate "with watermark" choice is offered. */
+  marksCopies?: boolean;
+};
 
 const ViewerCtx = createContext<ViewerVault | null>(null);
 

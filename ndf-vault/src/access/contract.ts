@@ -649,6 +649,18 @@ export interface Person {
   applications: number;
 }
 
+/** One person's time in the room, worked out from the log. */
+export interface PersonActivity {
+  /** Their visits, newest first (the last 20): from a sign-in to its sign-out, or to the last thing they did. */
+  visits: { start: Iso; end: Iso; seconds: number; ended: "signout" | "idle" | "ongoing"; documents: number }[];
+  /** Every visit added up, in seconds. */
+  roomSeconds: number;
+  /** Time with a document in front of them, all documents together, in seconds. */
+  readSeconds: number;
+  /** Each document they opened, the most read first. `seconds` counts only what their page reported. */
+  documents: { id: string; name: string; opens: number; downloads: number; seconds: number; lastAt: Iso }[];
+}
+
 /* --------------------------------------------------------------------- Mail */
 
 export interface MailItem {
