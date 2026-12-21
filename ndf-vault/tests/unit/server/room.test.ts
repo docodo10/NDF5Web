@@ -274,7 +274,7 @@ describe("questions", () => {
     await w.call("POST", "/api/portal/questions", { subject: "Mine", body: "My question." }, { token });
     await w.approved("other@studio.test");
     const other = await w.signIn("other@studio.test");
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token: other.token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token: other.token });
     expect((await roomOf(w, other.token)).questions).toEqual([]);
     expect((await w.call<RoomQuestion[]>("GET", "/api/admin/questions", undefined, { token: await w.owner() })).body).toHaveLength(1);
   });

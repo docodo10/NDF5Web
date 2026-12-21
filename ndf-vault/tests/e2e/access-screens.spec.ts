@@ -41,6 +41,7 @@ test.describe("license keys", () => {
     await page.fill("#redeem-code", await mailCode(page, "robin.vale@orchardmedia.test"));
     await page.locator("#redeem-code-submit").click();
     await page.locator("#agree-terms").check();
+    await page.locator("#agree-nda").check();
     await page.locator("#agree-continue").click();
     await expect(page.getByRole("heading", { name: "Welcome, Robin Vale" })).toBeVisible();
     // From inside the room there is a way back to the site: the mark, and a line of the account menu. Both open it beside the room.

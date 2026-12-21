@@ -312,6 +312,16 @@ describe("license keys", () => {
     expect((await w.call("POST", "/api/auth/redeem", { key, email: "c@x.test", name: "Person C" })).body).toMatchObject({ error: "key_invalid" });
   });
 
+  it("is not redeemed with a throwaway address, and stays free for a real one", async () => {
+    const w = await world();
+    const [key] = (await issue(w, { mode: "key", typeId: "type_guest" })).body.keys;
+    const throwaway = await w.call("POST", "/api/auth/redeem", { key, email: "a@euploading.com", name: "Person A" });
+    expect(throwaway.status).toBe(400);
+    expect(throwaway.body).toMatchObject({ error: "invalid", fields: { email: "disposable" } });
+    expect(await w.mailCount("a@euploading.com")).toBe(0);
+    expect((await w.call("POST", "/api/auth/redeem", { key, email: "a@x.test", name: "Person A" })).status).toBe(200);
+  });
+
   it("refuses a key that does not exist, was withdrawn or is past its deadline, always in the same words", async () => {
     const w = await world();
     const made = (await issue(w, { mode: "key", typeId: "type_guest", count: 2 })).body;
@@ -368,7 +378,7 @@ describe("devices", () => {
     const first = await w.signIn(GUEST);
     w.advance(MINUTE);
     const second = await w.signIn(GUEST);
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token: second.token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token: second.token });
     const list = (await w.call<{ id: string; current: boolean; label: string }[]>("GET", "/api/portal/devices", undefined, { token: second.token })).body;
     expect(list.map((d) => [d.current, d.label])).toEqual([[true, "Chrome · Windows"], [false, "Chrome · Windows"]]);
     // What names a device to its owner is not what identifies the session to the server.
@@ -412,7 +422,7 @@ describe("agreements", () => {
     const w = await world();
     await w.approved(GUEST, "type_guest");
     const { token } = await w.signIn(GUEST);
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token });
     expect((await w.call("GET", "/api/portal/room", undefined, { token })).status).toBe(200);
     await settings(w, (s) => {
       s.agreements.terms = { version: "2027-01", title: { en: "Terms of access", fr: "" }, text: { en: "The real terms.", fr: "" } };

@@ -413,6 +413,7 @@ test.describe("through the screens, on a real server", () => {
     await guest.fill("#signin-code", await mailedCode(request, GUEST.email));
     await guest.locator("#signin-code-submit").click();
     await guest.locator("#agree-terms").check();
+    await guest.locator("#agree-nda").check();
     await guest.locator("#agree-continue").click();
     await expect(guest.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
     // A guest's page holds nothing of the owner's vault.

@@ -44,7 +44,7 @@ const LEVELS = localized({ l1: ["Niveau 1 · Invité", "Level 1 · Guest"], l2: 
 export const levelLabel = (level: Level | number): string => (level === 3 ? LEVELS.l3 : level === 2 ? LEVELS.l2 : LEVELS.l1);
 
 const LEVEL_HINTS = localized({
-  l1: ["Présentation générale. Conditions d’accès à accepter.", "General presentation. Terms of access to accept."],
+  l1: ["Présentation générale. Une entente de confidentialité s’applique.", "General presentation. A confidentiality agreement applies."],
   l2: ["Documents d’affaires. Une entente de confidentialité s’applique.", "Business documents. A confidentiality agreement applies."],
   l3: ["Tout ce qui est publié, pour une contrepartie précise.", "Everything published, for one counterparty."],
 });
@@ -198,6 +198,11 @@ export function fieldProblem(problem: string | undefined): string {
       return t("Ce texte est trop court.", "This text is too short.");
     case "email":
       return t("Cette adresse courriel n’est pas valide.", "This email address is not valid.");
+    case "disposable":
+      return t(
+        "Les adresses courriel temporaires ne sont pas acceptées. Utilisez votre adresse professionnelle ou personnelle.",
+        "Temporary email addresses are not accepted. Please use your work or personal address.",
+      );
     case "choice":
       return t("Choisissez une des options proposées.", "Choose one of the options offered.");
     case "number":

@@ -19,6 +19,7 @@ import * as admin from "./admin";
 import { assessNow } from "./analysis";
 import * as applications from "./applications";
 import * as auth from "./auth";
+import { isDisposable } from "./disposable";
 import * as licenses from "./licenses";
 import { listLog, trimLog, verifyLog } from "./log";
 import * as room from "./room";
@@ -115,6 +116,7 @@ route("POST", "/api/auth/redeem", "public", async (ctx): Promise<Challenge> => {
   const name = personName(check.text(ctx.body, "name", { max: LIMITS.name, min: 2, required: true }));
   const company = check.text(ctx.body, "company", { max: LIMITS.company });
   const key = check.text(ctx.body, "key", { max: 60, required: true });
+  if (email && isDisposable(email)) check.fail("email", "disposable");
   if (!check.ok) throw refuse.invalid(check.fields);
   const license = await licenses.licenseForKey(ctx, key);
   const person = await auth.findPerson(ctx, email);

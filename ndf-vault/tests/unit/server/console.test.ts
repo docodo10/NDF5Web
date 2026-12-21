@@ -314,7 +314,7 @@ describe("what the owner sees of the whole room", () => {
     w.advance(8 * DAY);
     await w.approved(GUEST);
     const guest = await w.signIn(GUEST);
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token: guest.token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token: guest.token });
     await w.call("POST", "/api/portal/questions", { subject: "Hello", body: "Anyone there?" }, { token: guest.token });
     for (let i = 0; i < 6; i++) {
       const start = await w.call<{ challengeId: string }>("POST", "/api/auth/start", { email: GUEST }, { ip: `10.5.0.${i}` });
@@ -338,7 +338,7 @@ describe("what the owner sees of the whole room", () => {
     for (const [email, docs] of [["keen@studio.test", ["a", "b", "a"]], ["casual@studio.test", ["a"]]] as const) {
       await w.approved(email);
       const guest = await w.signIn(email);
-      await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token: guest.token });
+      await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token: guest.token });
       for (const id of docs) await w.call("GET", `/api/portal/documents/${id}/content`, undefined, { token: guest.token });
     }
     const o = await overview(w);

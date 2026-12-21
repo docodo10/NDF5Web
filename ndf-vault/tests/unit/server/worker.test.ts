@@ -132,7 +132,7 @@ describe("the Worker", () => {
     const signin = await visitor.call("POST", "/api/auth/start", { email });
     const session = await visitor.call("POST", "/api/auth/verify", { challengeId: signin.body.challengeId, code: codeFor(email) });
     expect(session.body.me).toMatchObject({ role: "guest", stage: "agreements", license: { level: 1, status: "active" } });
-    await visitor.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } });
+    await visitor.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } });
 
     // A document goes to R2, checked against its fingerprint by R2 itself, and comes back to the guest.
     const bytes = new TextEncoder().encode("the saga overview").buffer as ArrayBuffer;
