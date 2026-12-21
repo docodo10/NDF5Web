@@ -44,7 +44,7 @@ const LEVELS = localized({ l1: ["Niveau 1 · Invité", "Level 1 · Guest"], l2: 
 export const levelLabel = (level: Level | number): string => (level === 3 ? LEVELS.l3 : level === 2 ? LEVELS.l2 : LEVELS.l1);
 
 const LEVEL_HINTS = localized({
-  l1: ["Présentation générale. Conditions d’accès à accepter.", "General presentation. Terms of access to accept."],
+  l1: ["Présentation générale. Une entente de confidentialité s’applique.", "General presentation. A confidentiality agreement applies."],
   l2: ["Documents d’affaires. Une entente de confidentialité s’applique.", "Business documents. A confidentiality agreement applies."],
   l3: ["Tout ce qui est publié, pour une contrepartie précise.", "Everything published, for one counterparty."],
 });

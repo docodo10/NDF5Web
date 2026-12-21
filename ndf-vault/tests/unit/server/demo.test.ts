@@ -94,7 +94,7 @@ describe("the demonstration inside the page", () => {
     await backend.owner.admin.licenses.issue({ mode: "email", typeId: "type_guest", email: FORM.email, notify: false });
     const start = await backend.visitor.auth.start(FORM.email, "en");
     await backend.visitor.auth.verify(start.challengeId, await code(FORM.email));
-    await backend.visitor.portal.accept({ terms: "sample" });
+    await backend.visitor.portal.accept({ terms: "sample", nda: "sample" });
     const room = await backend.visitor.portal.room();
     expect(room.documents.map((d) => [d.name, d.protection])).toEqual([["Option", "view"]]);
     const opened = await backend.visitor.portal.content("f-1");

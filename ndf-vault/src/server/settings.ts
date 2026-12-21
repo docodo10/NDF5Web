@@ -102,7 +102,7 @@ export function defaultSettings(): AccessSettings {
 export function defaultLicenseTypes(): LicenseType[] {
   const common = { folders: ["*"], allowDownload: false, maxDevices: 2, requireTerms: true, idleMinutes: 60, starts: "activation" as const, activateWithinDays: 30, archived: false };
   return [
-    { ...common, id: "type_guest", name: bi("Invité", "Guest"), description: bi("Présentation générale. Consultation seule, 14 jours.", "General presentation. View only, 14 days."), level: 1, protection: "view", requireNda: false, durationDays: 14, sort: 1 },
+    { ...common, id: "type_guest", name: bi("Invité", "Guest"), description: bi("Présentation générale, sous entente de confidentialité. Consultation seule, 14 jours.", "General presentation, under a confidentiality agreement. View only, 14 days."), level: 1, protection: "view", requireNda: true, durationDays: 14, sort: 1 },
     { ...common, id: "type_business", name: bi("Affaires", "Business"), description: bi("Documents d’affaires, sous entente de confidentialité. 30 jours.", "Business documents, under a confidentiality agreement. 30 days."), level: 2, protection: "view", requireNda: true, durationDays: 30, sort: 2 },
     { ...common, id: "type_deal", name: bi("Salle de négociation", "Deal room"), description: bi("Tout ce qui est publié, en haute protection. 90 jours.", "Everything published, under high protection. 90 days."), level: 3, protection: "high", requireNda: true, maxDevices: 1, durationDays: 90, sort: 3 },
   ];

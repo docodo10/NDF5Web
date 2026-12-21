@@ -29,7 +29,7 @@ async function setUp(): Promise<{ w: World; token: string }> {
   await w.call("PUT", "/api/admin/folders", { folders: FOLDERS }, { token: await w.owner() });
   await w.approved(GUEST, "type_guest");
   const { token } = await w.signIn(GUEST);
-  expect((await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token })).status).toBe(200);
+  expect((await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token })).status).toBe(200);
   return { w, token };
 }
 

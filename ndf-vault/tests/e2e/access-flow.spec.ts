@@ -104,9 +104,11 @@ test("a stranger asks, the owner approves, the guest reads, the owner withdraws"
   // Before anything: the terms and the confidentiality agreement.
   await expect(page.locator("[data-agreement=terms]")).toBeVisible();
   await expect(page.locator("#agree-continue")).toBeDisabled();
-  // Each text the license asks for is accepted on its own; this type of license asks for the terms.
+  // Each text the license asks for is accepted on its own: even the first level asks for both.
+  await expect(page.locator("[data-agreement=nda]")).toBeVisible();
   await page.locator("#agree-terms").check();
-  await expect(page.locator("[data-agreement=nda]")).toHaveCount(0);
+  await expect(page.locator("#agree-continue")).toBeDisabled();
+  await page.locator("#agree-nda").check();
   await page.locator("#agree-continue").click();
   // The room: what the license covers, and nothing of the rest.
   await expect(page.getByRole("heading", { name: `Welcome, ${GUEST.name}` })).toBeVisible();

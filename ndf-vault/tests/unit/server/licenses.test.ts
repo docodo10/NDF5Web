@@ -378,7 +378,7 @@ describe("devices", () => {
     const first = await w.signIn(GUEST);
     w.advance(MINUTE);
     const second = await w.signIn(GUEST);
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token: second.token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token: second.token });
     const list = (await w.call<{ id: string; current: boolean; label: string }[]>("GET", "/api/portal/devices", undefined, { token: second.token })).body;
     expect(list.map((d) => [d.current, d.label])).toEqual([[true, "Chrome · Windows"], [false, "Chrome · Windows"]]);
     // What names a device to its owner is not what identifies the session to the server.
@@ -422,7 +422,7 @@ describe("agreements", () => {
     const w = await world();
     await w.approved(GUEST, "type_guest");
     const { token } = await w.signIn(GUEST);
-    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token });
+    await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token });
     expect((await w.call("GET", "/api/portal/room", undefined, { token })).status).toBe(200);
     await settings(w, (s) => {
       s.agreements.terms = { version: "2027-01", title: { en: "Terms of access", fr: "" }, text: { en: "The real terms.", fr: "" } };

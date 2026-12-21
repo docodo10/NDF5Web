@@ -22,7 +22,7 @@ async function secure(w: World, change: (s: AccessSettings["security"]) => void)
 async function guestIn(w: World, options: { country?: string } = {}): Promise<string> {
   await w.approved(GUEST);
   const { token } = await w.signIn(GUEST, options);
-  await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample" } }, { token, ...options });
+  await w.call("POST", "/api/portal/agreements", { versions: { terms: "sample", nda: "sample" } }, { token, ...options });
   return token;
 }
 
