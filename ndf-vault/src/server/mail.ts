@@ -206,7 +206,7 @@ export function renderMail(kind: MailKind, lang: Lang, data: MailData, settings:
   const html =
     `<div style="margin:0;padding:24px 12px;background:#F4F4F5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">` +
     `<div style="max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #E4E4E7;background:#ffffff">` +
-    `<div style="background:#0B0806;padding:18px 28px;border-bottom:2px solid #C5A065"><span style="color:#E11D2E;font-weight:800;font-size:15px;letter-spacing:0.02em">NDF5</span><span style="color:#6b6257;padding:0 10px">|</span><span style="color:#ffffff;font-weight:600;font-size:12px;letter-spacing:0.2em">${tr(lang, "COFFRE", "VAULT")}</span></div>` +
+    `<div style="background:#0B0806;padding:18px 28px;border-bottom:2px solid #C5A065"><span style="color:#F00014;font-weight:800;font-size:15px;letter-spacing:0.02em">NDF5</span><span style="color:#6b6257;padding:0 10px">|</span><span style="color:#ffffff;font-weight:600;font-size:12px;letter-spacing:0.2em">${tr(lang, "COFFRE", "VAULT")}</span></div>` +
     `<div style="padding:28px;font-size:15px;line-height:23px;color:#0a0a0a">` +
     [greeting, intro].filter(Boolean).map(paragraph).join("") +
     parts.lines
