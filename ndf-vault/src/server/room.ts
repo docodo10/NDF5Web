@@ -8,7 +8,7 @@
  * written to the log with a code that the reader's page prints in the
  * watermark, so that a photograph of the screen leads back to one opening.
  */
-import type { AdminDocument, DocKind, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
+import type { AdminDocument, DocKind, DownloadedCopy, Level, PortalRoom, Protection, PublishInput, RoomDocument, RoomFolder, RoomQuestion } from "../access/contract";
 import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "../access/contract";
 import { asLang, Check, isRecord, parse } from "./check";
 import { byIds, HttpError, limit, link, logEvent, personLabel, readNote, refuse, sendMail, tally, writeNote, type Ctx } from "./core";
@@ -32,6 +32,9 @@ export interface PdfVersion {
   sha256: string;
   at: string;
 }
+/** Set when the owner wants guests' copies of a document burned into pictures with a hidden mark, rather than kept as text. */
+const copiesNote = (id: string) => `copies:${id}`;
+const burnedCopies = async (ctx: Ctx, id: string) => (await readNote<string | null>(ctx.db, copiesNote(id), null)) === "burned";
 const pdfVersionOf = (ctx: Ctx, id: string) => readNote<PdfVersion | null>(ctx.db, pdfNote(id), null);
 
 /** Forgets a document's PDF version: its Word file changed, or it left the room. */
@@ -138,7 +141,8 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
   const blob = asPdf ?? (await ctx.deps.blobs.get(blobKey(doc.id)));
   if (!blob) throw new HttpError(404, "unavailable", "the document's content is missing");
   const code = openingCode();
-  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number, ...(download && doc.kind === "docx" && { as: asPdf ? "owner_pdf" : "pdf" }) } });
+  const burned = download && (await burnedCopies(ctx, doc.id));
+  await logEvent(ctx, { action: download ? "document.downloaded" : "document.opened", target, detail: { code, license: license.number, ...(download && doc.kind === "docx" && { as: asPdf ? "owner_pdf" : "pdf" }), ...(burned && { burned: true }) } });
   await ctx.db.update("documents", { id: doc.id }, { opens: { add: 1 }, last_opened_at: ctx.iso });
   const settings = await ctx.settings();
   if ((await tally(ctx, `opens:${license.id}`, 3600)) === settings.security.alertOpensPerHour) {
@@ -156,6 +160,7 @@ export async function openDocument(ctx: Ctx): Promise<Response> {
       "content-security-policy": "sandbox; default-src 'none'",
       "cross-origin-resource-policy": "same-origin",
       "x-opening-code": code,
+      ...(burned && { "x-copy-burned": "1" }),
     },
   });
 }
@@ -362,6 +367,7 @@ export async function unpublishDocument(ctx: Ctx): Promise<{ ok: true }> {
   await ctx.db.remove("documents", { id: doc.id });
   await ctx.deps.blobs.remove(blobKey(doc.id));
   await dropPdfVersion(ctx, doc.id);
+  await ctx.db.remove("settings", { key: copiesNote(doc.id) });
   await logEvent(ctx, { action: "document.unpublished", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` } });
   return { ok: true };
 }
@@ -396,6 +402,20 @@ export async function storePdfVersion(ctx: Ctx): Promise<{ pdfVersion: { size: n
   return { pdfVersion: { size: length, at: ctx.iso } };
 }
 
+/** Whether guests' copies of a document are burned into pictures with a hidden mark (true) or keep their text (false, the default). */
+export async function setCopies(ctx: Ctx): Promise<{ burnedCopies: boolean }> {
+  const doc = await ctx.db.get("documents", { id: ctx.params.id });
+  if (!doc) throw refuse.notFound();
+  const check = new Check();
+  const burned = check.bool(ctx.body, "burned");
+  if (!check.ok) throw refuse.invalid(check.fields);
+  if (burned === (await burnedCopies(ctx, doc.id))) return { burnedCopies: burned };
+  if (burned) await writeNote(ctx.db, copiesNote(doc.id), "burned", ctx.iso);
+  else await ctx.db.remove("settings", { key: copiesNote(doc.id) });
+  await logEvent(ctx, { action: "document.copies_changed", target: { type: "document", id: doc.id, label: `${doc.name}.${doc.ext}` }, detail: { burned } });
+  return { burnedCopies: burned };
+}
+
 export async function removePdfVersion(ctx: Ctx): Promise<{ ok: true }> {
   const doc = await ctx.db.get("documents", { id: ctx.params.id });
   if (!doc) throw refuse.notFound();
@@ -405,15 +425,32 @@ export async function removePdfVersion(ctx: Ctx): Promise<{ ok: true }> {
 
 const pdfVersionView = (v: PdfVersion | null | undefined) => (v ? { size: v.size, at: v.at } : null);
 
+/**
+ * Every copy guests have downloaded, with its number: what a leaked page is
+ * compared with to find whose copy it was. Newest first.
+ */
+export async function listDownloads(ctx: Ctx): Promise<{ downloads: DownloadedCopy[] }> {
+  const events = await ctx.db.find("events", { action: "document.downloaded" }, { orderBy: [["seq", "desc"]], limit: 20_000 });
+  const people = new Map((await byIds(ctx.db, "people", events.map((e) => e.actor_id))).map((p) => [p.id, p]));
+  const downloads: DownloadedCopy[] = [];
+  for (const e of events) {
+    const code = parse<{ code?: unknown }>(e.detail, {}).code;
+    if (typeof code !== "string" || !code) continue;
+    const person = people.get(e.actor_id);
+    downloads.push({ code, at: e.at, documentId: e.target_id, document: e.target, personId: e.actor_id, name: person?.name ?? e.actor, email: person?.email ?? "", company: person?.company ?? "" });
+  }
+  return { downloads };
+}
+
 export async function listDocuments(ctx: Ctx): Promise<{ documents: AdminDocument[]; folders: RoomFolder[] }> {
   const rows = await ctx.db.find("documents", {}, { orderBy: [["name", "asc"]] });
-  const versions = new Map<string, PdfVersion | null>();
-  const keys = rows.filter((r) => r.kind === "docx").map((r) => pdfNote(r.id));
-  for (let i = 0; i < keys.length; i += MAX_BOUND) for (const n of await ctx.db.find("settings", { key: { in: keys.slice(i, i + MAX_BOUND) } })) versions.set(n.key, parse<PdfVersion | null>(n.value, null));
+  const notes = new Map<string, string>();
+  const keys = rows.flatMap((r) => [copiesNote(r.id), ...(r.kind === "docx" ? [pdfNote(r.id)] : [])]);
+  for (let i = 0; i < keys.length; i += MAX_BOUND) for (const n of await ctx.db.find("settings", { key: { in: keys.slice(i, i + MAX_BOUND) } })) notes.set(n.key, n.value);
   // How many different people opened each one, counted by the database from the log: the entries themselves stay there.
   const readers = new Map((await ctx.db.group("events", "target_id", { action: { in: OPENINGS } }, { distinct: "actor_id" })).map((g) => [g.key, g.distinct]));
   return {
-    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1, pdfVersion: pdfVersionView(versions.get(pdfNote(r.id))) })),
+    documents: rows.map((r) => ({ ...documentView(r), opens: r.opens, lastOpenedAt: r.last_opened_at, readers: readers.get(r.id) ?? 0, stored: r.stored === 1, pdfVersion: pdfVersionView(parse<PdfVersion | null>(notes.get(pdfNote(r.id)), null)), burnedCopies: parse<string | null>(notes.get(copiesNote(r.id)), null) === "burned" })),
     folders: (await ctx.db.find("folders", {}, { orderBy: [["sort", "asc"]] })).map(folderView),
   };
 }

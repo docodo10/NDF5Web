@@ -162,6 +162,36 @@ describe("what a license opens", () => {
     expect((await w.db.find("events", { action: { in: ["document.downloaded", "document.download_refused"] } })).map((e) => e.action).sort()).toEqual(["document.download_refused", "document.downloaded"]);
   });
 
+  it("lets the owner have a document's copies burned into the page, and lists every copy downloaded with its number", async () => {
+    const { w, token } = await setUp("type_guest", { protection: "standard", allowDownload: true });
+    const owner = await w.owner();
+    await publish(w, "script", { name: "Script", ext: "pdf", kind: "pdf", mime: "application/pdf" }, "%PDF-1.7 script");
+    // By default, copies stay text: nothing tells the guest's page otherwise.
+    const first = await open(w, token, "script", "?download=1");
+    expect(first.headers.get("x-copy-burned")).toBeNull();
+    expect((await w.call("PUT", "/api/admin/documents/script/copies", { burned: true }, { token })).status).toBe(403);
+    expect((await w.call("PUT", "/api/admin/documents/script/copies", { burned: "yes" }, { token: owner })).status).toBe(400);
+    expect((await w.call("PUT", "/api/admin/documents/script/copies", { burned: true }, { token: owner })).body).toEqual({ burnedCopies: true });
+    const listed = async () => (await w.call<{ documents: AdminDocument[] }>("GET", "/api/admin/documents", undefined, { token: owner })).body.documents[0];
+    expect((await listed()).burnedCopies).toBe(true);
+    const second = await open(w, token, "script", "?download=1");
+    expect(second.headers.get("x-copy-burned")).toBe("1");
+    // Reading on screen is not a copy: nothing to say there.
+    expect((await open(w, token, "script")).headers.get("x-copy-burned")).toBeNull();
+    await w.call("PUT", "/api/admin/documents/script/copies", { burned: false }, { token: owner });
+    expect((await listed()).burnedCopies).toBe(false);
+    expect((await w.db.find("events", { action: "document.copies_changed" })).map((e) => JSON.parse(e.detail).burned)).toEqual([true, false]);
+    // Every copy downloaded, newest first, with the number printed and hidden in it, and whose it is.
+    const downloads = (await w.call<{ downloads: { code: string; document: string; name: string; email: string }[] }>("GET", "/api/admin/downloads", undefined, { token: owner })).body.downloads;
+    expect(downloads.map((d) => d.code)).toEqual([second.headers.get("x-opening-code"), first.headers.get("x-opening-code")]);
+    expect(downloads[0]).toMatchObject({ document: "Script.pdf", email: GUEST });
+    expect((await w.call("GET", "/api/admin/downloads", undefined, { token })).status).toBe(403);
+    // Gone with the document.
+    await w.call("PUT", "/api/admin/documents/script/copies", { burned: true }, { token: owner });
+    await w.call("DELETE", "/api/admin/documents/script", undefined, { token: owner });
+    expect(await w.db.get("settings", { key: "copies:script" })).toBeNull();
+  });
+
   it("gives a Word document's PDF version to whoever downloads it, and forgets it when the Word file changes", async () => {
     const { w, token } = await setUp("type_guest", { protection: "standard", allowDownload: true });
     const owner = await w.owner();

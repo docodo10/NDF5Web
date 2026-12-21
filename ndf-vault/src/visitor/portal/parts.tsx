@@ -304,6 +304,11 @@ function DocumentRow({ doc, listIds, showFolder }: { doc: RoomDocument; listIds:
               {t(`Mis à jour le ${formatDay(doc.updatedAt)}`, `Updated ${formatDay(doc.updatedAt)}`)}
             </time>
           </span>
+          {downloading && docs.preparing && (
+            <span data-preparing role="status" className="block font-medium text-ink">
+              {t(`Préparation de votre copie à votre nom… page ${docs.preparing.done} sur ${docs.preparing.total}`, `Preparing your copy with your name… page ${docs.preparing.done} of ${docs.preparing.total}`)}
+            </span>
+          )}
           {/* On a phone there is no "Open" button to say it: the line under the name does. */}
           {opening && (
             <span aria-hidden className="font-medium text-ink sm:hidden">

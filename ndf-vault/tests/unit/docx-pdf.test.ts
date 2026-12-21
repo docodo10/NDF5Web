@@ -50,7 +50,7 @@ describe("a Word document set as a PDF", () => {
   });
 
   it("reads a Word file, and refuses what is not one", async () => {
-    const file = new Blob([docx(`${para("Dear partners.")}${table([["A", "B"]])}`)]);
+    const file = new Blob([new Uint8Array(docx(`${para("Dear partners.")}${table([["A", "B"]])}`))]);
     const pdf = await docxToPdf(file, "…");
     expect(pdf.type).toBe("application/pdf");
     expect((await drawn(await pdf.arrayBuffer()))[0]).toEqual(["Dear partners.", "A", "B", "1 / 1"]);
@@ -58,7 +58,7 @@ describe("a Word document set as a PDF", () => {
   });
 
   it("takes the guest's name across every page once stamped", async () => {
-    const pdf = await docxToPdf(new Blob([docx(para("Dear partners."))]), "…");
+    const pdf = await docxToPdf(new Blob([new Uint8Array(docx(para("Dear partners.")))]), "…");
     const mark = copyMark({ name: "Avery Chen", company: "Northlight", email: "avery@northlight.test" }, "7K2M-Q4XD", new Date("2026-12-21T15:00:00Z"));
     const pages = await drawn(await (await stampPdf(pdf, mark.detail, mark)).arrayBuffer());
     expect(pages[0]).toEqual(expect.arrayContaining(["Dear partners.", "AVERY CHEN", "NORTHLIGHT", expect.stringContaining("7K2M-Q4XD")]));

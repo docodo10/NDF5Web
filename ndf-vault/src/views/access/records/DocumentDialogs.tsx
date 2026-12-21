@@ -7,7 +7,7 @@
  */
 import { FileUp } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import type { AdminDocument, Level, Protection } from "@/access/contract";
+import type { AdminDocument, DownloadedCopy, Level, Protection } from "@/access/contract";
 import { Banner, ErrorNote, SELECT } from "@/components/access/kit";
 import { Field, ModalShell, Note } from "@/components/dialog-kit";
 import { SearchField } from "@/components/files/Explorer";
@@ -16,6 +16,8 @@ import { Button } from "@/components/ui";
 import { useAct, useOwnerApi } from "@/lib/access/provider";
 import { formatInstant, levelHint, levelLabel, ROOM_PROTECTION } from "@/lib/access/texts";
 import { sha256Hex } from "@/lib/crypto";
+import { bestMatch, type PageReading } from "@/lib/trace-mark";
+import { readFoundCopy } from "@/lib/trace-read";
 import { count, formatSize, fullName } from "@/lib/format";
 import { localized, t } from "@/lib/i18n";
 import { fold } from "@/lib/search";
@@ -123,20 +125,34 @@ export function LevelDialog({ doc, vaultFile, onClose, reload }: { doc: AdminDoc
 }
 
 /**
- * The PDF a guest receives when they download a Word document. A Word file
- * that leaves the room keeps a watermark anyone can delete, so it always
- * leaves as a PDF with the guest's name on every page: the one the owner
- * saved from Word when they give it here, which keeps the pictures, headers
- * and layout; otherwise one the Vault sets from the text.
+ * What a guest receives when they download a PDF or a Word document. Every
+ * copy carries their name and its copy number on every page. By default it
+ * stays a text PDF: sharp, light, quick to print. For a document that needs
+ * more, the owner can have the pages burned into pictures, with nothing left
+ * to select and delete, each carrying the copy's hidden mark. A Word document always
+ * leaves as a PDF: the one the owner saved from Word when they give it here,
+ * which keeps the pictures, headers and layout; otherwise one the Vault sets
+ * from the text.
  */
-export function PdfVersionDialog({ doc, onClose, reload }: { doc: AdminDocument; onClose: () => void; reload: () => void }) {
+export function CopiesDialog({ doc, onClose, reload }: { doc: AdminDocument; onClose: () => void; reload: () => void }) {
   const api = useOwnerApi();
   const { notify } = useVault();
   const act = useAct();
   const input = useRef<HTMLInputElement>(null);
   const [wrongType, setWrongType] = useState(false);
+  const [burned, setBurned] = useState(doc.burnedCopies === true);
   const name = fullName(doc);
+  const word = doc.kind === "docx";
   const version = doc.pdfVersion ?? null;
+
+  const choose = async (next: boolean) => {
+    if (next === burned || act.busy) return;
+    const done = await act.run(() => api.admin.documents.setCopies(doc.id, next));
+    if (!done) return;
+    setBurned(done.burnedCopies);
+    reload();
+    notify(done.burnedCopies ? t(`${name} : copies gravées dans la page`, `${name}: copies burned into the page`) : t(`${name} : copies en texte`, `${name}: copies as text`));
+  };
 
   const attach = async (file: File) => {
     setWrongType(false);
@@ -157,74 +173,218 @@ export function PdfVersionDialog({ doc, onClose, reload }: { doc: AdminDocument;
     onClose();
   };
 
+  const option = (value: boolean, title: string, says: string) => (
+    <label className={`flex cursor-pointer gap-3 rounded-[10px] border px-3.5 py-3 ${burned === value ? "border-ink" : "border-line hover:border-neutral-300"}`}>
+      <input type="radio" name="copies" className="mt-0.5 accent-[#111]" checked={burned === value} disabled={act.busy} onChange={() => void choose(value)} data-copies={value ? "burned" : "text"} />
+      <span>
+        <span className="block text-[13.5px] font-medium text-ink">{title}</span>
+        <span className="mt-0.5 block text-[12.5px] leading-relaxed text-neutral-500">{says}</span>
+      </span>
+    </label>
+  );
+
   return (
     <ModalShell
-      title={t("Version PDF", "PDF version")}
+      title={t("Copies des invités", "Guests’ copies")}
       description={name}
-      width={500}
+      width={520}
       onClose={onClose}
       footer={
         <>
-          {version && (
+          {word && version && (
             <Button data-pdf-remove disabled={act.busy} onClick={() => void remove()} className="mr-auto">
               {t("Retirer la version PDF", "Remove the PDF version")}
             </Button>
           )}
           <Button onClick={onClose}>{t("Fermer", "Close")}</Button>
-          <Button variant="primary" icon={FileUp} data-pdf-choose disabled={act.busy} onClick={() => input.current?.click()}>
-            {version ? t("Remplacer…", "Replace…") : t("Choisir le PDF…", "Choose the PDF…")}
+          {word && (
+            <Button variant="primary" icon={FileUp} data-pdf-choose disabled={act.busy} onClick={() => input.current?.click()}>
+              {version ? t("Remplacer la version PDF…", "Replace the PDF version…") : t("Joindre la version PDF…", "Attach the PDF version…")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div data-copies-dialog={doc.id} data-pdf-version={version ? "attached" : "none"} data-burned={burned ? "yes" : "no"}>
+        <p className="text-[13.5px] leading-relaxed text-ink">
+          {t(
+            "Chaque copie qu’un invité télécharge porte son nom sur chaque page, avec le numéro de copie que garde le journal.",
+            "Every copy a guest downloads carries their name on every page, with the copy number the log keeps.",
+          )}
+        </p>
+        <div className="mt-3 space-y-2" role="radiogroup" aria-label={t("Comment le nom est posé", "How the name is put on")}>
+          {option(
+            false,
+            t("PDF en texte (recommandé)", "Text PDF (recommended)"),
+            t(
+              "Net, léger, rapide à imprimer ; le texte se cherche et se copie. Le nom est posé par-dessus le texte : un éditeur de PDF comme Acrobat Pro peut l’effacer, et il n’y a pas de marque cachée.",
+              "Sharp, small, quick to print; the text can be searched and copied. The name is laid over the text: a PDF editor such as Acrobat Pro can erase it, and there is no hidden mark.",
+            ),
+          )}
+          {option(
+            true,
+            t("Gravé dans la page, avec marque cachée", "Burned into the page, with a hidden mark"),
+            t(
+              "Pour vos documents les plus sensibles. Chaque page devient une image : le nom en fait partie, rien ne se sélectionne ni ne s’efface, et une marque invisible propre à chaque copie permet de retrouver qui l’a téléchargée même si le nom est retouché. En échange, le texte ne se cherche plus, le fichier est bien plus lourd (environ 100 à 150 Ko par page, jusqu’à 20 Mo), il s’imprime plus lentement et un peu moins net.",
+              "For your most sensitive documents. Each page becomes a picture: the name is part of it, nothing can be selected or erased, and an invisible mark unique to each copy tells who downloaded it even if the name is retouched. In exchange, the text can no longer be searched, the file is much larger (about 100 to 150 KB a page, up to 20 MB), and it prints more slowly and a little less sharp.",
+            ),
+          )}
+        </div>
+        {word && (
+          <>
+            <h3 className="mt-5 text-[13.5px] font-semibold text-ink">{t("Version PDF", "PDF version")}</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-neutral-600">
+              {t("Un document Word sort toujours en PDF : dans un PDF, le filigrane ne s’enlève pas comme dans Word.", "A Word document always leaves as a PDF: in a PDF, the watermark cannot be removed the way it can in Word.")}
+            </p>
+            <div className="mt-2 rounded-[10px] border border-line px-3.5 py-3 text-[13px]" data-pdf-state>
+              {version ? (
+                <>
+                  <p className="font-medium text-ink">{t("Ils reçoivent votre version PDF", "They receive your PDF version")}</p>
+                  <p className="mt-0.5 text-neutral-500">
+                    {formatSize(version.size)} · {t(`jointe le ${formatInstant(version.at)}`, `attached ${formatInstant(version.at)}`)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-medium text-ink">{t("Ils reçoivent un PDF préparé par le Coffre", "They receive a PDF prepared by the Vault")}</p>
+                  <p className="mt-0.5 text-neutral-500">
+                    {t(
+                      "Le texte, les titres, le gras, les listes et les tableaux y sont ; les images, les en-têtes, les pieds de page et la mise en page exacte de Word n’y sont pas.",
+                      "It has the text, headings, bold, lists and tables; it does not have Word’s pictures, headers, footers or exact layout.",
+                    )}
+                  </p>
+                </>
+              )}
+            </div>
+            <Note>
+              {t(
+                "Pour que vos invités reçoivent le document tel que dans Word, enregistrez-le en PDF dans Word (Fichier, Enregistrer sous, PDF) et joignez ce PDF ici. Il est retiré tout seul quand vous publiez un nouveau contenu pour ce document.",
+                "For guests to receive the document as it looks in Word, save it as a PDF in Word (File, Save As, PDF) and attach that PDF here. It is removed on its own when you publish new content for this document.",
+              )}
+            </Note>
+            <input
+              ref={input}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              data-pdf-input
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void attach(file);
+              }}
+            />
+          </>
+        )}
+        {wrongType && (
+          <div className="mt-3">
+            <Banner tone="warn">{t("Ce fichier n’est pas un PDF. Choisissez le PDF enregistré depuis Word.", "This file is not a PDF. Choose the PDF saved from Word.")}</Banner>
+          </div>
+        )}
+        {act.error && (
+          <div className="mt-3">
+            <ErrorNote error={act.error} />
+          </div>
+        )}
+      </div>
+    </ModalShell>
+  );
+}
+
+type Traced = { state: "reading" } | { state: "unreadable" } | { state: "done"; found: DownloadedCopy | null; checked: number; pages: number; score: number };
+
+/**
+ * Finds whose copy a file found outside the room was. Its pages are compared,
+ * in this browser, with the hidden mark of every copy guests downloaded.
+ */
+export function TraceDialog({ onClose }: { onClose: () => void }) {
+  const api = useOwnerApi();
+  const act = useAct();
+  const input = useRef<HTMLInputElement>(null);
+  const [traced, setTraced] = useState<Traced | null>(null);
+  const [fileName, setFileName] = useState("");
+
+  const trace = async (file: File) => {
+    setFileName(file.name);
+    setTraced({ state: "reading" });
+    const list = await act.run(() => api.admin.documents.downloads());
+    if (!list) return setTraced(null);
+    let pages: PageReading[];
+    try {
+      pages = await readFoundCopy(file);
+    } catch {
+      return setTraced({ state: "unreadable" });
+    }
+    const byCode = new Map(list.downloads.map((d) => [d.code, d]));
+    const { code, scores } = bestMatch(pages, [...byCode.keys()]);
+    setTraced({ state: "done", found: code ? (byCode.get(code) ?? null) : null, checked: byCode.size, pages: pages.length, score: scores[0]?.score ?? 0 });
+  };
+
+  return (
+    <ModalShell
+      title={t("Retrouver une copie", "Trace a copy")}
+      width={520}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>{t("Fermer", "Close")}</Button>
+          <Button variant="primary" icon={FileUp} data-trace-choose disabled={traced?.state === "reading"} onClick={() => input.current?.click()}>
+            {traced ? t("Choisir un autre fichier…", "Choose another file…") : t("Choisir le fichier…", "Choose the file…")}
           </Button>
         </>
       }
     >
-      <div data-pdf-dialog={doc.id} data-pdf-version={version ? "attached" : "none"}>
+      <div data-trace-dialog data-trace={traced?.state === "done" ? (traced.found ? "found" : "none") : (traced?.state ?? "idle")}>
         <p className="text-[13.5px] leading-relaxed text-ink">
           {t(
-            "Un invité qui télécharge ce document Word reçoit toujours un PDF, avec son nom sur chaque page : dans un PDF, le filigrane ne s’enlève pas.",
-            "A guest who downloads this Word document always receives a PDF, with their name on every page: in a PDF, the watermark cannot be removed.",
+            "Un document trouvé hors de la salle : choisissez le fichier (PDF ou image). Ses pages sont comparées à la marque cachée de chaque copie téléchargée par vos invités, ici dans votre navigateur ; le fichier n’est envoyé nulle part.",
+            "A document found outside the room: choose the file (PDF or picture). Its pages are compared with the hidden mark of every copy your guests downloaded, here in your browser; the file is not sent anywhere.",
           )}
         </p>
-        <div className="mt-3 rounded-[10px] border border-line px-3.5 py-3 text-[13px]" data-pdf-state>
-          {version ? (
-            <>
-              <p className="font-medium text-ink">{t("Ils reçoivent votre version PDF", "They receive your PDF version")}</p>
-              <p className="mt-0.5 text-neutral-500">
-                {formatSize(version.size)} · {t(`jointe le ${formatInstant(version.at)}`, `attached ${formatInstant(version.at)}`)}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="font-medium text-ink">{t("Ils reçoivent un PDF préparé par le Coffre", "They receive a PDF prepared by the Vault")}</p>
-              <p className="mt-0.5 text-neutral-500">
-                {t(
-                  "Le texte, les titres, le gras, les listes et les tableaux y sont ; les images, les en-têtes, les pieds de page et la mise en page exacte de Word n’y sont pas.",
-                  "It has the text, headings, bold, lists and tables; it does not have Word’s pictures, headers, footers or exact layout.",
-                )}
-              </p>
-            </>
-          )}
-        </div>
         <Note>
           {t(
-            "Pour que vos invités reçoivent le document tel que dans Word, enregistrez-le en PDF dans Word (Fichier, Enregistrer sous, PDF) et joignez ce PDF ici. Il est retiré tout seul quand vous publiez un nouveau contenu pour ce document.",
-            "For guests to receive the document as it looks in Word, save it as a PDF in Word (File, Save As, PDF) and attach that PDF here. It is removed on its own when you publish new content for this document.",
+            "Seules les copies gravées dans la page et les images portent une marque cachée. Fonctionne sur le fichier lui-même ou une page tirée de lui, même si le nom a été retouché ; ne reconnaît pas une photo d’écran ni une page recadrée. Une copie en texte n’a pas de marque cachée : son numéro de copie est imprimé au bas de ses pages, et le journal dit à qui il appartient.",
+            "Only copies burned into the page, and pictures, carry a hidden mark. Works on the file itself or a page taken from it, even if the name was retouched; it does not recognize a photo of a screen or a cropped page. A text copy has no hidden mark: its copy number is printed at the foot of its pages, and the log tells whose it is.",
           )}
         </Note>
         <input
           ref={input}
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,.pdf,image/png,image/jpeg,image/webp"
           className="hidden"
-          data-pdf-input
+          data-trace-input
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) void attach(file);
+            if (file) void trace(file);
           }}
         />
-        {wrongType && (
-          <div className="mt-3">
-            <Banner tone="warn">{t("Ce fichier n’est pas un PDF. Choisissez le PDF enregistré depuis Word.", "This file is not a PDF. Choose the PDF saved from Word.")}</Banner>
+        {traced && (
+          <div className="mt-3 rounded-[10px] border border-line px-3.5 py-3 text-[13px]" data-trace-result data-trace-score={traced.state === "done" ? traced.score.toFixed(1) : undefined} role="status">
+            {traced.state === "reading" && <p className="text-neutral-600">{t(`Lecture de ${fileName}…`, `Reading ${fileName}…`)}</p>}
+            {traced.state === "unreadable" && <p className="text-ink">{t("Ce fichier ne s’ouvre pas comme un PDF ou une image.", "This file does not open as a PDF or a picture.")}</p>}
+            {traced.state === "done" && traced.found && (
+              <>
+                <p className="font-medium text-ink" data-trace-person={traced.found.personId}>
+                  {t(`C’est la copie de ${traced.found.name}`, `This is ${traced.found.name}’s copy`)}
+                </p>
+                <p className="mt-1 text-neutral-600">{[traced.found.company, traced.found.email].filter(Boolean).join(" · ")}</p>
+                <p className="mt-1 text-neutral-600">
+                  {traced.found.document} · {t(`téléchargé le ${formatInstant(traced.found.at)}`, `downloaded ${formatInstant(traced.found.at)}`)} · {t(`Copie no ${traced.found.code}`, `Copy no. ${traced.found.code}`)}
+                </p>
+              </>
+            )}
+            {traced.state === "done" && !traced.found && (
+              <>
+                <p className="font-medium text-ink">{t("Aucune copie ne correspond", "No copy matches")}</p>
+                <p className="mt-1 text-neutral-600">
+                  {t(
+                    `${count(traced.pages, "page lue", "pages lues")}, comparée${traced.pages > 1 ? "s" : ""} à ${count(traced.checked, "copie téléchargée", "copies téléchargées")}. Le fichier vient d’ailleurs, ou a été photographié, recadré, ou n’avait pas de marque cachée.`,
+                    `${count(traced.pages, "page read", "pages read")}, compared with ${count(traced.checked, "downloaded copy", "downloaded copies")}. The file comes from elsewhere, or was photographed, cropped, or had no hidden mark.`,
+                  )}
+                </p>
+              </>
+            )}
           </div>
         )}
         {act.error && (

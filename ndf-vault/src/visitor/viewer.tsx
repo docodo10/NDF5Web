@@ -17,6 +17,7 @@ import { sha256Hex } from "@/lib/crypto";
 import { fullName } from "@/lib/format";
 import { ViewerProvider, type OriginalResult, type ViewerVault } from "@/lib/store";
 import { copyMark, stampImage, stampPdf } from "@/lib/stamp";
+import { burnPdf } from "@/lib/burn";
 import { docxToPdf } from "@/lib/docx-pdf";
 import { t } from "@/lib/i18n";
 import type { Folder, VaultFile } from "@/lib/types";
@@ -39,7 +40,8 @@ interface RoomViewer {
   error: AccessError | null;
   clearError: () => void;
   /** Saves a document, when its protection and the license allow it. */
-  download: (documentId: string) => Promise<void>;
+  /** Saves a guest's marked copy. `onPage` follows a PDF being burned, page by page. */
+  download: (documentId: string, onPage?: (done: number, total: number) => void) => Promise<void>;
 }
 
 const Ctx = createContext<RoomViewer | null>(null);
@@ -99,7 +101,7 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
   );
 
   const download = useCallback(
-    async (documentId: string) => {
+    async (documentId: string, onPage?: (done: number, total: number) => void) => {
       const doc = files.find((f) => f.id === documentId);
       if (!doc) return;
       setError(null);
@@ -108,17 +110,17 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
       let blob = got.blob;
       let ext = doc.ext;
       // Every copy a guest takes carries, as studios mark their scripts, the name of whom it was made for across its pages, with the code of the download that the log keeps.
+      // Where the owner asked for it, a PDF copy is then burned into pictures, page by page, with nothing left to select and delete, and each page carries the copy's hidden mark.
       // A copy that cannot be marked is not saved: it would leave the room without a name on it.
       const mark = copyMark(profile, got.code);
       try {
-        if (doc.kind === "pdf") blob = await stampPdf(blob, mark.detail, mark);
-        else if (doc.kind === "docx") {
+        if (doc.kind === "pdf" || doc.kind === "docx") {
           // A Word document leaves as a PDF, where the name cannot be deleted: the owner's own PDF when they gave one, otherwise one set here from the Word file.
-          const pdf = (await isPdf(blob)) ? blob : await docxToPdf(blob, t("… La suite du document se lit dans la salle.", "… The rest of the document can be read in the room."));
+          const pdf = doc.kind === "pdf" || (await isPdf(blob)) ? blob : await docxToPdf(blob, t("… La suite du document se lit dans la salle.", "… The rest of the document can be read in the room."));
           blob = await stampPdf(pdf, mark.detail, mark);
+          if (got.burned) blob = await burnPdf(blob, got.code, onPage);
           ext = "pdf";
-        }
-        else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark));
+        } else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark, got.code));
       } catch {
         setError(new AccessError(0, "unmarked"));
         return;
@@ -166,7 +168,7 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
     [preview, files, folders, profile, open, download, onFolder, api, fetchDocument],
   );
 
-  const value = useMemo<RoomViewer>(() => ({ open: (id, listIds) => open(id, listIds), opening, error, clearError: () => setError(null), download: (id) => download(id) }), [open, opening, error, download]);
+  const value = useMemo<RoomViewer>(() => ({ open: (id, listIds) => open(id, listIds), opening, error, clearError: () => setError(null), download: (id, onPage) => download(id, onPage) }), [open, opening, error, download]);
 
   return (
     <Ctx.Provider value={value}>

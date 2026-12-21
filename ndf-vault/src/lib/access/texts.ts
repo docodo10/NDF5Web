@@ -148,6 +148,7 @@ const LOG_ACTIONS: Record<string, string> = localized({
   "document.unpublished": ["a retiré de la salle", "took out of the room"],
   "document.pdf_attached": ["a joint la version PDF de", "attached the PDF version of"],
   "document.pdf_removed": ["a retiré la version PDF de", "removed the PDF version of"],
+  "document.copies_changed": ["a changé les copies des invités de", "changed the guests’ copies of"],
   "document.opened": ["a ouvert", "opened"],
   "document.read": ["a lu", "read"],
   "document.downloaded": ["a téléchargé", "downloaded"],

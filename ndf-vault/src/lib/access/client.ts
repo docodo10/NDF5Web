@@ -7,7 +7,7 @@
  * of the server that runs inside the page as a demonstration.
  */
 import type {
-  AccessSettings, AdminDocument, Application, ApplicationStatusView, ApplyInput, Challenge, Device, Digest, ErrorBody, ErrorCode, Lang, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry, MailItem, Me, Overview, OwnerSecurity,
+  AccessSettings, AdminDocument, Application, ApplicationStatusView, ApplyInput, Challenge, Device, Digest, DownloadedCopy, ErrorBody, ErrorCode, Lang, License, LicenseTerms, LicenseTiming, LicenseType, LogEntry, MailItem, Me, Overview, OwnerSecurity,
   Person, PersonActivity, PortalRoom, PublicInfo, PublishInput, RoomDocument, RoomFolder, RoomQuestion, VerifyResult,
 } from "@/access/contract";
 import { CSRF_HEADER, LIMITS, SIZE_HEADER } from "@/access/contract";
@@ -121,7 +121,8 @@ export function createClient(send: Send) {
       accept: async (versions: { terms?: string; nda?: string }) => (await post<{ me: Me }>("/api/portal/agreements", { versions })).me,
       room: () => get<PortalRoom>("/api/portal/room"),
       /** A document's bytes, with the code of this opening, to print in the watermark. */
-      content: async (documentId: string, download = false): Promise<{ blob: Blob; code: string }> => {
+      /** A document's bytes, with the code of this opening; `burned` when the owner wants downloaded copies burned into the page. */
+      content: async (documentId: string, download = false): Promise<{ blob: Blob; code: string; burned: boolean }> => {
         let response: Response;
         try {
           response = await send("GET", `/api/portal/documents/${id(documentId)}/content${download ? "?download=1" : ""}`);
@@ -129,7 +130,7 @@ export function createClient(send: Send) {
           throw new AccessError(0, "network");
         }
         if (!response.ok) return read(response);
-        return { blob: await response.blob(), code: response.headers.get("x-opening-code") ?? "" };
+        return { blob: await response.blob(), code: response.headers.get("x-opening-code") ?? "", burned: response.headers.get("x-copy-burned") === "1" };
       },
       signal: (documentId: string, kind: "capture" | "print", code: string) => post<{ ok: true }>(`/api/portal/documents/${id(documentId)}/signal`, { kind, code }),
       /** How long one opening of a document stayed in front of the reader, in seconds. Sent as the page closes too. */
@@ -218,6 +219,8 @@ export function createClient(send: Send) {
 
       documents: {
         list: () => get<{ documents: AdminDocument[]; folders: RoomFolder[] }>("/api/admin/documents"),
+        /** Every copy guests downloaded, with its number, newest first. */
+        downloads: () => get<{ downloads: DownloadedCopy[] }>("/api/admin/downloads"),
         syncFolders: (folders: RoomFolder[]) => put<{ folders: RoomFolder[] }>("/api/admin/folders", { folders }),
         /** Publishes a document or changes how it is filed. When `needsContent` comes back true, `store` must follow. */
         publish: (documentId: string, input: PublishInput) => put<{ document: RoomDocument; needsContent: boolean }>(`/api/admin/documents/${id(documentId)}`, input),
@@ -242,6 +245,8 @@ export function createClient(send: Send) {
           return read<{ pdfVersion: { size: number; at: string } }>(response);
         },
         removePdf: (documentId: string) => del<{ ok: true }>(`/api/admin/documents/${id(documentId)}/pdf`),
+        /** Guests' copies are burned into the page with a hidden mark (true), or keep their text (false). */
+        setCopies: (documentId: string, burned: boolean) => put<{ burnedCopies: boolean }>(`/api/admin/documents/${id(documentId)}/copies`, { burned }),
       },
 
       questions: {
