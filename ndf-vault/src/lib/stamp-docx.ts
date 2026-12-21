@@ -1,6 +1,10 @@
 /**
  * The watermark of a Word document that leaves the room.
  *
+ * As studios mark the scripts they send out: the name of the person the copy
+ * was made for, in large light capitals across every page, their company
+ * under it, and a small line that traces the copy (see `copyMark`).
+ *
  * Word keeps its own watermarks in the page headers: a shape drawn behind the
  * text of every page, diagonally, the way Word's Design → Watermark does it.
  * That is what is written here, so that Word, Pages and LibreOffice all show
@@ -8,8 +12,9 @@
  * section without a header of its own is given one that holds nothing else.
  *
  * Some viewers (the quick previews of phones and mail apps) do not draw page
- * headers at all. So the same words also open the document, as a small grey
- * line above its first paragraph: whatever shows the text shows who took it.
+ * headers at all. So the line that traces the copy also opens the document,
+ * small and grey, above its first paragraph: whatever shows the text shows
+ * whom the copy was made for.
  *
  * A Word watermark can be taken out by anyone who knows where Word keeps it.
  * It says who the copy was made for; it does not lock anything. A PDF holds
@@ -17,6 +22,7 @@
  * as PDF.
  */
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
+import type { CopyMark } from "./stamp";
 
 const RELS_TYPE_HEADER = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header";
 const HEADER_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml";
@@ -42,12 +48,12 @@ const round = (n: number) => Math.round(n * 10) / 10;
 
 /**
  * One line of text stretched into a box turned along the page's diagonal.
- * The box keeps the proportions of the text (about a third of its height per
- * letter), so that the letters are not squeezed.
+ * The box keeps about the proportions of the text, so that the letters are
+ * not squeezed.
  */
 function line(id: string, spid: number, text: string, page: Page, height: number, perLetter: number, offset: number, opacity: string): string {
   const angle = Math.atan2(page.h, page.w);
-  const reach = Math.hypot(page.w, page.h) * 0.7;
+  const reach = Math.hypot(page.w, page.h) * 0.64;
   let h = height;
   let w = h * perLetter * Math.max(text.length, 4);
   if (w > reach) {
@@ -69,17 +75,20 @@ function line(id: string, spid: number, text: string, page: Page, height: number
     "mso-position-horizontal-relative:page",
     "mso-position-vertical-relative:page",
   ].join(";");
-  return `<v:shape id="${id}" o:spid="_x0000_s${spid}" type="#_x0000_t136" style="${style}" o:allowincell="f" fillcolor="#8c8c8c" stroked="f"><v:fill opacity="${opacity}"/><v:textpath style="font-family:&quot;Arial&quot;;font-size:1pt" string="${escapeXml(text)}"/><w10:wrap anchorx="page" anchory="page"/></v:shape>`;
+  return `<v:shape id="${id}" o:spid="_x0000_s${spid}" type="#_x0000_t136" style="${style}" o:allowincell="f" fillcolor="silver" stroked="f"><v:fill opacity="${opacity}"/><v:textpath style="font-family:&quot;Arial&quot;;font-size:1pt" string="${escapeXml(text)}"/><w10:wrap anchorx="page" anchory="page"/></v:shape>`;
 }
 
-/** The run that draws both lines: the large one across the middle, the small one just under it. */
-function watermarkRun(headline: string, detail: string, page: Page): string {
-  const big = Math.min(page.w, page.h) * 0.1;
-  const small = Math.max(10, big * 0.22);
-  const gap = big / 2 + small / 2 + small * 0.6;
+/** The run that draws the name across the middle of the page, light, and the company just under it. */
+function watermarkRun(name: string, company: string, page: Page): string {
+  const big = Math.min(page.w, page.h) * 0.11;
+  const small = big * 0.42;
+  const lift = company ? (small * 1.3) / 2 : 0;
   const run = (shape: string) => `<w:r><w:rPr><w:noProof/></w:rPr><w:pict>${shape}</w:pict></w:r>`;
   // One shape to a drawing: some programs draw only the first shape of each.
-  return run(SHAPE_TYPE + line("NDF5CopyOf", 2049, headline, page, big, 0.62, 0, ".3")) + run(line("NDF5CopyDetail", 2050, detail, page, small, 0.5, gap, ".45"));
+  return (
+    run(SHAPE_TYPE + line("NDF5CopyName", 2049, name, page, big, 0.62, -lift, ".5")) +
+    (company ? run(line("NDF5CopyCompany", 2050, company, page, small, 0.62, big * 0.55 + small * 0.75 - lift, ".65")) : "")
+  );
 }
 
 /** The small grey line that opens the document. */
@@ -143,7 +152,7 @@ function partPath(target: string): string {
  * same words above its first paragraph. Throws when the file is not a Word
  * document it can read.
  */
-export function stampDocxBytes(bytes: Uint8Array, headline: string, detail: string): Uint8Array {
+export function stampDocxBytes(bytes: Uint8Array, mark: CopyMark): Uint8Array {
   const files = unzipSync(bytes);
   const read = (path: string) => {
     const f = files[path];
@@ -167,7 +176,7 @@ export function stampDocxBytes(bytes: Uint8Array, headline: string, detail: stri
 
   const sections = [...documentXml.matchAll(/<w:sectPr\b[^>]*?(\/>|>[\s\S]*?<\/w:sectPr>)/g)];
   const firstPage = pageOf(sections[0]?.[0] ?? "");
-  const run = watermarkRun(headline, detail, firstPage);
+  const run = watermarkRun(mark.name, mark.company, firstPage);
   const stamped = new Set<string>();
   const inherited: Partial<Record<(typeof KINDS)[number], string>> = {};
   let newId = "";
@@ -221,7 +230,7 @@ export function stampDocxBytes(bytes: Uint8Array, headline: string, detail: stri
   for (const e of edits.sort((a, b) => b.from - a.from)) documentXml = documentXml.slice(0, e.from) + e.text + documentXml.slice(e.to);
 
   // The line that opens the document.
-  documentXml = documentXml.replace(/<w:body>/, `<w:body>${openingLine(`${headline} · ${detail}`)}`);
+  documentXml = documentXml.replace(/<w:body>/, `<w:body>${openingLine(mark.detail)}`);
   if (newId) documentXml = declare(documentXml, "w:document", ["r"]);
 
   for (const path of stamped) files[path] = strToU8(stampHeader(read(path), run));
@@ -237,7 +246,7 @@ export function stampDocxBytes(bytes: Uint8Array, headline: string, detail: stri
 }
 
 /** The same, for a file the browser holds. */
-export async function stampDocx(blob: Blob, headline: string, detail: string): Promise<Blob> {
-  const out = stampDocxBytes(new Uint8Array(await blob.arrayBuffer()), headline, detail);
+export async function stampDocx(blob: Blob, mark: CopyMark): Promise<Blob> {
+  const out = stampDocxBytes(new Uint8Array(await blob.arrayBuffer()), mark);
   return new Blob([out as Uint8Array<ArrayBuffer>], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 }

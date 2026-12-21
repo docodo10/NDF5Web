@@ -16,23 +16,21 @@ function docx(body: string, extra: Record<string, string> = {}, rels = ""): Uint
 }
 
 const open = (bytes: Uint8Array) => Object.fromEntries(Object.entries(unzipSync(bytes)).map(([k, v]) => [k, strFromU8(v)]));
-const HEADLINE = "COPY OF AVERY CHEN";
-const DETAIL = "avery@studio.com · Studio <North> & Co · 1NFK-H6R7";
+const MARK = { name: "AVERY CHEN", company: "STUDIO <NORTH> & CO", detail: "Prepared for Avery Chen · Studio <North> & Co · Copy no. 1NFK-H6R7" };
 
 describe("a Word copy that leaves the room", () => {
   it("puts the watermark in the header the document already has, inside its first paragraph", () => {
     const header = `<?xml version="1.0"?><w:hdr ${W}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t>Running title</w:t></w:r></w:p></w:hdr>`;
     const out = open(
       stampDocxBytes(
-        docx('<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr><w:headerReference w:type="default" r:id="rId6"/><w:pgSz w:w="12240" w:h="15840"/></w:sectPr>', { "word/header1.xml": header }, '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>'),
-        HEADLINE,
-        DETAIL,
+        docx('<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr><w:headerReference w:type="default" r:id="rId6"/><w:pgSz w:w="12240" w:h="15840"/></w:sectPr>', { "word/header1.xml": header }, '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>'), MARK,
       ),
     );
     const hdr = out["word/header1.xml"];
-    expect(hdr).toContain(`string="${HEADLINE}"`);
+    // The name, alone and large, then the company, as studios mark their scripts.
+    expect(hdr).toContain('string="AVERY CHEN"');
     // Escaped, so that the header stays well-formed.
-    expect(hdr).toContain('string="avery@studio.com · Studio &lt;North&gt; &amp; Co · 1NFK-H6R7"');
+    expect(hdr).toContain('string="STUDIO &lt;NORTH&gt; &amp; CO"');
     // After the paragraph's properties, before its text: the header keeps its one line.
     expect(hdr.indexOf("</w:pPr>")).toBeLessThan(hdr.indexOf("<w:pict>"));
     expect(hdr.indexOf("<w:pict>")).toBeLessThan(hdr.indexOf("Running title"));
@@ -47,8 +45,8 @@ describe("a Word copy that leaves the room", () => {
   });
 
   it("gives a document without any header one that holds the watermark, and declares it", () => {
-    const out = open(stampDocxBytes(docx("<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr/>"), HEADLINE, DETAIL));
-    expect(out["word/header-ndf5-copy.xml"]).toContain(`string="${HEADLINE}"`);
+    const out = open(stampDocxBytes(docx("<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr/>"), MARK));
+    expect(out["word/header-ndf5-copy.xml"]).toContain('string="AVERY CHEN"');
     expect(out["word/_rels/document.xml.rels"]).toContain('Id="rIdNdf5Copy1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header-ndf5-copy.xml"');
     expect(out["[Content_Types].xml"]).toContain('<Override PartName="/word/header-ndf5-copy.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>');
     expect(out["word/document.xml"]).toMatch(/<w:sectPr><w:headerReference w:type="default" r:id="rIdNdf5Copy1"\/>.*<\/w:sectPr>/);
@@ -56,37 +54,45 @@ describe("a Word copy that leaves the room", () => {
 
   it("copes with a document that comes without its list of links", () => {
     const bare = zipSync({ "[Content_Types].xml": strToU8(TYPES), "word/document.xml": strToU8(`<w:document ${W}><w:body><w:p/><w:sectPr/></w:body></w:document>`) });
-    const out = open(stampDocxBytes(bare, HEADLINE, DETAIL));
+    const out = open(stampDocxBytes(bare, MARK));
     expect(out["word/_rels/document.xml.rels"]).toContain('Target="header-ndf5-copy.xml"');
-    expect(out["word/header-ndf5-copy.xml"]).toContain(HEADLINE);
+    expect(out["word/header-ndf5-copy.xml"]).toContain("AVERY CHEN");
   });
 
-  it("opens the document with the same words, for viewers that do not draw headers", () => {
-    const out = open(stampDocxBytes(docx("<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr/>"), HEADLINE, DETAIL));
+  it("opens the document with the line that traces the copy, for viewers that do not draw headers", () => {
+    const out = open(stampDocxBytes(docx("<w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:sectPr/>"), MARK));
     const body = out["word/document.xml"];
-    expect(body.indexOf("COPY OF AVERY CHEN · avery@studio.com")).toBeGreaterThan(-1);
-    expect(body.indexOf("COPY OF AVERY CHEN · avery@studio.com")).toBeLessThan(body.indexOf("Hello"));
+    expect(body.indexOf("Prepared for Avery Chen · Studio &lt;North&gt; &amp; Co · Copy no. 1NFK-H6R7")).toBeGreaterThan(-1);
+    expect(body.indexOf("Prepared for Avery Chen")).toBeLessThan(body.indexOf("Hello"));
   });
 
   it("leaves a later section to inherit the header the first one was given", () => {
-    const out = open(stampDocxBytes(docx('<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr></w:p><w:p/><w:sectPr><w:pgSz w:w="15840" w:h="12240"/></w:sectPr>'), HEADLINE, DETAIL));
+    const out = open(stampDocxBytes(docx('<w:p><w:pPr><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:pPr></w:p><w:p/><w:sectPr><w:pgSz w:w="15840" w:h="12240"/></w:sectPr>'), MARK));
     expect(out["word/document.xml"].match(/rIdNdf5Copy1/g)).toHaveLength(3);
   });
 
   it("refuses what is not a Word document, rather than letting it out unmarked", () => {
-    expect(() => stampDocxBytes(zipSync({ "a.txt": strToU8("x") }), HEADLINE, DETAIL)).toThrow();
-    expect(() => stampDocxBytes(strToU8("not a zip"), HEADLINE, DETAIL)).toThrow();
+    expect(() => stampDocxBytes(zipSync({ "a.txt": strToU8("x") }), MARK)).toThrow();
+    expect(() => stampDocxBytes(strToU8("not a zip"), MARK)).toThrow();
   });
 });
 
 describe("the words of a guest's copy", () => {
-  it("name the guest in capitals, then the address, company, moment and download code", () => {
+  it("put the guest's name alone in capitals, the company under it, and the details that trace the copy in a line", () => {
     const mark = copyMark({ name: "Avery Chen", company: "North Studio", email: "avery@studio.com" }, "1NFK-H6R7", new Date(2026, 11, 21, 22, 19));
-    expect(mark.headline).toMatch(/^(COPY OF|COPIE DE) AVERY CHEN$/);
-    expect(mark.detail).toMatch(/^avery@studio\.com · North Studio · .+ · 1NFK-H6R7 · Confidenti/);
+    expect(mark.name).toBe("AVERY CHEN");
+    expect(mark.company).toBe("NORTH STUDIO");
+    expect(mark.detail).toMatch(/^(Prepared for|Préparé pour) Avery Chen · North Studio · avery@studio\.com · .+ · (Copy no\.|Copie no) 1NFK-H6R7 · Confidenti/);
+  });
+
+  it("leave the company out when the guest gave none", () => {
+    expect(copyMark({ name: "Avery Chen", company: "", email: "avery@studio.com" }, "X").company).toBe("");
   });
 
   it("fall back on the address when the guest gave no name", () => {
-    expect(copyMark({ name: " ", company: "", email: "avery@studio.com" }, "X").headline).toMatch(/AVERY@STUDIO\.COM$/);
+    const mark = copyMark({ name: " ", company: "", email: "avery@studio.com" }, "X");
+    expect(mark.name).toBe("AVERY@STUDIO.COM");
+    // The address is not repeated when it already stands for the name.
+    expect(mark.detail.match(/avery@studio\.com/g)).toHaveLength(1);
   });
 });

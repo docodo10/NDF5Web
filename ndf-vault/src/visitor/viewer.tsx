@@ -103,13 +103,13 @@ export function RoomViewerProvider({ room, me, onFolder, children }: { room: Por
       if (!got) return;
       let blob = got.blob;
       let ext = doc.ext;
-      // Every copy a guest takes says, across its pages, whom it was made for, with the code of the download that the log keeps.
+      // Every copy a guest takes carries, as studios mark their scripts, the name of whom it was made for across its pages, with the code of the download that the log keeps.
       // A copy that cannot be marked is not saved: it would leave the room without a name on it.
       const mark = copyMark(profile, got.code);
       try {
-        if (doc.kind === "pdf") blob = await stampPdf(blob, mark.detail, mark.headline);
-        else if (doc.kind === "docx") blob = await stampDocx(blob, mark.headline, mark.detail);
-        else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark.headline));
+        if (doc.kind === "pdf") blob = await stampPdf(blob, mark.detail, mark);
+        else if (doc.kind === "docx") blob = await stampDocx(blob, mark);
+        else if (doc.kind === "image") ({ blob, ext } = await stampImage(blob, mark.detail, doc.ext, mark));
       } catch {
         setError(new AccessError(0, "unmarked"));
         return;

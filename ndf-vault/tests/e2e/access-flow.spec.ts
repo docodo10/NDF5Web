@@ -162,14 +162,14 @@ test("a guest's copy carries their name, and the owner sees how long they read",
   await go(page, "portal");
   await page.locator("[data-folder=start]").first().click();
 
-  // The Word copy: Word's own watermark in the header, and the same words above the first paragraph.
+  // The Word copy, marked as studios mark scripts: the name alone across the page, the company under it (Word's own watermark, in the header), and the line that traces it above the first paragraph.
   const word = page.locator("[data-doc]").filter({ hasText: "Pitch letter" });
   const [docx] = await Promise.all([page.waitForEvent("download"), word.locator("[data-download]").click()]);
   expect(docx.suggestedFilename()).toBe("Pitch letter.docx");
   const parts = Object.fromEntries(Object.entries(unzipSync(new Uint8Array(await downloaded(docx)))).map(([k, v]) => [k, strFromU8(v)]));
-  expect(parts["word/header-ndf5-copy.xml"]).toContain('string="COPY OF SADE OKAFOR"');
-  expect(parts["word/header-ndf5-copy.xml"]).toContain(applicant.email);
-  expect(parts["word/document.xml"]).toContain("COPY OF SADE OKAFOR · s.okafor@harbourcap.test · Harbour Capital");
+  expect(parts["word/header-ndf5-copy.xml"]).toContain('string="SADE OKAFOR"');
+  expect(parts["word/header-ndf5-copy.xml"]).toContain('string="HARBOUR CAPITAL"');
+  expect(parts["word/document.xml"]).toContain("Prepared for Sade Okafor · Harbour Capital · s.okafor@harbourcap.test");
   expect(parts["word/document.xml"]).toContain("Dear partners.");
 
   // The PDF copy: the same words, drawn on every page.
