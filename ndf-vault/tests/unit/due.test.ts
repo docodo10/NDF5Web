@@ -18,9 +18,11 @@ describe("calendar dates", () => {
     for (const bad of ["2026-02-31", "2026-13-01", "2026-1-1", "01/12/2026", "demain", "", null, 20261201, "1999-12-31", "2101-01-01", "2026-12-01T00:00"]) expect(parseDay(bad), String(bad)).toBeNull();
   });
 
-  it("names today in local time, whatever the hour", () => {
-    expect(today(new Date(2026, 10, 21, 0, 5))).toBe("2026-11-21");
-    expect(today(new Date(2026, 10, 21, 23, 55))).toBe("2026-11-21");
+  it("names today in New York, whatever the hour and wherever the device", () => {
+    expect(today(new Date("2026-11-21T05:05:00Z"))).toBe("2026-11-21");
+    expect(today(new Date("2026-11-22T04:55:00Z"))).toBe("2026-11-21");
+    // Late evening in New York is already tomorrow in Greenwich.
+    expect(today(new Date("2026-07-22T03:30:00Z"))).toBe("2026-07-21");
   });
 });
 

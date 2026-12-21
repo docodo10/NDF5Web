@@ -1,14 +1,12 @@
-import { formatDate, formatTime } from "./format";
+import { easternIso, formatDate, formatTime, zoneLabel } from "./format";
 import { t } from "./i18n";
 import { addTraceMark } from "./trace-mark";
 import type { Profile } from "./types";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** The personal watermark line: who is looking, and when. */
 export function watermarkText(profile: Profile, at = new Date()): string {
-  const iso = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}:00`;
-  return [profile.name, profile.company, profile.email, `${formatDate(iso)}, ${formatTime(iso)}`, t("Confidentiel – NDF5", "Confidential – NDF5")]
+  const iso = easternIso(at);
+  return [profile.name, profile.company, profile.email, `${formatDate(iso)}, ${formatTime(iso)} ${zoneLabel()}`, t("Confidentiel – NDF5", "Confidential – NDF5")]
     .map((s) => s.trim())
     .filter(Boolean)
     .join(" · ");
@@ -31,7 +29,7 @@ export interface CopyMark {
 
 /** The words of the copy a guest downloads. */
 export function copyMark(profile: Profile, code: string, at = new Date()): CopyMark {
-  const iso = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}:00`;
+  const iso = easternIso(at);
   const who = profile.name.trim() || profile.email.trim();
   return {
     name: who.toLocaleUpperCase(),
@@ -40,7 +38,7 @@ export function copyMark(profile: Profile, code: string, at = new Date()): CopyM
       t(`Préparé pour ${who}`, `Prepared for ${who}`),
       profile.company,
       profile.email === who ? "" : profile.email,
-      `${formatDate(iso)}, ${formatTime(iso)}`,
+      `${formatDate(iso)}, ${formatTime(iso)} ${zoneLabel()}`,
       code && t(`Copie no ${code}`, `Copy no. ${code}`),
       t("Confidentiel – Ne pas diffuser", "Confidential – Not for distribution"),
     ]

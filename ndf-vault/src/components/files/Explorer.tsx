@@ -10,7 +10,7 @@ import { t } from "@/lib/i18n";
 import type { FileKind, FileStatus, Folder, Project, VaultFile } from "@/lib/types";
 import { STATUSES } from "@/lib/types";
 import { USERS } from "@/lib/sample-data";
-import { formatDate, KIND_LABEL, STATUS_LABEL } from "@/lib/format";
+import { easternDay, formatDate, KIND_LABEL, shiftDay, STATUS_LABEL } from "@/lib/format";
 import { Button } from "../ui";
 import { POPOVER_CONTENT } from "./menu-styles";
 
@@ -72,10 +72,8 @@ export function useFileFilters(base: VaultFile[]) {
     const kinds = KIND_GROUPS.find((g) => g.id === state.kind)!.kinds;
     let min = "";
     if (state.date !== "any") {
-      const d = new Date();
-      if (state.date === "year") d.setMonth(0, 1);
-      else d.setDate(d.getDate() - Number(state.date));
-      min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const today = easternDay();
+      min = state.date === "year" ? `${today.slice(0, 4)}-01-01` : shiftDay(today, -Number(state.date));
     }
     return base.filter(
       (f) =>

@@ -70,13 +70,14 @@ describe("routes", () => {
 });
 
 describe("watermark text", () => {
-  const at = new Date(2026, 10, 14, 15, 4);
+  // 3:04 PM in New York (UTC−5 in November), whatever the device's own time zone.
+  const at = new Date("2026-11-14T20:04:00Z");
   it("names the person, the time and the confidentiality", () => {
-    expect(watermarkText({ name: "Alex Martin", company: "NDF5 Productions", email: "alex@example.com" }, at)).toBe("Alex Martin · NDF5 Productions · alex@example.com · 14 nov. 2026, 15 h 04 · Confidentiel – NDF5");
+    expect(watermarkText({ name: "Alex Martin", company: "NDF5 Productions", email: "alex@example.com" }, at)).toBe("Alex Martin · NDF5 Productions · alex@example.com · 14 nov. 2026, 15 h 04 HE · Confidentiel – NDF5");
   });
 
   it("skips what the profile leaves empty", () => {
-    expect(watermarkText({ name: "Admin NDF5", company: "", email: " " }, at)).toBe("Admin NDF5 · 14 nov. 2026, 15 h 04 · Confidentiel – NDF5");
+    expect(watermarkText({ name: "Admin NDF5", company: "", email: " " }, at)).toBe("Admin NDF5 · 14 nov. 2026, 15 h 04 HE · Confidentiel – NDF5");
   });
 
   it("only sends characters the PDF fonts can draw", () => {

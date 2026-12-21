@@ -71,7 +71,10 @@ describe("dates, times and sizes", () => {
       expect(formatSize(512)).toBe("512 B");
       expect(formatSize(84 * 1024)).toBe("84 KB");
       expect(formatSize(3.2 * 1024 ** 3)).toBe("3.2 GB");
-      expect(formatMoment(new Date(2026, 10, 14, 15, 4))).toBe("Nov 14, 2026, 3:04 PM");
+      // New York time, whatever the device: winter (UTC−5), summer (UTC−4), and the night the clocks go back.
+      expect(formatMoment(new Date("2026-11-14T20:04:00Z"))).toBe("Nov 14, 2026, 3:04 PM ET");
+      expect(formatMoment(new Date("2026-07-22T03:30:00Z"))).toBe("Jul 21, 2026, 11:30 PM ET");
+      expect(formatMoment(new Date("2026-11-01T06:30:00Z"))).toBe("Nov 1, 2026, 1:30 AM ET");
       expect(count(1, "file")).toBe("1 file");
       expect(count(3, "file")).toBe("3 files");
       expect(count(0, "file")).toBe("0 files");
@@ -191,5 +194,18 @@ describe("the journal", () => {
 
   it("shows a wording it does not know as it was written, rather than guess", () => {
     expect(inEnglish(() => journalText(entry("a fait quelque chose d’inconnu", "Mon fichier.pdf")))).toEqual({ verb: "a fait quelque chose d’inconnu", target: "Mon fichier.pdf" });
+  });
+});
+
+describe("New York time", () => {
+  it("turns a New York clock back into the moment, in every season", async () => {
+    const { easternIso, fromEastern, shiftDay } = await import("@/lib/format");
+    expect(fromEastern("2026-12-12T23:59:59").toISOString()).toBe("2026-12-13T04:59:59.000Z");
+    expect(fromEastern("2026-07-21T23:59:59").toISOString()).toBe("2026-07-22T03:59:59.000Z");
+    // The day the clocks go forward (March 8, 2026) and back (November 1, 2026).
+    expect(easternIso(fromEastern("2026-03-08T23:59:59"))).toBe("2026-03-08T23:59:59");
+    expect(easternIso(fromEastern("2026-11-01T23:59:59"))).toBe("2026-11-01T23:59:59");
+    expect(shiftDay("2026-03-01", -1)).toBe("2026-02-28");
+    expect(shiftDay("2026-12-31", 1)).toBe("2027-01-01");
   });
 });

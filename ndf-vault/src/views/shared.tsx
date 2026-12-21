@@ -8,7 +8,7 @@ import { useVault } from "@/lib/store";
 import type { ActivityItem, Folder, Project } from "@/lib/types";
 import { folderRules } from "@/lib/selectors";
 import { USERS } from "@/lib/sample-data";
-import { formatDate, formatTime } from "@/lib/format";
+import { easternDay, formatDate, formatTime, shiftDay } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { journalText } from "@/lib/journal";
 import { KIND_GROUPS, type KindGroup } from "@/components/files/Explorer";
@@ -228,11 +228,8 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
 
 /* ----------------------------------------------------------------- Activity */
 
-function todayIso(offsetDays = 0): string {
-  const d = new Date();
-  d.setDate(d.getDate() - offsetDays);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+/** A day counted back from today in New York: "2026-12-20". */
+const todayIso = (offsetDays = 0): string => shiftDay(easternDay(), -offsetDays);
 
 /** Activity entries grouped by day, newest first. */
 export function ActivityList({ items, emptyTitle = t("Aucune activité pour l’instant", "No activity yet"), emptyHint }: { items: ActivityItem[]; emptyTitle?: string; emptyHint?: string }) {
