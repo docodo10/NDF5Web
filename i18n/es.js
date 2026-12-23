@@ -78,7 +78,7 @@ window.NDF_LANG_DATA.es = {
     },
     "characters": {
       "title": "Personajes | The New Drago Family",
-      "description": "El elenco en evolución de la familia, sus aliados, su equipo, sus amigos y sus adversarios."
+      "description": "El elenco en evolución de la familia, su equipo, sus amigos y sus adversarios."
     }
   },
   "alt": {
@@ -591,7 +591,6 @@ window.NDF_LANG_DATA.es = {
     "f_family": "Familia",
     "f_staff": "Equipo",
     "f_friends": "Amigos",
-    "f_allies": "Aliados",
     "f_adversaries": "Adversarios",
     "ph_search": "Buscar un personaje...",
     "click_hint": "Haga clic en el personaje que desea conocer mejor.",
@@ -606,7 +605,6 @@ window.NDF_LANG_DATA.es = {
     "group_all": "Todos",
     "group_family": "Familia",
     "group_staff": "Equipo",
-    "group_allies": "Aliados",
     "group_friends": "Amigos",
     "group_adversaries": "Adversarios",
     "img_missing": "Imagen no encontrada."

@@ -78,7 +78,7 @@ window.NDF_LANG_DATA.en = {
     },
     "characters": {
       "title": "Characters | The New Drago Family",
-      "description": "Meet the evolving ensemble of family, allies, staff, friends and adversaries in the saga."
+      "description": "Meet the evolving ensemble of family, staff, friends and adversaries in the saga."
     }
   },
   "alt": {},
@@ -579,7 +579,6 @@ window.NDF_LANG_DATA.en = {
     "f_family": "Family",
     "f_staff": "Staff",
     "f_friends": "Friends",
-    "f_allies": "Allies",
     "f_adversaries": "Adversaries",
     "f_institutions": "Institutions",
     "ph_search": "Search a character...",
@@ -595,7 +594,6 @@ window.NDF_LANG_DATA.en = {
     "group_all": "All",
     "group_family": "Family",
     "group_staff": "Staff",
-    "group_allies": "Allies",
     "group_friends": "Friends",
     "group_adversaries": "Adversaries",
     "img_missing": "Image not found in repository."

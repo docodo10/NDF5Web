@@ -78,7 +78,7 @@ window.NDF_LANG_DATA.ja = {
     },
     "characters": {
       "title": "登場人物 | The New Drago Family",
-      "description": "一族、同盟者、スタッフ、友人、敵対者。進化し続けるサーガの登場人物たち。"
+      "description": "一族、スタッフ、友人、敵対者。進化し続けるサーガの登場人物たち。"
     }
   },
   "alt": {
@@ -591,7 +591,6 @@ window.NDF_LANG_DATA.ja = {
     "f_family": "ファミリー",
     "f_staff": "スタッフ",
     "f_friends": "友人",
-    "f_allies": "同盟者",
     "f_adversaries": "敵対者",
     "ph_search": "登場人物を検索...",
     "click_hint": "詳しく知りたい登場人物をクリックしてください。",
@@ -606,7 +605,6 @@ window.NDF_LANG_DATA.ja = {
     "group_all": "すべて",
     "group_family": "ファミリー",
     "group_staff": "スタッフ",
-    "group_allies": "同盟者",
     "group_friends": "友人",
     "group_adversaries": "敵対者",
     "img_missing": "画像が見つかりません。"

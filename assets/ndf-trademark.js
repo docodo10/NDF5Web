@@ -54,8 +54,8 @@
       fr: ["Le monde des Drago | La Nouvelle Famille Drago", "Explorez les propriétés signatures, les territoires récurrents et la conception du monde des Drago."]
     },
     "Characters-L2.html": {
-      en: ["Characters | The New Drago Family", "Meet the evolving ensemble of family, allies, staff, friends and adversaries in the saga."],
-      fr: ["Personnages | La Nouvelle Famille Drago", "Découvrez la distribution évolutive de la famille, des alliés, du personnel, des amis et des adversaires."]
+      en: ["Characters | The New Drago Family", "Meet the evolving ensemble of family, staff, friends and adversaries in the saga."],
+      fr: ["Personnages | La Nouvelle Famille Drago", "Découvrez la distribution évolutive de la famille, du personnel, des amis et des adversaires."]
     },
     "Timeline-L2.html": {
       en: ["Timeline | The New Drago Family", "Follow the saga chronology from its 2000s chapters to the world of 2044."],
