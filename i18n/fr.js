@@ -78,7 +78,7 @@ window.NDF_LANG_DATA.fr = {
     },
     "characters": {
       "title": "Personnages | La Nouvelle Famille Drago",
-      "description": "Découvrez la distribution évolutive de la famille, des alliés, du personnel, des amis et des adversaires."
+      "description": "Découvrez la distribution évolutive de la famille, du personnel, des amis et des adversaires."
     }
   },
   "alt": {
@@ -613,7 +613,6 @@ window.NDF_LANG_DATA.fr = {
     "f_family": "Famille",
     "f_staff": "Staff",
     "f_friends": "Amis",
-    "f_allies": "Alliés",
     "f_adversaries": "Adversaires",
     "f_institutions": "Institutions",
     "ph_search": "Rechercher un personnage...",
@@ -629,7 +628,6 @@ window.NDF_LANG_DATA.fr = {
     "group_all": "Tous",
     "group_family": "Famille",
     "group_staff": "Équipe",
-    "group_allies": "Alliés",
     "group_friends": "Amis",
     "group_adversaries": "Adversaires",
     "img_missing": "Image introuvable dans le dépôt."
