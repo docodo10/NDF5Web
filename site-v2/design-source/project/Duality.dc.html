@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero 2: the duality</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&amp;family=Marcellus&amp;display=swap">
+<style>
+body{margin:0;background:#0b0806}
+a{color:#fff;text-decoration:none}a:hover{color:#ffd9a0}
+.b *{box-sizing:border-box;margin:0}
+.b a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.b input[type=range]{position:absolute;left:0;top:250px;width:1440px;height:470px;opacity:0;cursor:ew-resize;margin:0}
+.b input[type=range]:focus-visible+.knob span{outline:3px solid #fff;outline-offset:4px}
+</style>
+</helmet>
+<section class="b" style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0b0806; color: #fff; font-family: Manrope, 'Helvetica Neue', Arial, sans-serif">
+<div style="position: absolute; inset: 0; background: linear-gradient(#0c4fae, #2a7ed8 260px); overflow: hidden"><img src="/_blob/c5e486f82de8df53b45fca154f360463" alt="Dimansion, the Drago estate, by day" style="position: absolute; left: -219px; top: 124px; width: 1866px; height: 800px; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px)"></div>
+<div style="position: absolute; inset: 0; background: linear-gradient(#4a1d10, #a2482a 230px); overflow: hidden; clip-path: inset(0 0 0 {{ pos }})"><img src="/_blob/60c4ef34b7a51852c78f2ad5db63f0b1" alt="The same estate at dusk" style="position: absolute; left: -270px; top: 103px; width: 1866px; height: 800px; -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(rgba(8,10,22,.62) 0, rgba(8,10,22,.40) 230px, rgba(8,10,22,0) 380px, rgba(8,8,12,0) 480px, rgba(8,8,12,.66) 690px, rgba(8,8,12,.92) 900px)"></div>
+
+<header style="position: absolute; left: 48px; right: 48px; top: 30px; display: flex; align-items: center; justify-content: space-between"><a href="https://www.ndf5.com/" aria-label="NDF5 Productions home"><img src="/_blob/eb3c24973e152356ba8a0575cb54bf4e" alt="NDF5 Productions" style="display: block; width: 92px; height: 48px"></a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 34px; font-size: 15px; font-weight: 500"><a href="https://www.ndf5.com/#saga">The saga</a><a href="https://www.ndf5.com/#characters">Characters</a><a href="https://www.ndf5.com/#locations">World</a><a href="https://www.ndf5.com/#production">Production</a><a href="https://www.ndf5.com/" aria-label="Language: English">EN</a><a href="https://www.ndf5.com/" style="background: #fff; color: #0b0806; line-height: 44px; padding: 0 24px">Vault</a></nav></header>
+
+<h1 style="position: absolute; left: 0; width: 1440px; top: 104px; text-align: center; font-family: Marcellus, Georgia, serif; font-weight: 400; font-size: 88px; line-height: 1.1; letter-spacing: .035em; white-space: nowrap; text-shadow: 0 2px 30px rgba(0,0,0,.35)">THE NEW DRAGO FAMILY</h1>
+
+<input type="range" min="8" max="92" value="{{ v }}" onInput="{{ move }}" onChange="{{ move }}" aria-label="Slide between day and dusk">
+<div class="knob" aria-hidden="true" style="position: absolute; left: {{ pos }}; top: 236px; height: 664px; width: 2px; margin-left: -1px; background: #fff; pointer-events: none"><span style="position: absolute; left: -31px; top: 300px; width: 64px; height: 64px; border-radius: 50%; background: #f00014; display: grid; place-items: center"><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 2 8l6 6M22 2l6 6-6 6"></path></svg></span></div>
+
+<p style="position: absolute; left: 48px; bottom: 118px; width: 400px; font-family: Marcellus, Georgia, serif; font-size: 31px; line-height: 1.22">The films tell the Drago Family’s public story.</p>
+<p style="position: absolute; right: 48px; bottom: 118px; width: 400px; text-align: right; font-family: Marcellus, Georgia, serif; font-size: 31px; line-height: 1.22">The series reveals the private one.</p>
+<nav aria-label="Choose your path" style="position: absolute; left: 48px; right: 48px; bottom: 32px; display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.45); padding-top: 12px; font-size: 16px; font-weight: 500"><a href="https://www.ndf5.com/?path=studio" style="line-height: 44px">Studio &amp; streamer</a><a href="https://www.ndf5.com/?path=producer" style="line-height: 44px; padding-right: 60px">Producer &amp; partner</a><a href="https://www.ndf5.com/?path=talent" style="line-height: 44px; padding-left: 60px">Talent &amp; reps</a><a href="https://www.ndf5.com/?path=press" style="line-height: 44px">Press &amp; fans</a></nav>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { v: 50 }; }
+  renderVals() {
+    return { v: this.state.v, pos: this.state.v + '%', move: (e) => this.setState({ v: Number(e.target.value) }) };
+  }
+}
+</script>
+</body>
+</html>

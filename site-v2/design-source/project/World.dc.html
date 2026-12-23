@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero 5: the world</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400..700&amp;family=Manrope:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;background:#07101c}
+a{color:#fff;text-decoration:none}a:hover{color:#ffd9a0}
+.w *{box-sizing:border-box;margin:0}
+.w a:focus-visible,.w button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.w .p{position:relative;min-width:0;border:0;padding:0;overflow:hidden;cursor:pointer;background:#07101c;color:#fff;font-family:inherit;text-align:left;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1)}
+.w .p img{position:absolute;left:50%;top:0;height:900px;width:2101px;max-width:none}
+@media(prefers-reduced-motion:reduce){.w .p{transition:none}}
+</style>
+</helmet>
+<section class="w" style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #07101c; color: #fff; font-family: Manrope, 'Helvetica Neue', Arial, sans-serif">
+<div style="position: absolute; inset: 0; display: flex; gap: 4px">
+<sc-for list="{{ places }}" as="p" hint-placeholder-count="6"><button class="p" style="flex: {{ p.grow }} 1 0px" onMouseEnter="{{ p.pick }}" onFocus="{{ p.pick }}" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}"><img src="{{ p.src }}" alt="" style="margin-left: {{ p.shift }}"><span style="position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(rgba(5,10,20,.78), rgba(5,10,20,0))"></span><span style="position: absolute; left: 22px; top: 112px; font-size: 18px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 12px rgba(0,0,0,.6)">{{ p.name }}</span></button></sc-for>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(rgba(5,10,20,0), rgba(5,10,20,.72) 52%, #050a14); pointer-events: none"></div>
+
+<header style="position: absolute; left: 24px; right: 32px; top: 26px; display: flex; align-items: center; justify-content: space-between"><a href="https://www.ndf5.com/" aria-label="NDF5 Productions home"><img src="/_blob/eb3c24973e152356ba8a0575cb54bf4e" alt="NDF5 Productions" style="display: block; width: 92px; height: 48px"></a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 34px; font-size: 15px; font-weight: 500"><a href="https://www.ndf5.com/#saga">The saga</a><a href="https://www.ndf5.com/#characters">Characters</a><a href="https://www.ndf5.com/#locations">World</a><a href="https://www.ndf5.com/#production">Production</a><a href="https://www.ndf5.com/" aria-label="Language: English">EN</a><a href="https://www.ndf5.com/" style="background: #f00014; font-weight: 700; line-height: 44px; padding: 0 24px">Vault</a></nav></header>
+
+<h1 style="position: absolute; left: 0; width: 1440px; bottom: 124px; text-align: center; font-family: Antonio, Impact, sans-serif; font-weight: 700; font-size: 175px; line-height: 1; letter-spacing: -.018em; white-space: nowrap; pointer-events: none">THE NEW DRAGO FAMILY</h1>
+<div style="position: absolute; left: 32px; right: 32px; bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 60px">
+<p style="width: 540px; font-size: 17px; line-height: 1.5; color: #e2e6ee">Across five annual chapters set in the 2000s, a lavish criminal dynasty tests the limits of conscience and ambition.</p>
+<nav aria-label="Choose your path" style="display: flex; gap: 30px; font-size: 16px; font-weight: 600"><a href="https://www.ndf5.com/?path=studio" style="line-height: 44px">Studio &amp; streamer</a><a href="https://www.ndf5.com/?path=producer" style="line-height: 44px">Producer &amp; partner</a><a href="https://www.ndf5.com/?path=talent" style="line-height: 44px">Talent &amp; reps</a><a href="https://www.ndf5.com/?path=press" style="line-height: 44px">Press &amp; fans</a></nav></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: 0 }; }
+  renderVals() {
+    const list = [
+      ['The Caribbean', '/_blob/f39258a26ce780b836bfd9e27ce0c64d', -1090],
+      ['Santa Barbara', '/_blob/03bfbbee59b833d37176aac3307e8050', -1010],
+      ['Montréal', '/_blob/f0ef888feaa2d8ea0904a5ef24a1a936', -1080],
+      ['Milan', '/_blob/c1967de2412401f0b54080f5d6229c25', -1486],
+      ['Trapani, Sicily', '/_blob/2fc197d5388c356328d36180fd5ba14d', -1050],
+      ['New York', '/_blob/14be3f9d91efedc06738db6fdf4da9ec', -1330]
+    ];
+    return { places: list.map(([name, src, x], i) => ({ name, src, shift: x + 'px', on: i === this.state.on, grow: i === this.state.on ? 3.4 : 1, pick: () => this.setState({ on: i }) })) };
+  }
+}
+</script>
+</body>
+</html>

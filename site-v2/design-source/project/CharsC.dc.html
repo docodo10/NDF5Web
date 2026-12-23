@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Characters, one at a time</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+.k{font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:24px;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}
+.k *{box-sizing:border-box;margin:0}.k img{display:block}.k button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.k :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.one{background:#f1ead9;color:#120a08;height:900px}.one .fig{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none}
+.one h3{position:absolute;left:28px;top:208px;font-weight:500;font-size:clamp(64px,12.2vw,176px);line-height:.9;letter-spacing:-.05em}.one .role{position:absolute;left:36px;top:556px;font-size:24px;line-height:32px;font-weight:500}
+.one .th{position:absolute;left:28px;bottom:28px;display:flex;gap:8px}.one .th button{width:80px;height:96px;overflow:hidden;background:#e5dcc7}.one .th button[aria-pressed=true]{outline:4px solid #120a08}.one .th img{width:96px;height:96px;margin-left:-8px}
+@media(max-width:820px){.one h3{top:32px;left:18px}.one .role{top:170px;left:20px}.one .fig{height:76%;right:-20%}.one .th{left:18px;right:18px;gap:4px;bottom:18px}.one .th button{width:auto;flex:1;height:56px}.one .th img{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.k *{transition:none!important}}
+</style>
+</helmet>
+<section class="k one">
+<img class="fig" src="{{ who.src }}" alt="{{ who.full }}">
+<h3>{{ who.first }}<br>{{ who.last }}</h3>
+<p class="role">{{ who.role }}</p>
+<div class="th"><sc-for list="{{ people }}" as="p" hint-placeholder-count="8"><button onMouseEnter="{{ p.pick }}" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" aria-label="{{ p.full }}"><img src="{{ p.mini }}" alt=""></button></sc-for></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0 }; }
+  renderVals() {
+    const people = [
+      {"first": "Domenico", "last": "Drago", "full": "Domenico Drago", "role": "Don", "src": "/_blob/16d725ec92fd67a29ff81b4430f09c94", "mini": "/_blob/6a2105841ab470f1e98f528581b316a9"},
+      {"first": "Lenny", "last": "Abimonti", "full": "Lenny Abimonti", "role": "Chief counsel", "src": "/_blob/690da3b2cb6d3d9d0ed2acd6a6de8899", "mini": "/_blob/3876d52fead56d661a91ad538f64c62c"},
+      {"first": "Greta", "last": "Ottirra", "full": "Greta Ottirra", "role": "Art auctioneer", "src": "/_blob/b739b13d874d5ae9c5c5fd4dbe49c54d", "mini": "/_blob/68fd7ed745a4b3ed39575a95ec77681c"},
+      {"first": "Enzo", "last": "Rossbunde", "full": "Enzo Rossbunde", "role": "Underboss", "src": "/_blob/35b8d15425755edfe27c1fc9ef32c922", "mini": "/_blob/a83c4013e936a5a377885d4bb67e7707"},
+      {"first": "Jacob", "last": "Nanfice", "full": "Jacob Nanfice", "role": "Chief financial advisor", "src": "/_blob/0aa27ff71ef956b2d12931df798ccab3", "mini": "/_blob/5d8de20b61d266fd5986c569c159a5aa"},
+      {"first": "Hiroshi", "last": "Takahashi", "full": "Hiroshi Takahashi", "role": "Chief international strategist", "src": "/_blob/ca47a5bd896406de2732fb208dbdc904", "mini": "/_blob/2e98e514e9d25155ccd36d15b951698d"},
+      {"first": "Margareta", "last": "Ottirra", "full": "Margareta Ottirra", "role": "Hacker", "src": "/_blob/e3a9933446306b8cb35f5b6e60968b88", "mini": "/_blob/98628d70085876417f47654e04dd0bdd"},
+      {"first": "Matteo", "last": "Fondruteu", "full": "Matteo Fondruteu", "role": "Unknown son", "src": "/_blob/f886e856b877017a2e71dd728ef282be", "mini": "/_blob/f08b97d7b490f6c80ae2b86d304523bb"}
+    ].map((p, i) => ({ ...p, on: i === this.state.i, o: i === this.state.i ? 1 : 0, pick: () => this.setState({ i }) }));
+    return { people, who: people[this.state.i] };
+  }
+}
+</script>
+</body>
+</html>
