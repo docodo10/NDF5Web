@@ -57,7 +57,7 @@
 
 /* Poster before the press starts, and its fallback without WebGL ----------- */
 .js .m .stage .ink { opacity: 0 }
-.js .m .stage.flat .ink { opacity: 1; animation: press 1.9s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 59% 53%; -webkit-mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px; mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px }
+.js .m .stage.flat .ink { opacity: 1; animation: press 1.9s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 59% 42%; -webkit-mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px; mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px }
 .js .m .stage::after { transform: translateY(101%) }
 .js .m .stage.lit::after { transform: none; transition: transform 1.3s var(--out) }
 @keyframes press { from { --dot: 0px; transform: scale(1.5) } to { --dot: 14px; transform: none } }

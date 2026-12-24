@@ -114,10 +114,10 @@
         W = stage.clientWidth; H = stage.clientHeight; r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.6e6 / (W * H)));
         cv.width = Math.round(W * r); cv.height = Math.round(H * r); gl.viewport(0, 0, cv.width, cv.height);
         box = [img.offsetLeft, img.offsetTop, img.offsetWidth, img.offsetHeight];
-        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]); gl.uniform2f(U.focus, box[0] + box[2] * .593, box[1] + box[3] * .531);
+        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]); gl.uniform2f(U.focus, box[0] + box[2] * .593, box[1] + box[3] * .419);
         gl.uniform1f(U.dpr, r); gl.uniform1f(U.H, cv.height); gl.uniform1f(U.rad, clamp(W * .098, 60, 150)); hero.dirty = true;
       };
-      var EYES = [[.31, .4], [.404, .36], [.521, .557], [.593, .531], [.735, .549], [.786, .518]];
+      var EYES = [[.31, .35], [.404, .31], [.521, .445], [.593, .419], [.725, .576], [.788, .539]];
       function demo(now) {
         var p = (now - hero.demo) / 4200; if (p < 0) return; if (p >= 1) { hero.demo = 0; hero.want = 0; return; }
         var s = soft(p) * (EYES.length - 1), i = Math.min(s | 0, EYES.length - 2), f = soft(s - i);
