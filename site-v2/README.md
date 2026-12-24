@@ -2,8 +2,9 @@
 
 A redesign of the www.ndf5.com home page ("Home page v2, film studio"), imported on 2026-12-23 from the design canvas "NDF5 hero options".
 
-- `index.html`: the v2 home page. Plain HTML and CSS, no build step. Open it in a browser.
-- `assets/`: the images it uses.
+- `index.html`: the v2 home page. Plain HTML and CSS, no build step. Open it in a browser. Opened straight from disk, the hero uses its simpler opening, because browsers block the magnifier effect there; use a local server (`python3 -m http.server`) to see all of it.
+- `motion.css` and `motion.js`: the animation layer. No library. `index.html` turns it on only when the device allows motion, so the page is complete without it (reduced motion, JavaScript off, or a failed download).
+- `assets/`: the images it uses. `jet-sea.webp` and `jet-plane.webp` are `jet-approach.webp` split in two so the jet can fly; keep the original as the source.
 - `design-source/`: the original canvas files, unchanged, for reference: the first home page (red poster), five hero options and three character layouts. Their images (`/_blob/...`) are stored in the canvas, so these files do not display on their own.
 
 ## Not done yet
