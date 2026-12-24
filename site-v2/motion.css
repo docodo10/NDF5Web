@@ -8,7 +8,7 @@
 /* Structure ------------------------------------------------------------- */
 .m .stage { position: sticky !important; top: 0; z-index: 0 }
 @media (min-width: 821px) { .m .stage { height: clamp(540px, min(62.5vw, 100svh), 1000px); top: min(0px, calc(100svh - 540px)) } .m .stage .ink { width: min(98vw, 1600px, clamp(540px, 100svh, 1000px) * 1.568) } }
-.m main { position: relative; z-index: 1; background: #f4eee1 }
+.m main { position: relative; z-index: 1; background: #120a08 }
 .m footer { position: relative; z-index: 1 }
 .m .press { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none }
 .m .stage h1 { z-index: 2 }
@@ -18,9 +18,12 @@
 
 /* Header: sits on the poster, then returns as a bar when scrolling up ---- */
 .m .top { position: fixed; z-index: 20; left: 0; right: 0; top: 0; padding: 20px var(--p); display: flex; justify-content: space-between; align-items: flex-start; font-size: 16px; font-weight: 500; color: #120a08; transition: transform .6s var(--out), padding .5s var(--out) }
-.m .top::before { content: ""; position: absolute; inset: 0; background: #f4eee1; transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--out); z-index: -1 }
+.m .top::before { content: ""; position: absolute; inset: 0; background: #120a08; border-bottom: 1px solid #453932; transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--out); z-index: -1 }
 .m .top.bar { padding-block: 10px }
 .m .top.bar::before { transform: none }
+.m .top img { transition: filter .3s }
+.m .top.bar:not(.open) { color: #fff }
+.m .top.bar:not(.open) img { filter: brightness(0) invert(1) }
 .m .top.away { transform: translateY(-101%) }
 .m .top.open { transform: none; padding-block: 20px }
 .m .top.open::before { transform: scaleY(0) }
@@ -54,7 +57,9 @@
 
 /* Poster before the press starts, and its fallback without WebGL ----------- */
 .js .m .stage .ink { opacity: 0 }
-.js .m .stage.flat .ink { opacity: 1; animation: press 1.9s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 54% 38%; -webkit-mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px; mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px }
+.js .m .stage.flat .ink { opacity: 1; animation: press 1.9s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 59% 53%; -webkit-mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px; mask: radial-gradient(circle, #000 calc(var(--dot) - .8px), transparent var(--dot)) 50% 50% / 18px 18px }
+.js .m .stage::after { transform: translateY(101%) }
+.js .m .stage.lit::after { transform: none; transition: transform 1.3s var(--out) }
 @keyframes press { from { --dot: 0px; transform: scale(1.5) } to { --dot: 14px; transform: none } }
 .js .m .top > * { opacity: 0; transition: opacity 1s ease-out }
 .js .m .top.in > *, .js .m .top.open > * { opacity: 1 }
@@ -91,11 +96,11 @@
 @media (max-width: 820px) { .js .m .po.in { transition-duration: .7s } .js .m .po.in .pt { transition: --dot 1.3s cubic-bezier(.3, 0, .3, 1) calc(var(--d, 0s) + .15s), transform 1.5s var(--out) calc(var(--d, 0s) + .1s) } .js .m .wipe.in { transition-duration: 1.05s } }
 
 /* Tables and lists: rules draw themselves, then the words arrive ---------- */
-.js .m .t th, .js .m .t td, .js .m .rule { border-top-color: transparent !important; background: linear-gradient(var(--line, #d9cfbc), var(--line, #d9cfbc)) 0 0 / 0 1px no-repeat }
+.js .m .t th, .js .m .t td, .js .m .rule { border-top-color: transparent !important; background: linear-gradient(var(--line, #453932), var(--line, #453932)) 0 0 / 0 1px no-repeat }
 .js .m .t thead th { background: none }
 .js .m .t tr.in > *, .js .m .rule.in { background-size: 100% 1px; transition: background-size .55s linear calc(var(--c, 0) * .16s) }
 .js .m .rule.in { transition: background-size 1.2s var(--io) var(--d, 0s) }
-.m .r.rule { --line: #120a08 }
+.m .r.rule { --line: #fff }
 .js .m .t tbody tr > * > div, .js .m .t tbody th > span { opacity: 0; transform: translateY(18px); display: block }
 .js .m .t tbody tr.in > * > div, .js .m .t tbody tr.in th > span { opacity: 1; transform: none; transition: opacity .7s ease-out calc(.18s + var(--c, 0) * .11s), transform .95s var(--out) calc(.18s + var(--c, 0) * .11s) }
 .m .t.sell tbody tr { position: relative }
@@ -107,17 +112,19 @@
 }
 @media (max-width: 820px) {
   .js .m .t th, .js .m .t td { background: none }
-  .js .m .t tbody tr { border-top-color: transparent; background: linear-gradient(#120a08, #120a08) 0 0 / 0 1px no-repeat }
+  .js .m .t tbody tr { border-top-color: transparent; background: linear-gradient(#fff, #fff) 0 0 / 0 1px no-repeat }
   .js .m .t tbody tr.in { background-size: 100% 1px; transition: background-size 1.2s var(--io) }
 }
 
-/* Years spin into place --------------------------------------------------- */
-.m .yr { display: inline-flex !important; font-variant-numeric: tabular-nums; line-height: 1.4; height: 1.4em; overflow: hidden; overflow: clip }
-.m .yr i { font-style: normal; display: block; height: 1.4em }
-.m .yr i b { font-weight: inherit; display: block; height: 1.4em; transform: translateY(calc(var(--n) * -1.4em)); white-space: pre }
-.js .m .t tbody th > .yr { opacity: 1; transform: none; display: inline-flex }
-.js .m .yr i b { transform: translateY(0) }
-.js .m tr.in .yr i b { transform: translateY(calc(var(--n) * -1.4em)); transition: transform calc(1.3s + var(--k) * .22s) var(--io) .1s }
+/* Years spin into place, then become plain text again (motion.js), so they always sit on the row's line.
+   Each digit is its own block: Safari rounds the line height of a column of text and drifts. */
+.m .t.years tbody th { font-variant-numeric: tabular-nums }
+.m .yr { display: flex !important; height: 1.4em; overflow: hidden; overflow: clip }
+.m .yr i { display: block; font-style: normal; height: 1.4em }
+.m .yr b { display: block; font-weight: inherit }
+.m .yr u { display: block; height: 1.4em; line-height: 1.4em; text-decoration: none }
+.js .m .t tbody th > .yr { opacity: 1; transform: none; transition: none }
+.js .m tr.in .yr b { transform: translateY(calc(var(--n) * -1.4em)); transition: transform calc(1.3s + var(--k) * .22s) var(--io) .1s }
 
 /* The jet flies in -------------------------------------------------------- */
 .m .jet { aspect-ratio: 21 / 9; background: #0c2d55 }

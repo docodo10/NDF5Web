@@ -29,7 +29,7 @@
     var y = scrollY, past = y > stage.offsetHeight * .55;
     if (Math.abs(y - lastY) > 6 || !past) {
       top.classList.toggle('away', past && y > lastY && !top.contains(document.activeElement));
-      top.classList.toggle('bar', past); lastY = y;
+      top.classList.toggle('bar', past); lastY = y; if (past) top.classList.add('in'); /* also when someone scrolls away during the opening */
     }
     var now = null;
     sections.forEach(function (s) { if (s.el.getBoundingClientRect().top < innerHeight * .4) now = s; });
@@ -66,10 +66,10 @@
   });
   $$('.t tbody tr').forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (c, i) { c.style.setProperty('--c', i); }); });
   $$('.t.years tbody th > span').forEach(function (s) {
-    var y = s.textContent; s.className = 'yr';
-    s.innerHTML = '<span class="sr">' + y + '</span>' + y.split('').map(function (d, k) { return '<i aria-hidden="true" style="--k:' + k + '"><b style="--n:' + (10 + +d) + '">' + '01234567890123456789'.split('').join('\n') + '</b></i>'; }).join('');
+    var y = s.textContent, roll = ''; for (var d = 0; d < 20; d++) roll += '<u>' + d % 10 + '</u>';
+    s.className = 'yr'; s.dataset.year = y;
+    s.innerHTML = '<span class="sr">' + y + '</span>' + y.split('').map(function (d, k) { return '<i aria-hidden="true" style="--k:' + k + '"><b style="--n:' + (10 + +d) + '">' + roll + '</b></i>'; }).join('');
   });
-
   /* 3. Hero: open inside the halftone, pull back to the poster, then a loupe
         under the pointer or finger. The dots are the artwork's own, re-sharpened when large. */
   var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D t;uniform vec4 box;uniform vec3 lens;uniform vec2 focus,tex;uniform float zoom,grow,dpr,H,rad;out vec4 o;' +
@@ -89,7 +89,8 @@
   var hero = { zoom: 1, grow: 1, lens: 0, x: 0, y: 0, tx: 0, ty: 0, want: 0, t0: 0, live: false, dirty: true };
   (function press() {
     var img = $('.ink', stage), title = $('h1', stage);
-    function flat() { stage.classList.add('flat'); title.classList.add('in'); top.classList.add('in'); }
+    function lit() { title.classList.add('in'); stage.classList.add('lit'); }
+    function flat() { stage.classList.add('flat'); lit(); top.classList.add('in'); }
     function start() {
       var cv = document.createElement('canvas'), gl; cv.className = 'press'; cv.setAttribute('aria-hidden', 'true');
       try {
@@ -113,10 +114,10 @@
         W = stage.clientWidth; H = stage.clientHeight; r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.6e6 / (W * H)));
         cv.width = Math.round(W * r); cv.height = Math.round(H * r); gl.viewport(0, 0, cv.width, cv.height);
         box = [img.offsetLeft, img.offsetTop, img.offsetWidth, img.offsetHeight];
-        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]); gl.uniform2f(U.focus, box[0] + box[2] * .539, box[1] + box[3] * .378);
-        gl.uniform1f(U.dpr, r); gl.uniform1f(U.H, cv.height); gl.uniform1f(U.rad, clamp(W * .098, 74, 150)); hero.dirty = true;
+        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]); gl.uniform2f(U.focus, box[0] + box[2] * .593, box[1] + box[3] * .531);
+        gl.uniform1f(U.dpr, r); gl.uniform1f(U.H, cv.height); gl.uniform1f(U.rad, clamp(W * .098, 60, 150)); hero.dirty = true;
       };
-      var EYES = [[.16, .6], [.227, .53], [.5, .4], [.6, .4], [.72, .43], [.8, .5]];
+      var EYES = [[.31, .4], [.404, .36], [.521, .557], [.593, .531], [.735, .549], [.786, .518]];
       function demo(now) {
         var p = (now - hero.demo) / 4200; if (p < 0) return; if (p >= 1) { hero.demo = 0; hero.want = 0; return; }
         var s = soft(p) * (EYES.length - 1), i = Math.min(s | 0, EYES.length - 2), f = soft(s - i);
@@ -130,7 +131,7 @@
           intro = ramp(now - hero.t0, 0, 2900);
           var e = 1 - Math.pow(1 - Math.pow(intro, 1.35), 3.4);
           hero.zoom = Math.exp(Math.log(30) * (1 - e)); hero.grow = soft(ramp(now - hero.t0, 0, 620));
-          if (intro > .5) title.classList.add('in');
+          if (intro > .5) lit();
           if (intro > .62) top.classList.add('in');
           if (intro === 1) { hero.t0 = 0; hero.demo = now + 900; } hero.dirty = true;
         }
@@ -141,7 +142,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       hero.size(); hero.live = true;
-      if (scrollY < H * .6) { hero.t0 = performance.now(); hero.zoom = 30; hero.grow = 0; } else { title.classList.add('in'); top.classList.add('in'); }
+      if (scrollY < H * .6) { hero.t0 = performance.now(); hero.zoom = 30; hero.grow = 0; } else { lit(); top.classList.add('in'); }
 
       function aim(e) {
         hero.demo = 0;
@@ -158,8 +159,8 @@
   /* 4. Scroll loop: reveals fire once; scrubbed pieces follow a smoothed scroll */
   var seen = [], scrubs = [], vh = innerHeight, docH = 1e9, stageH = 1, y = scrollY, title = $('.stage h1');
   function pageTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
-  function reveal(sel, o) { $$(sel).forEach(function (el, i) { if (el.closest('.stage')) return; var at = o && o.at ? el.closest(o.at) || el : el; if (o && o.d) el.style.setProperty('--d', o.d(el, i) + 's'); seen.push({ el: el, at: at, edge: o && o.edge || .88 }); }); }
-  reveal('.roll'); reveal('.up'); reveal('.rule', { edge: .95 }); reveal('.t tbody tr', { edge: .92 }); reveal('.wipe', { edge: innerWidth > 820 ? .9 : .98 });
+  function reveal(sel, o) { $$(sel).forEach(function (el, i) { if (el.closest('.stage')) return; var at = o && o.at ? el.closest(o.at) || el : el; if (o && o.d) el.style.setProperty('--d', o.d(el, i) + 's'); seen.push({ el: el, at: at, edge: o && o.edge || .88, done: o && o.done && function () { o.done(el); } }); }); }
+  reveal('.roll'); reveal('.up'); reveal('.rule', { edge: .95 }); reveal('.t tbody tr', { edge: .92, done: function (tr) { var s = $('.yr', tr); if (s) setTimeout(function () { s.textContent = s.dataset.year; s.className = 'set'; }, 2300); } }); reveal('.wipe', { edge: innerWidth > 820 ? .9 : .98 });
   function scrub(sel, fn, wide) { $$(sel).forEach(function (el) { scrubs.push({ el: el, fn: fn, wide: wide }); }); }
 
   /* words ink in as they cross the middle of the screen */
