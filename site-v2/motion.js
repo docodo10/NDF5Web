@@ -70,17 +70,32 @@
     s.className = 'yr'; s.dataset.year = y;
     s.innerHTML = '<span class="sr">' + y + '</span>' + y.split('').map(function (d, k) { return '<i aria-hidden="true" style="--k:' + k + '"><b style="--n:' + (10 + +d) + '">' + roll + '</b></i>'; }).join('');
   });
-  /* 3. Hero: open inside the halftone, pull back to the poster, then a loupe
-        under the pointer or finger. The dots are the artwork's own, re-sharpened when large. */
-  var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D t;uniform vec4 box;uniform vec3 lens;uniform vec2 focus,tex;uniform float zoom,grow,dpr,H,rad;out vec4 o;' +
-    'float soft(vec2 uv){vec2 s=uv*tex-.5,f=fract(s);s-=f;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3;' +
+  /* 3. Hero: open on DRAGO inside Domenico's pupil, pull back to the poster, then a
+        loupe under the pointer or finger. On the way out the dots merge two by two, on
+        the artwork's own grid, so they stay the same size and end as the printed ones.
+        hero-eye.webp holds, top to bottom: the portrait's tones, the eye in detail, the word. */
+  var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D t,e;uniform vec4 box;uniform vec3 lens;uniform vec2 focus,tex;uniform float zoom,grow,dpr,H,W,rad,fine;out vec4 o;' +
+    'vec4 soft(sampler2D t,vec2 uv,vec2 tex){vec2 s=uv*tex-.5,f=fract(s);s-=f;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3;' +
     'vec2 a=w0+w1,b=w2+w3,p=(s-.5+w1/a)/tex,q=(s+1.5+w3/b)/tex;' +
-    'return mix(mix(textureLod(t,q,0.).a,textureLod(t,vec2(p.x,q.y),0.).a,a.x),mix(textureLod(t,vec2(q.x,p.y),0.).a,textureLod(t,p,0.).a,a.x),a.y);}' +
+    'return mix(mix(textureLod(t,q,0.),textureLod(t,vec2(p.x,q.y),0.),a.x),mix(textureLod(t,vec2(q.x,p.y),0.),textureLod(t,p,0.),a.x),a.y);}' +
+    'float dots(vec2 a,float n){vec2 c=cos(6.2831853*fract((mod(n,2.)<.5?vec2(a.x+a.y,a.x-a.y)*.70710678:a)*exp2(n*.5)/11.4));return(c.x+c.y)*.25+.5;}' +
+    'float deep(vec2 uv,vec2 s){vec2 a=uv*tex,z=vec2(1536.,2626.),q=(uv-vec2(.53916,.36235))/vec2(.10000,.13081),b=min(q,1.-q);' +
+    'float d=0.,k=smoothstep(0.,.14,min(b.x,b.y))*smoothstep(5.,11.,zoom);' +
+    'if(k<1.){vec2 v=vec2(uv.x,uv.y*.35948);d=zoom>4.?soft(e,v,z).r:textureLod(e,v,0.).r;}' +
+    'if(k>0.)d=mix(d,soft(e,vec2(q.x,.37167+q.y*.46992),z).r,k);' +
+    'd*=clamp(grow*2.4-length(s-box.xy-box.zw*vec2(.58916,.42567))*zoom/W*1.6,0.,1.);' +
+    'float px=zoom*box.z/tex.x,L=max(0.,2.*log2(11.4*px/clamp(W*.012,8.5,14.))),n=floor(L),w=1.1*exp2(L*.5)/(11.4*px*dpr);' +
+    'float c=smoothstep(-w,w,d*1.14-.08-(1.-mix(dots(a,n),dots(a,n+1.),L-n))*.95);' +
+    'vec2 g=(a-tex*vec2(.58916,.42567))/4.851;g*=1.+.13*dot(g,g);' +
+    'if(max(abs(g.x),abs(g.y)*4.)<1.){float m=1250.6/(9.702*px*dpr),v=(textureLod(e,vec2(.5+g.x*.40711,.92688+g.y*1.62844*.14623),max(0.,log2(m))).r-.5)*128./m;c*=1.-clamp(v+.5,0.,1.)*smoothstep(3.5,8.,zoom);}' +
+    'return c;}' +
     'vec4 ink(vec2 p,float m){vec2 d=p-lens.xy;' +
     'vec2 s=focus+(lens.xy+d/m-focus)/zoom,uv=(s-box.xy)/box.zw;float z=zoom*m;' +
     'if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0.);' +
+    'if(fine>0.&&m==1.&&z>1.7){float c=deep(uv,s);return vec4(vec3(.0706,.0392,.0314)*c,c);}' +
     'vec4 raw=texture(t,uv);if(z<1.04)return raw*grow;' +
-    'float k=clamp(.7/(z*box.z*dpr/tex.x),.03,.5),h=mix(1.06,mix(.5,.36,smoothstep(3.,12.,z)),grow),a=smoothstep(h-k,h+k,soft(uv));' +
+    'if(fine>0.&&m==1.){float c=deep(uv,s);return mix(raw,vec4(vec3(.0706,.0392,.0314)*c,c),smoothstep(1.04,1.7,z));}' +
+    'float k=clamp(.7/(z*box.z*dpr/tex.x),.03,.5),h=mix(1.06,mix(.5,.36,smoothstep(3.,12.,z)),grow),a=smoothstep(h-k,h+k,soft(t,uv,tex).a);' +
     'return mix(raw,vec4(vec3(.0706,.0392,.0314)*a,a),smoothstep(1.04,1.7,z));}' +
     'void main(){vec2 p=vec2(gl_FragCoord.x,H-gl_FragCoord.y)/dpr;float r=rad*lens.z,q=length(p-lens.xy),e=.75/dpr;' +
     'if(r<2.||q>r+3.){o=ink(p,1.);return;}' +
@@ -91,7 +106,7 @@
     var img = $('.ink', stage), title = $('h1', stage);
     function lit() { title.classList.add('in'); stage.classList.add('lit'); }
     function flat() { stage.classList.add('flat'); lit(); top.classList.add('in'); }
-    function start() {
+    function start(eye) {
       var cv = document.createElement('canvas'), gl; cv.className = 'press'; cv.setAttribute('aria-hidden', 'true');
       try {
         gl = cv.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) return flat();
@@ -101,20 +116,26 @@
           if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h);
         });
         gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        [img, eye].forEach(function (pic, i) {
+          if (!pic) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        });
       } catch (e) { return flat(); } /* no WebGL, or the page was opened straight from disk */
-      var U = {}; ['box', 'lens', 'focus', 'tex', 'zoom', 'grow', 'dpr', 'H', 'rad'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
-      gl.uniform2f(U.tex, img.naturalWidth, img.naturalHeight); stage.insertBefore(cv, img); stage.classList.add('gl');
+      var U = {}; ['box', 'lens', 'focus', 'tex', 'zoom', 'grow', 'dpr', 'H', 'W', 'rad', 'e', 'fine'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      gl.uniform2f(U.tex, img.naturalWidth, img.naturalHeight); gl.uniform1i(U.e, 1); gl.uniform1f(U.fine, eye ? 1 : 0); stage.insertBefore(cv, img); stage.classList.add('gl');
       cv.addEventListener('webglcontextlost', function () { cv.remove(); stage.classList.remove('gl'); stage.classList.add('flat'); hero.live = false; });
 
-      var W, H, r, box;
+      var W, H, r, box, far = 30, HOLD = eye ? 1600 : 0, PULL = eye ? 3900 : 2900;
       hero.size = function () {
         W = stage.clientWidth; H = stage.clientHeight; r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.6e6 / (W * H)));
         cv.width = Math.round(W * r); cv.height = Math.round(H * r); gl.viewport(0, 0, cv.width, cv.height);
         box = [img.offsetLeft, img.offsetTop, img.offsetWidth, img.offsetHeight];
-        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]); gl.uniform2f(U.focus, box[0] + box[2] * .593, box[1] + box[3] * .419);
+        gl.uniform4f(U.box, box[0], box[1], box[2], box[3]);
+        var fx = box[0] + box[2] * .58916, fy = box[1] + box[3] * .42567; /* the word: it opens mid-screen and drifts to its place in the eye */
+        if (eye) { far = Math.min(W * (W < 821 ? .74 : .5), 900) / (8.73 * box[2] / img.naturalWidth); fx = (fx * far - W / 2) / (far - 1); fy = (fy * far - Math.min(H, innerHeight) / 2) / (far - 1); }
+        gl.uniform2f(U.focus, fx, fy); gl.uniform1f(U.W, W);
         gl.uniform1f(U.dpr, r); gl.uniform1f(U.H, cv.height); gl.uniform1f(U.rad, clamp(W * .098, 60, 150)); hero.dirty = true;
       };
       var EYES = [[.31, .35], [.404, .31], [.521, .445], [.593, .419], [.725, .576], [.788, .539]];
@@ -128,21 +149,21 @@
         if (hero.demo) demo(now);
         var intro = 1;
         if (hero.t0) {
-          intro = ramp(now - hero.t0, 0, 2900);
-          var e = 1 - Math.pow(1 - Math.pow(intro, 1.35), 3.4);
-          hero.zoom = Math.exp(Math.log(30) * (1 - e)); hero.grow = soft(ramp(now - hero.t0, 0, 620));
-          if (intro > .5) lit();
-          if (intro > .62) top.classList.add('in');
+          var t = now - hero.t0; intro = ramp(t, HOLD, HOLD + PULL);
+          var e = eye ? 1 - Math.pow(1 - Math.pow(intro, 1.4), 2.05) : 1 - Math.pow(1 - Math.pow(intro, 1.35), 3.4);
+          hero.zoom = Math.exp(Math.log(far) * (1 - e)) * (eye ? 1 + .07 * (1 - soft(ramp(t, 0, HOLD + 400))) : 1); hero.grow = eye ? soft(ramp(t, 0, 1000)) : soft(ramp(t, 0, 620));
+          if (intro > (eye ? .58 : .5)) lit();
+          if (intro > (eye ? .68 : .62)) top.classList.add('in');
           if (intro === 1) { hero.t0 = 0; hero.demo = now + 900; } hero.dirty = true;
         }
         var l = hero.lens; hero.lens += (hero.want - hero.lens) * .09; hero.x += (hero.tx - hero.x) * .13; hero.y += (hero.ty - hero.y) * .13;
         if (Math.abs(l - hero.lens) > .0005 || (hero.lens > .01 && Math.abs(hero.tx - hero.x) + Math.abs(hero.ty - hero.y) > .1) || hero.out !== out) hero.dirty = true;
         hero.out = out; if (!hero.dirty) return; hero.dirty = false;
-        gl.uniform3f(U.lens, hero.x, hero.y, hero.lens * intro); gl.uniform1f(U.zoom, hero.zoom * (1 + out * out * .9)); gl.uniform1f(U.grow, hero.grow);
+        gl.uniform3f(U.lens, hero.x, hero.y, hero.lens * ramp(intro, .85, 1)); gl.uniform1f(U.zoom, hero.zoom * (1 + out * out * .9)); gl.uniform1f(U.grow, hero.grow);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       hero.size(); hero.live = true;
-      if (scrollY < H * .6) { hero.t0 = performance.now(); hero.zoom = 30; hero.grow = 0; } else { lit(); top.classList.add('in'); }
+      if (scrollY < H * .6) { hero.t0 = performance.now(); hero.zoom = far; hero.grow = 0; } else { lit(); top.classList.add('in'); }
 
       function aim(e) {
         hero.demo = 0;
@@ -153,7 +174,10 @@
       ['pointerleave', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function () { hero.want = 0; }); });
       stage.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') hero.want = 0; });
     }
-    (img.decode ? img.decode() : Promise.resolve()).then(start, flat);
+    function ready(i) { return i.decode ? i.decode().then(function () { return i; }) : Promise.resolve(i); }
+    var eye = new Image(); eye.src = img.dataset.eye; /* if it is slow or missing, the opening does without the word */
+    var word = Promise.race([ready(eye), new Promise(function (ok) { setTimeout(ok, 3000); })]).catch(function () {});
+    Promise.all([word, ready(img)]).then(function (a) { start(a[0]); }, flat);
   })();
 
   /* 4. Scroll loop: reveals fire once; scrubbed pieces follow a smoothed scroll */
