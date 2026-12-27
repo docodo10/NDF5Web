@@ -4,6 +4,14 @@ window.NDF_LANG_DATA = window.NDF_LANG_DATA || {};
 window.NDF_LANG_DATA.es = {
   "common": {
     "legal_tm": "<span lang=\"en\">THE DUALITY OF THE CRIMINAL MIND<sup class=\"ndf-mark-symbol\">™</sup></span> y <span lang=\"en\">HYPERBOLIC SOCIETY<sup class=\"ndf-mark-symbol\">™</sup></span> son marcas de NDF5 Productions Inc.",
+    "consent_title": "¿Podemos medir las visitas?",
+    "consent_text": "Con su permiso, Cloudflare Web Analytics cuenta las páginas vistas para ayudarnos a mejorar el sitio. Permanece desactivado mientras no lo acepte, no instala cookies y no le identifica. Puede cambiar su decisión en cualquier momento.",
+    "consent_more": "Política de cookies",
+    "consent_no": "Rechazar",
+    "consent_yes": "Aceptar",
+    "consent_state_none": "Aún no ha elegido. La medición de audiencia está desactivada.",
+    "consent_state_no": "La medición de audiencia está desactivada en este dispositivo.",
+    "consent_state_yes": "La medición de audiencia está activada en este dispositivo.",
     "portal_kicker": "Entrando",
     "portal_enter_default": "ENTRAR AL MUNDO DRAGO",
     "portal_skip_hint": "clic para saltar",
@@ -266,6 +274,7 @@ window.NDF_LANG_DATA.es = {
     "footer_legal_conf": "Acuerdo de confidencialidad",
     "footer_legal_terms": "Condiciones de uso",
     "footer_legal_privacy": "Política de privacidad",
+    "footer_legal_cookies": "Política de cookies",
     "footer_legal_disclaimer": "Aviso legal y declaraciones prospectivas",
     "footer_rights": "© 2026 NDF5 Productions Inc. Todos los derechos reservados.",
     "footer_status": "Estado: en desarrollo y en fase previa de packaging",

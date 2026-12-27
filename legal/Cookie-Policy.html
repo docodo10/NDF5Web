@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-CA" class="scroll-smooth">
+
+<head>
+  <meta name="ndf-route-locale" content="en">
+  <script src="../assets/ndf-i18n.js"></script>
+  <script data-ndf-locale-bootstrap>try{localStorage.setItem('ndf_lang',/\.fr\.html$/i.test(location.pathname)?'fr':'en')}catch(_){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Policy | NDF5 Productions</title>
+  <meta name="description" content="What NDF5.com and the NDF Vault keep on your device, why, for how long, and how to accept or refuse audience measurement.">
+  <link rel="canonical" href="https://www.ndf5.com/legal/Cookie-Policy.html">
+  <link rel="alternate" hreflang="en-CA" href="https://www.ndf5.com/legal/Cookie-Policy.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://www.ndf5.com/legal/Cookie-Policy.fr.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ndf5.com/legal/Cookie-Policy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cookie Policy | NDF5 Productions">
+  <meta property="og:description" content="What NDF5.com and the NDF Vault keep on your device, why, for how long, and how to accept or refuse audience measurement.">
+  <meta property="og:url" content="https://www.ndf5.com/legal/Cookie-Policy.html">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:locale:alternate" content="fr_CA">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/ndf-trademark.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ndf: { deep: '#0B0806', paper: '#F0EFE9', gold: '#C5A065', red: '#F00014' } },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #F0EFE9; color: #0B0806; }
+    ::selection { background: #C5A065; color: #0B0806; }
+
+    .doc-head { border-bottom: 2px solid #0B0806; padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+    .doc-kicker { font: 600 0.72rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.22em; color: #7F7F7F; }
+    .doc-title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.12; margin: 0.5rem 0 0.6rem; text-wrap: balance; }
+    .doc-sub { font-size: 1.05rem; color: #404040; }
+    .doc-meta { font: 0.8rem/1.5 'JetBrains Mono', monospace; color: #595959; margin-top: 0.35rem; }
+
+    .doc-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; margin: 0 0 2.25rem; font-size: 0.85rem; }
+    .doc-nav-label { width: 100%; font: 0.7rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #7F7F7F; }
+    .doc-nav a, .doc-nav span { border: 1px solid rgba(11, 8, 6, 0.18); padding: 0.3rem 0.7rem; border-radius: 999px; }
+    .doc-nav a { color: #0B0806; text-decoration: none; }
+    .doc-nav a:hover { border-color: #C5A065; background: rgba(197, 160, 101, 0.15); }
+    .doc-nav span[aria-current] { background: #0B0806; color: #F0EFE9; border-color: #0B0806; }
+
+    .doc { font-size: 1rem; line-height: 1.72; color: #1a1512; }
+    .doc h2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 2.4rem 0 0.8rem; scroll-margin-top: 96px; }
+    .doc h3 { font-weight: 700; font-size: 1.05rem; margin: 1.6rem 0 0.5rem; scroll-margin-top: 96px; }
+    .doc p { margin: 0 0 0.9rem; }
+    .doc p.tight { margin-bottom: 0.15rem; }
+    .doc strong { font-weight: 700; }
+    .doc a { text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .doc a:hover { color: #F00014; }
+    .doc-other-lang { margin-bottom: 1.25rem !important; }
+    .doc-other-lang a { font-style: italic; }
+    .doc ul.doc-list { list-style: disc; padding-left: 1.35rem; margin: 0 0 1rem; }
+    .doc ul.doc-list li { margin-bottom: 0.45rem; padding-left: 0.2rem; }
+    .doc ol.doc-alist { list-style: none; padding: 0; margin: 0 0 1rem 0.5rem; }
+    .doc ol.doc-alist li { display: grid; grid-template-columns: 2.1rem 1fr; margin-bottom: 0.45rem; }
+    .doc .doc-clause { display: grid; grid-template-columns: 2.7rem 1fr; }
+    .doc .doc-clause .num { font-weight: 700; }
+    .doc-spacer { height: 0.75rem; }
+    .doc-table { overflow-x: auto; margin: 0.4rem 0 1.25rem; }
+    .doc-table table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.5; }
+    .doc-table th, .doc-table td { border: 1px solid #BFBFBF; padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+    .doc-table thead th { background: #3F3F3F; color: #fff; font-weight: 700; }
+    .doc-table tbody th { font-weight: 600; }
+    .doc-table table.wide { min-width: 30rem; }
+    .doc-table td { overflow-wrap: break-word; }
+
+    .doc-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(11, 8, 6, 0.15); font-size: 0.85rem; }
+    .doc-tools a, .doc-tools button { font: 0.75rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #0B0806; text-decoration: underline; text-decoration-color: #C5A065; text-underline-offset: 4px; }
+
+    @media (max-width: 640px) {
+      .doc { font-size: 0.98rem; }
+      /* Wide tables become one card per row on phones */
+      .doc-table table.wide { min-width: 0; border: 0; }
+      .doc-table table.wide thead { display: none; }
+      .doc-table table.wide, .doc-table table.wide tbody, .doc-table table.wide tr, .doc-table table.wide td { display: block; width: 100%; }
+      .doc-table table.wide colgroup { display: none; }
+      .doc-table table.wide tr { border: 1px solid #BFBFBF; margin-bottom: 0.75rem; }
+      .doc-table table.wide td { border: 0; border-top: 1px solid #E2E0D8; padding: 0.45rem 0.7rem; }
+      .doc-table table.wide td:first-child { border-top: 0; font-weight: 600; background: none; }
+      .doc-table table.wide td::before { content: attr(data-label); display: block; font: 600 0.68rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #595959; margin-bottom: 0.15rem; }
+      .doc .doc-clause { grid-template-columns: 2.4rem 1fr; }
+    }
+    @media print {
+      header, .doc-nav, .doc-tools, .ndf-legal-footer, .l2-global-next, #ndf-preview-badge { display: none !important; }
+      body { background: #fff; }
+      main { padding-top: 0 !important; }
+      .doc { font-size: 10.5pt; }
+      .doc h2.print-break { break-before: page; }
+      .doc-table table { min-width: 0; }
+      .doc a { text-decoration: none; color: inherit; }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/l2-global-nav.css">
+  <script src="../assets/l2-global-nav.js" defer></script>
+</head>
+
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Top nav -->
+  <header class="sticky top-0 z-40">
+    <div class="backdrop-blur bg-ndf-paper/80 border-b border-ndf-deep/10">
+      <nav class="container mx-auto max-w-6xl px-6 md:px-12 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <button type="button" class="shrink-0" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Scroll to top">
+            <img src="https://raw.githubusercontent.com/docodo10/NDF5Web/main/assets/home/Logo_NDF5_RedF00014_png_noline.png"
+              alt="NDF5 Productions" class="h-14 md:h-14 w-auto block object-contain" decoding="async" />
+          </button>
+          <div class="hidden sm:flex items-center gap-3">
+            <a id="backLink" href="../index.html#legal"
+              class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-ndf-deep/70 hover:text-ndf-deep transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span data-l2-back-label>Back</span>
+            </a>
+            <span class="text-ndf-deep/30">/</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-ndf-deep/60">Legal</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleLang()"
+            class="bg-white/70 border border-ndf-deep/20 px-4 py-2 text-xs font-mono uppercase tracking-widest text-ndf-deep hover:bg-ndf-gold hover:border-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span id="lang-btn">EN</span>
+          </button>
+          <a id="mainLinkTop" href="../index.html"
+            class="hidden sm:flex items-center gap-2 bg-ndf-deep text-ndf-paper px-6 py-2 text-xs font-mono uppercase tracking-widest hover:bg-ndf-gold hover:text-ndf-deep transition-all duration-300">
+            <span>Home Page</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-10 md:pt-16 pb-20">
+    <article class="mx-auto max-w-3xl px-5 md:px-8">
+      <div class="doc-head">
+        <p class="doc-kicker">NDF5 PRODUCTIONS INC.</p>
+        <h1 class="doc-title">Cookie Policy</h1>
+        <p class="doc-sub">NDF5.com and the NDF Vault</p>
+        <p class="doc-meta">Last updated: December 27, 2026</p>
+      </div>
+
+      <nav class="doc-nav" aria-label="Legal documents">
+        <span class="doc-nav-label" style="border:0;padding:0;border-radius:0">Legal documents</span>
+        <a href="Confidentiality-Agreement.html">Confidentiality Agreement</a><a href="Terms-of-Use.html">Terms of Use</a><a href="Privacy-Policy.html">Privacy Policy</a><span aria-current="page">Cookie Policy</span><a href="Disclaimer.html">Disclaimer &amp; Forward-Looking Statements</a>
+      </nav>
+
+      <div class="doc">
+<p>This policy lists what NDF5.com (the “<strong>Site</strong>”) and the NDF Vault keep on your device, why, and for how long. It completes our <a href="Privacy-Policy.html">Privacy Policy</a>, which explains how NDF5 Productions Inc. (“<strong>NDF5</strong>”, “<strong>we</strong>”, “<strong>us</strong>”) handles personal information in general and what your rights are.</p>
+<p class="doc-other-lang"><a href="Cookie-Policy.fr.html?lang=fr" lang="fr">Cette politique est également offerte en français.</a></p>
+<h2 id="in-short">In short</h2>
+<ul class="doc-list"><li><strong>No advertising or social-media cookies,</strong> and nothing that follows you to other sites.</li><li><strong>Audience measurement is optional.</strong> It stays off unless you accept it.</li><li><strong>The Site remembers your language</strong> and the reading path you choose, on your device only.</li><li><strong>The NDF Vault uses two cookies</strong> that it needs for a secure sign-in.</li></ul>
+<h2 id="your-choice">Your choice</h2>
+<div data-ndf-consent-panel><p>Audience measurement is off. To change this, turn on JavaScript in your browser.</p></div>
+<p>Refusing changes nothing in how the Site works. We keep your answer on this device for 12 months, then we ask again. You can change it here at any time, and withdrawing your consent is as simple as choosing “Refuse”.</p>
+<h2 id="1-what-we-mean-by-cookies">1. What we mean by cookies</h2>
+<p>A cookie is a small text file that a website places on your device and reads on your next visit. Browser storage (“local storage” and “session storage”) does a similar job, but its content stays in your browser and is not sent with each page. This policy covers both.</p>
+<h2 id="2-what-the-site-needs">2. What the Site needs to work</h2>
+<p>These items do not need your consent, because the Site uses them only to work as you ask or to stay secure.</p>
+<div class="doc-table"><table class="wide"><colgroup><col style="width:27%"><col style="width:43%"><col style="width:30%"></colgroup><thead><tr><th>Name</th><th>Purpose</th><th>How long it stays</th></tr></thead><tbody><tr><td data-label="Name">ndf_lang, ndf_pref_lang<br>(local storage, set by NDF5)</td><td data-label="Purpose">Show the Site in your language</td><td data-label="How long it stays">Until you clear your browser’s data for the Site</td></tr><tr><td data-label="Name">ndf_path<br>(session storage, set by NDF5)</td><td data-label="Purpose">Remember the reading path you choose on the home page</td><td data-label="How long it stays">Until you close the tab</td></tr><tr><td data-label="Name">ndf_consent<br>(local storage, set by NDF5)</td><td data-label="Purpose">Remember your answer about audience measurement</td><td data-label="How long it stays">12 months</td></tr><tr><td data-label="Name">__cf_bm, cf_clearance<br>(cookies, set by Cloudflare)</td><td data-label="Purpose">Tell people from robots and block attacks. Cloudflare, our security provider, sets them only when its protection needs them.</td><td data-label="How long it stays">About 30 minutes</td></tr></tbody></table></div>
+<div class="doc-spacer" aria-hidden="true"></div>
+<h2 id="3-optional-audience-measurement">3. Optional: audience measurement</h2>
+<p>If you accept, we use <strong>Cloudflare Web Analytics</strong> to learn which pages are read and how fast they load, so that we can improve the Site. Your browser may download the tool’s file along with the page, but the file does not run, and measures nothing, until you accept.</p>
+<ul class="doc-list"><li><strong>What it collects:</strong> the page you visit, the site that led you to it, your browser and type of device, your country, and how long the page takes to load.</li><li><strong>On your device:</strong> nothing. According to Cloudflare, the tool uses no cookies or local storage and does not create a “fingerprint” to recognize you.</li><li><strong>Who sees it:</strong> Cloudflare, Inc., which provides the tool, and the President of NDF5 or a person he authorizes. We see totals, and we do not use them to find out who you are.</li><li><strong>Where and how long:</strong> in the United States and on Cloudflare’s servers worldwide, for the limited period set by Cloudflare.</li></ul>
+<h2 id="4-the-ndf-vault">4. The NDF Vault</h2>
+<p>The Vault, at vault.ndf5.com, is open by invitation only. It does not use audience measurement. It needs the following to work:</p>
+<div class="doc-table"><table class="wide"><colgroup><col style="width:27%"><col style="width:43%"><col style="width:30%"></colgroup><thead><tr><th>Name</th><th>Purpose</th><th>How long it stays</th></tr></thead><tbody><tr><td data-label="Name">__Host-ndfv<br>(cookie, set by NDF5)</td><td data-label="Purpose">Keep you signed in</td><td data-label="How long it stays">Until you sign out or your session ends, normally within 7 days</td></tr><tr><td data-label="Name">__Host-ndfv-known<br>(cookie, set by NDF5)</td><td data-label="Purpose">Recognize a browser that has already signed in with your address, so that a stranger who asks for codes in your name cannot block you. It does not give access to anything.</td><td data-label="How long it stays">400 days after your last sign-in</td></tr><tr><td data-label="Name">ndf-vault-request<br>(local storage, set by NDF5)</td><td data-label="Purpose">Let you follow the access request you sent from this device</td><td data-label="How long it stays">Until you clear your browser’s data for the Vault</td></tr><tr><td data-label="Name">ndf-vault-lang, ndf-vault-view, ndf-vault-tour-done<br>(local storage, set by NDF5)</td><td data-label="Purpose">Remember your language, how you display files, and that you have seen the guided tour</td><td data-label="How long it stays">Until you clear your browser’s data for the Vault</td></tr></tbody></table></div>
+<div class="doc-spacer" aria-hidden="true"></div>
+<p>Your activity in the Vault is recorded under your name to protect confidential material. Section 2 of our <a href="Privacy-Policy.html">Privacy Policy</a> describes this record, which is not kept through cookies.</p>
+<h2 id="5-files-from-other-providers">5. Files that come from other providers</h2>
+<p>To display a page, your browser downloads fonts from Google, style and icon files from public delivery networks (Tailwind CSS and unpkg), and images from GitHub. As with any download, these providers receive your IP address and basic details about your browser. We do not use these downloads to follow you.</p>
+<h2 id="6-your-browser-settings">6. Your browser’s settings</h2>
+<p>You can also delete or block cookies and browser storage in your browser’s settings. The Site will still work, but it will not remember your language or your answer about audience measurement. The Vault cannot keep you signed in without its cookies.</p>
+<h2 id="7-changes-and-contact">7. Changes and contact</h2>
+<p>We post every change on this page with a new date. If we add another optional tool, it will be off by default and we will ask for your consent first.</p>
+<p>For any question, or to use your rights, write to the person in charge of the protection of personal information:</p>
+<p class="tight"><strong>Dominik Mario Pigeon</strong>, President, NDF5 Productions Inc.</p>
+<p>Email: <a href="mailto:dominikpigeon@ndf5.com">dominikpigeon@ndf5.com</a></p>
+      </div>
+
+      <div class="doc-tools">
+        <a href="Cookie-Policy.fr.html?lang=fr" lang="fr">Français</a>
+        <button type="button" onclick="window.print()">Print</button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+
+  <div class="ndf-legal-footer" role="contentinfo" aria-label="Trademark notice">
+    <span class="ndf-locale-en"><span lang="en">THE DUALITY OF THE CRIMINAL MIND<sup class="ndf-mark-symbol">™</sup> and HYPERBOLIC SOCIETY<sup class="ndf-mark-symbol">™</sup> are trademarks of NDF5 Productions Inc.</span></span>
+    <span class="ndf-locale-fr"><span lang="fr">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class="ndf-mark-symbol">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class="ndf-mark-symbol">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span></span>
+  </div>
+  <script src="../assets/ndf-trademark.js"></script>
+</body>
+
+</html>

@@ -46,6 +46,8 @@
   needed.forEach(function (l) {
     document.write('<script src="' + base + "i18n/" + l + '.js"><\/script>');
   });
+  // Consent for audience measurement: must be in place before Cloudflare's tag at the end of <body>.
+  document.write('<script src="' + base + 'assets/ndf-consent.js"><\/script>');
 
   function data(l) { return window.NDF_LANG_DATA[l || lang] || {}; }
   function merged(l, page) {

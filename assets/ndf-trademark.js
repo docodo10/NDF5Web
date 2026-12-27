@@ -93,6 +93,10 @@
       en: ["Privacy Policy | NDF5 Productions", "How NDF5 Productions Inc. collects, uses and protects personal information on NDF5.com and in the NDF Vault."],
       fr: ["Politique de confidentialité | NDF5 Productions", "Comment NDF5 Productions Inc. recueille, utilise et protège les renseignements personnels sur NDF5.com et dans la Voûte NDF."]
     },
+    "Cookie-Policy.html": {
+      en: ["Cookie Policy | NDF5 Productions", "What NDF5.com and the NDF Vault keep on your device, why, for how long, and how to accept or refuse audience measurement."],
+      fr: ["Politique sur les témoins (cookies) | NDF5 Productions", "Ce que NDF5.com et la Voûte NDF conservent sur votre appareil, pourquoi, pendant combien de temps, et comment accepter ou refuser la mesure d’audience."]
+    },
     "Disclaimer.html": {
       en: ["Disclaimer & Forward-Looking Statements | NDF5 Productions", "Disclaimer and forward-looking statements for NDF5.com and The New Drago Family."],
       fr: ["Avis de non-responsabilité et énoncés prospectifs | NDF5 Productions", "Avis de non-responsabilité et énoncés prospectifs pour NDF5.com et La Nouvelle Famille Drago."]
@@ -100,15 +104,15 @@
   };
 
   /* Legal documents (English and French only; Spanish, Italian and Japanese pages link to English). */
-  const LEGAL_DOCS = ["Confidentiality-Agreement.html", "Terms-of-Use.html", "Privacy-Policy.html", "Disclaimer.html"];
+  const LEGAL_DOCS = ["Confidentiality-Agreement.html", "Terms-of-Use.html", "Privacy-Policy.html", "Cookie-Policy.html", "Disclaimer.html"];
   const LEGAL_LABELS = {
-    en: ["Confidentiality Agreement", "Terms of Use", "Privacy Policy", "Disclaimer & Forward-Looking Statements"],
-    fr: ["Entente de confidentialité", "Conditions d’utilisation", "Politique de confidentialité", "Avis de non-responsabilité et énoncés prospectifs"],
-    es: ["Acuerdo de confidencialidad", "Condiciones de uso", "Política de privacidad", "Aviso legal y declaraciones prospectivas"],
-    it: ["Accordo di riservatezza", "Condizioni d'uso", "Informativa sulla privacy", "Avvertenze e dichiarazioni previsionali"],
-    ja: ["秘密保持契約", "利用規約", "プライバシーポリシー", "免責事項および将来予測に関する記述"]
+    en: ["Confidentiality Agreement", "Terms of Use", "Privacy Policy", "Cookie Policy", "Disclaimer & Forward-Looking Statements"],
+    fr: ["Entente de confidentialité", "Conditions d’utilisation", "Politique de confidentialité", "Politique sur les témoins (cookies)", "Avis de non-responsabilité et énoncés prospectifs"],
+    es: ["Acuerdo de confidencialidad", "Condiciones de uso", "Política de privacidad", "Política de cookies", "Aviso legal y declaraciones prospectivas"],
+    it: ["Accordo di riservatezza", "Condizioni d'uso", "Informativa sulla privacy", "Informativa sui cookie", "Avvertenze e dichiarazioni previsionali"],
+    ja: ["秘密保持契約", "利用規約", "プライバシーポリシー", "Cookieポリシー", "免責事項および将来予測に関する記述"]
   };
-  // Adds the four legal links under the trademark notice, except on the home page (its footer lists them)
+  // Adds the legal links under the trademark notice, except on the home page (its footer lists them)
   // and on the legal pages themselves (they list them at the top).
   function addLegalLinks(locale) {
     const box = document.querySelector(".ndf-legal-footer");

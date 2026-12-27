@@ -4,6 +4,14 @@ window.NDF_LANG_DATA = window.NDF_LANG_DATA || {};
 window.NDF_LANG_DATA.fr = {
   "common": {
     "legal_tm": "<span lang=\"fr\">LA DUALITÉ DE L’ESPRIT CRIMINEL<sup class=\"ndf-mark-symbol\">MC</sup> et LA SOCIÉTÉ HYPERBOLIQUE<sup class=\"ndf-mark-symbol\">MC</sup> sont des marques de commerce de NDF5 Productions Inc.</span>",
+    "consent_title": "Pouvons-nous mesurer la fréquentation?",
+    "consent_text": "Avec votre permission, Cloudflare Web Analytics compte les pages vues pour nous aider à améliorer le Site. Cette mesure reste désactivée tant que vous ne l’acceptez pas, ne dépose aucun témoin (cookie) et ne vous identifie pas. Vous pouvez modifier votre choix en tout temps.",
+    "consent_more": "Politique sur les témoins (cookies)",
+    "consent_no": "Refuser",
+    "consent_yes": "Accepter",
+    "consent_state_none": "Vous n’avez pas encore choisi. La mesure d’audience est désactivée.",
+    "consent_state_no": "La mesure d’audience est désactivée sur cet appareil.",
+    "consent_state_yes": "La mesure d’audience est activée sur cet appareil.",
     "portal_kicker": "Entrée",
     "portal_enter_default": "ENTRER DANS LE MONDE DES DRAGO",
     "portal_skip_hint": "cliquez pour passer",
@@ -279,6 +287,7 @@ window.NDF_LANG_DATA.fr = {
     "footer_legal_conf": "Entente de confidentialité",
     "footer_legal_terms": "Conditions d’utilisation",
     "footer_legal_privacy": "Politique de confidentialité",
+    "footer_legal_cookies": "Politique sur les témoins (cookies)",
     "footer_legal_disclaimer": "Avis de non-responsabilité et énoncés prospectifs",
     "footer_rights": "© 2026 NDF5 Productions Inc. Tous droits réservés.",
     "footer_status": "Statut : En développement et préassemblage",

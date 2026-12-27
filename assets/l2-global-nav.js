@@ -25,7 +25,7 @@
     'characters-l2.html':'characters', 'timeline-l2.html':'timeline', 'production-l2.html':'production',
     'business-finance-l2.html':'business', 'talent-reps-l2.html':'talent',
     'creator-l2.html':'creator', 'vault-l2.html':'business',
-    'confidentiality-agreement.html':'legal', 'terms-of-use.html':'legal', 'privacy-policy.html':'legal', 'disclaimer.html':'legal'
+    'confidentiality-agreement.html':'legal', 'terms-of-use.html':'legal', 'privacy-policy.html':'legal', 'cookie-policy.html':'legal', 'disclaimer.html':'legal'
   };
 
   const pageName = location.pathname.split('/').pop().toLowerCase().replace(/\.(fr|es|it|ja)\.html$/, '.html');

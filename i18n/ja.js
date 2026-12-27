@@ -4,6 +4,14 @@ window.NDF_LANG_DATA = window.NDF_LANG_DATA || {};
 window.NDF_LANG_DATA.ja = {
   "common": {
     "legal_tm": "<span lang=\"en\">THE DUALITY OF THE CRIMINAL MIND<sup class=\"ndf-mark-symbol\">™</sup></span>および<span lang=\"en\">HYPERBOLIC SOCIETY<sup class=\"ndf-mark-symbol\">™</sup></span>は、NDF5 Productions Inc.の商標です。",
+    "consent_title": "アクセス状況を計測してもよろしいですか",
+    "consent_text": "ご同意いただいた場合に限り、サイト改善のため Cloudflare Web Analytics でページの閲覧数を計測します。同意されるまでは無効です。Cookie は使用せず、個人を特定することもありません。選択はいつでも変更できます。",
+    "consent_more": "Cookieポリシー",
+    "consent_no": "拒否する",
+    "consent_yes": "同意する",
+    "consent_state_none": "まだ選択されていません。アクセス計測は無効です。",
+    "consent_state_no": "この端末ではアクセス計測は無効です。",
+    "consent_state_yes": "この端末ではアクセス計測は有効です。",
     "portal_kicker": "ようこそ",
     "portal_enter_default": "ドラゴの世界へ",
     "portal_skip_hint": "クリックでスキップ",
@@ -266,6 +274,7 @@ window.NDF_LANG_DATA.ja = {
     "footer_legal_conf": "秘密保持契約",
     "footer_legal_terms": "利用規約",
     "footer_legal_privacy": "プライバシーポリシー",
+    "footer_legal_cookies": "Cookieポリシー",
     "footer_legal_disclaimer": "免責事項および将来予測に関する記述",
     "footer_rights": "© 2026 NDF5 Productions Inc. All rights reserved.",
     "footer_status": "ステータス：開発中・パッケージング準備段階",
