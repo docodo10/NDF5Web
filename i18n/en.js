@@ -1,5 +1,5 @@
 // NDF5.com text, EN. One file per language: all the wording of the shared pages lives here.
-// Keys match data-i18n attributes. Edit text here; run tools/build-language-pages.py only when the page layout changes.
+// Keys match data-i18n attributes. Edit text here, then run tools/build-language-pages.py so that returning visitors get it.
 window.NDF_LANG_DATA = window.NDF_LANG_DATA || {};
 window.NDF_LANG_DATA.en = {
   "common": {

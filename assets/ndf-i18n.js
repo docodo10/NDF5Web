@@ -26,6 +26,9 @@
   // Site root, from this script's own address (…/assets/ndf-i18n.js).
   var me = document.currentScript && document.currentScript.src;
   var base = me ? me.replace(/assets\/ndf-i18n\.js(\?.*)?$/, "") : "/";
+  // The page asks for a dated copy of this script (?v=…, set by tools/build-language-pages.py). The files below
+  // are asked for with the same mark, so that a browser never joins a new page to the old wording it had kept.
+  var mark = (me && (me.match(/\?.*$/) || [])[0]) || "";
 
   // Visitor preference: the language last chosen on a shared page or in the language menu.
   var pref = lang;
@@ -44,10 +47,10 @@
   if (lang !== "en") needed.push(lang);
   if (pref !== lang && pref !== "en") needed.push(pref);
   needed.forEach(function (l) {
-    document.write('<script src="' + base + "i18n/" + l + '.js"><\/script>');
+    document.write('<script src="' + base + "i18n/" + l + '.js' + mark + '"><\/script>');
   });
   // Visits and personal links.
-  document.write('<script src="' + base + 'assets/ndf-visits.js"><\/script>');
+  document.write('<script src="' + base + 'assets/ndf-visits.js' + mark + '"><\/script>');
 
   function data(l) { return window.NDF_LANG_DATA[l || lang] || {}; }
   function merged(l, page) {

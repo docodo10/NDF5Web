@@ -2,12 +2,17 @@
 """Make the French, Spanish, Italian and Japanese copies of the shared NDF5.com pages.
 
 The English page is the layout. Each copy differs only in its <head> (language, addresses,
-title and description); all visible wording comes from i18n/<lang>.js at run time.
+title and description) and in the legal links of its footer; all other visible wording comes
+from i18n/<lang>.js at run time.
 
-Run from the repository root after changing the layout of a shared page or a page title:
+It also marks the scripts and styles of every page of the site with their version (?v=...).
+Cloudflare lets browsers keep those files for 4 hours but pages for 10 minutes only: without
+the mark, someone who came earlier in the day gets the new page with the old wording.
+
+Run from the repository root after ANY change to a shared page, to assets/ or to i18n/:
     python3 tools/build-language-pages.py
-Text changes need no rebuild: edit i18n/<lang>.js only.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -48,6 +53,29 @@ def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def footer_links(s, words):
+    """The legal links of the footer, in the page's language in the page itself."""
+    def put(m):
+        text = words.get(m.group(2))
+        return m.group(1) + (esc(text) if text else m.group(3)) + "</a>"
+    return re.sub(r'(data-i18n="(footer_legal_[a-z]+)">)([^<]*)</a>', put, s)
+
+
+def mark_versions():
+    files = sorted([*ROOT.glob("assets/*.js"), *ROOT.glob("assets/*.css"), *ROOT.glob("i18n/*.js")])
+    digest = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:10]
+    count = 0
+    for f in sorted([*ROOT.glob("*.html"), *ROOT.glob("*-L2-assets/*.html"), *ROOT.glob("legal/*.html")]):
+        with open(f, encoding="utf-8", newline="") as h:
+            old = h.read()
+        new = re.sub(r'((?:src|href)="(?:\.\./)?assets/[\w-]+\.(?:js|css))(?:\?v=\w+)?"', rf'\1?v={digest}"', old)
+        if new != old:
+            with open(f, "w", encoding="utf-8", newline="") as h:
+                h.write(new)
+            count += 1
+    print(f"version {digest}: {count} pages marked")
+
+
 def build(page, path, lang, meta, available, template):
     nl = "\r\n" if "\r\n" in template else "\n"
     s = template
@@ -86,11 +114,12 @@ def main():
             template = f.read()
         for lang in available:
             meta = data[lang]["meta"][page]
-            out = build(page, path, lang, meta, available, template)
+            out = footer_links(build(page, path, lang, meta, available, template), data[lang].get(page, {}))
             target = src if lang == "en" else src.with_name(src.name.replace(".html", f".{lang}.html"))
             with open(target, "w", encoding="utf-8", newline="") as f:
                 f.write(out)
             print("wrote", target.relative_to(ROOT))
+    mark_versions()
 
 
 if __name__ == "__main__":
