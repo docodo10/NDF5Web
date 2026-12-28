@@ -204,9 +204,9 @@ html[lang^="ja"] .font-mono { font-family: "JetBrains Mono", "Noto Sans JP", mon
 }
 html[lang^="ja"] #ndf-paths .ndf-paths-btn { letter-spacing: .06em; }
 
-/* ---- Consent for audience measurement (assets/ndf-consent.js) ----
+/* ---- The question behind a personal link (assets/ndf-visits.js) ----
    Accept and Refuse look the same on purpose: refusing must be as easy as accepting. */
-.ndf-consent {
+.ndf-ask {
   position: fixed;
   z-index: 9000;
   left: 1rem;
@@ -225,12 +225,12 @@ html[lang^="ja"] #ndf-paths .ndf-paths-btn { letter-spacing: .06em; }
   font-family: Manrope, "Noto Sans JP", sans-serif;
   text-align: left;
 }
-.ndf-consent-words { flex: 1 1 auto; }
-.ndf-consent-title { margin: 0 0 .3rem; font-family: "Playfair Display", "Noto Serif JP", serif; font-size: 1.1rem; line-height: 1.3; }
-.ndf-consent-text { margin: 0; font-size: .875rem; line-height: 1.6; color: rgba(244, 239, 231, .86); }
-.ndf-consent-text a { color: #c7a267; text-decoration: underline; text-underline-offset: 3px; }
-.ndf-consent-row { display: flex; flex: 0 0 auto; gap: .6rem; }
-.ndf-consent-btn {
+.ndf-ask-words { flex: 1 1 auto; }
+.ndf-ask-title { margin: 0 0 .3rem; font-family: "Playfair Display", "Noto Serif JP", serif; font-size: 1.1rem; line-height: 1.3; }
+.ndf-ask-text { margin: 0; font-size: .875rem; line-height: 1.6; color: rgba(244, 239, 231, .86); }
+.ndf-ask-text a { color: #c7a267; text-decoration: underline; text-underline-offset: 3px; }
+.ndf-ask-row { display: flex; flex: 0 0 auto; gap: .6rem; }
+.ndf-ask-btn {
   min-width: 7.5rem;
   min-height: 2.75rem;
   padding: .6rem 1.1rem;
@@ -244,19 +244,19 @@ html[lang^="ja"] #ndf-paths .ndf-paths-btn { letter-spacing: .06em; }
   cursor: pointer;
   transition: background-color .2s ease, color .2s ease;
 }
-.ndf-consent-btn:hover { background: #c7a267; color: #0b0806; }
-.ndf-consent-btn:focus-visible, .ndf-consent-text a:focus-visible { outline: 3px solid #c7a267; outline-offset: 3px; }
+.ndf-ask-btn:hover { background: #c7a267; color: #0b0806; }
+.ndf-ask-btn:focus-visible, .ndf-ask-text a:focus-visible { outline: 3px solid #c7a267; outline-offset: 3px; }
 
-/* The same choice inside the Cookie Policy page */
-.ndf-consent-panel { margin: 0 0 1.25rem; padding: 1.15rem 1.3rem; background: rgba(199, 162, 103, .12); border-left: 2px solid #c7a267; }
-.doc .ndf-consent-panel .ndf-consent-state { margin: 0 0 .9rem; font-weight: 600; }
-.ndf-consent-panel .ndf-consent-btn { border-color: #0b0806; }
-.ndf-consent-panel .ndf-consent-btn[aria-pressed="true"] { background: #0b0806; color: #f4efe7; }
+/* Its state inside the Cookie Policy page */
+.ndf-ask-panel { margin: 0 0 1.25rem; padding: 1.15rem 1.3rem; background: rgba(199, 162, 103, .12); border-left: 2px solid #c7a267; }
+.doc .ndf-ask-panel .ndf-ask-state { margin: 0 0 .9rem; font-weight: 600; }
+.doc .ndf-ask-panel .ndf-ask-state:last-child { margin: 0; }
+.ndf-ask-panel .ndf-ask-btn { border-color: #0b0806; }
 
 @media (max-width: 767px) {
-  .ndf-consent { left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; gap: .9rem; padding: 1rem 1.1rem; }
-  .ndf-consent-text { font-size: .82rem; line-height: 1.5; }
-  .ndf-consent-row { flex: 1 1 auto; }
-  .ndf-consent-btn { flex: 1 1 0; min-width: 0; }
+  .ndf-ask { left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; gap: .9rem; padding: 1rem 1.1rem; }
+  .ndf-ask-text { font-size: .82rem; line-height: 1.5; }
+  .ndf-ask-row { flex: 1 1 auto; }
+  .ndf-ask-btn { flex: 1 1 0; min-width: 0; }
 }
-@media print { .ndf-consent, .ndf-consent-panel { display: none !important; } }
+@media print { .ndf-ask, .ndf-ask-panel { display: none !important; } }

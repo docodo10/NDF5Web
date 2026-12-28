@@ -94,8 +94,8 @@
       fr: ["Politique de confidentialité | NDF5 Productions", "Comment NDF5 Productions Inc. recueille, utilise et protège les renseignements personnels sur NDF5.com et dans la Voûte NDF."]
     },
     "Cookie-Policy.html": {
-      en: ["Cookie Policy | NDF5 Productions", "What NDF5.com and the NDF Vault keep on your device, why, for how long, and how to accept or refuse audience measurement."],
-      fr: ["Politique sur les témoins (cookies) | NDF5 Productions", "Ce que NDF5.com et la Voûte NDF conservent sur votre appareil, pourquoi, pendant combien de temps, et comment accepter ou refuser la mesure d’audience."]
+      en: ["Cookie Policy | NDF5 Productions", "What NDF5.com and the NDF Vault keep on your device, why, for how long, how visits are counted, and what a personal link records."],
+      fr: ["Politique sur les témoins (cookies) | NDF5 Productions", "Ce que NDF5.com et la Voûte NDF conservent sur votre appareil, pourquoi, pendant combien de temps, comment les visites sont comptées et ce que note un lien personnel."]
     },
     "Disclaimer.html": {
       en: ["Disclaimer & Forward-Looking Statements | NDF5 Productions", "Disclaimer and forward-looking statements for NDF5.com and The New Drago Family."],

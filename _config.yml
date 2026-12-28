@@ -3,3 +3,5 @@
 # it is not part of the website, and is left out of it here.
 exclude:
   - ndf-vault
+  # The visit counter runs in Cloudflare, at www.ndf5.com/visits/.
+  - ndf-visits

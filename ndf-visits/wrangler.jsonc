@@ -1,0 +1,13 @@
+// NDF Visits on Cloudflare, for whoever deploys it from a terminal. CONNECT.md gives the way without a terminal.
+// Nothing secret belongs here: this repository is public. OWNER_PASSWORD is set with `wrangler secret put OWNER_PASSWORD`.
+{
+  "name": "ndf-visits",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  // Put here the id that `wrangler d1 create ndf-visits` prints.
+  "d1_databases": [{ "binding": "DB", "database_name": "ndf-visits", "database_id": "" }],
+  // The counter answers inside the website's own address, and nowhere else.
+  "routes": [{ "pattern": "www.ndf5.com/visits*", "zone_name": "ndf5.com" }],
+  "workers_dev": false,
+  "preview_urls": false
+}
